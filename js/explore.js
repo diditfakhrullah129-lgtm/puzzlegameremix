@@ -53,14 +53,14 @@
     nusa_batik_0: ['nusa_batik_1', 'nusa_batik_0', 'nusa_batik_2', 'nusa_batik_0'],
     nusa_hijab_0: ['nusa_hijab_1', 'nusa_hijab_0'],
     // Karakter guru baru
-    guru_laki_0:      ['guru_laki_1',      'guru_laki_0'      ],
-    guru_laki_1:      ['guru_laki_0',      'guru_laki_1'      ],
-    guru_cewek_0:     ['guru_cewek_1',     'guru_cewek_0'     ],
-    guru_cewek_1:     ['guru_cewek_0',     'guru_cewek_1'     ],
-    guru_laki_kaca_0: ['guru_laki_kaca_1', 'guru_laki_kaca_0' ],
-    guru_laki_kaca_1: ['guru_laki_kaca_0', 'guru_laki_kaca_1' ],
-    guru_cewek_kaca_0:['guru_cewek_kaca_1','guru_cewek_kaca_0'],
-    guru_cewek_kaca_1:['guru_cewek_kaca_0','guru_cewek_kaca_1'] };
+    guru_laki_0:      ['guru_laki_0'],
+    guru_laki_1:      ['guru_laki_1'],
+    guru_cewek_0:     ['guru_cewek_0'],
+    guru_cewek_1:     ['guru_cewek_1'],
+    guru_laki_kaca_0: ['guru_laki_kaca_0'],
+    guru_laki_kaca_1: ['guru_laki_kaca_1'],
+    guru_cewek_kaca_0:['guru_cewek_kaca_0'],
+    guru_cewek_kaca_1:['guru_cewek_kaca_1'] };
   const OWLF = ['owl_0', 'owl_1', 'owl_2', 'owl_1'];
   const ITEMS = [{ id: 'crown', name: 'Mahkota', price: 40, img: 'crown' }, { id: 'owl', name: 'Burung Hantu', price: 60, img: 'owl_0' }, { id: 'spark', name: 'Jejak Bintang', price: 30, img: 'sparkles' }];
   const REWARD = { Mudah: [8, 4], Sedang: [12, 6], Sulit: [18, 9], Tantangan: [14, 7] };

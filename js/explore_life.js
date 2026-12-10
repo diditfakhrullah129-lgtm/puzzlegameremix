@@ -216,9 +216,11 @@
     for (let k = 0; k < nf; k++) flies.push({ key: 'butterfly_' + (k % 3), hx: 120 + r() * (W - 240), hy: 160 + r() * (H - 300), ph: r() * 9, t: r() * 9 });
 
     /* ----- hewan hutan ----- */
-    const SP = { monyet: { k: 'monkey', sp: 26, stride: 24, sh: 11, nm: 'Monyet' }, singa: { k: 'lion', sp: 20, stride: 32, sh: 19, nm: 'Singa' }, harimau: { k: 'tiger', sp: 22, stride: 32, sh: 19, nm: 'Harimau' }, kijang: { k: 'deer', sp: 28, stride: 36, sh: 15, nm: 'Kijang' }, gajah: { k: 'elephant', sp: 14, stride: 38, sh: 34, nm: 'Gajah' }, kelinci: { k: 'rabbit', sp: 34, stride: 14, sh: 8, nm: 'Kelinci' } };
-    (D.animalSpots || []).forEach(a => { const sp = SP[a[0]]; animals.push({ kind: a[0], sp, x: a[1], y: a[2], hx: a[1], hy: a[2], mode: 'idle', wait: r() * 3, tx: 0, ty: 0, face: r() < 0.5 ? 1 : -1, f: 1, t: r() * 9, odo: 0, stuck: 0, amp: 0, rad: a[3] || 80 }); });
-    const aHit = (x, y, self) => {
+   const SP = { monyet: { k: 'monkey', sp: 26, stride: 24, sh: 11, nm: 'Monyet' }, singa: { k: 'lion', sp: 20, stride: 32, sh: 19, nm: 'Singa' }, harimau: { k: 'tiger', sp: 22, stride: 32, sh: 19, nm: 'Harimau' }, kijang: { k: 'deer', sp: 28, stride: 36, sh: 15, nm: 'Kijang' }, gajah: { k: 'elephant', sp: 14, stride: 38, sh: 34, nm: 'Gajah' }, kelinci: { k: 'rabbit', sp: 34, stride: 14, sh: 8, nm: 'Kelinci' } };
++  const SP = { monyet: { k: 'squirrel', sp: 28, stride: 20, sh: 8, nm: 'Tupai' }, singa: { k: 'wolf', sp: 22, stride: 30, sh: 14, nm: 'Serigala' }, harimau: { k: 'fox', sp: 26, stride: 24, sh: 11, nm: 'Rubah' }, kijang: { k: 'deer', sp: 28, stride: 36, sh: 15, nm: 'Rusa' }, gajah: { k: 'bear', sp: 16, stride: 34, sh: 18, nm: 'Beruang' }, kelinci: { k: 'rabbit', sp: 34, stride: 14, sh: 8, nm: 'Kelinci' }, landak: { k: 'hedgehog', sp: 12, stride: 12, sh: 7, nm: 'Landak' }, babi: { k: 'boar', sp: 20, stride: 26, sh: 13, nm: 'Babi Hutan' } };
+     (D.animalSpots || []).forEach(a => { const sp = SP[a[0]]; animals.push({ kind: a[0], sp, x: a[1], y: a[2], hx: a[1], hy: a[2], mode: 'idle', wait: r() * 3, tx: 0, ty: 0, face: r() < 0.5 ? 1 : -1, f: 1, t: r() * 9, odo: 0, stuck: 0, amp: 0, rad: a[3] || 80 }); });
+     const HOSTILE = { singa: 1, gajah: 1, babi: 1 };   // serigala, beruang, babi hutan
+     const aHit = (x, y, self) => {
       if (x < 40 || x > W - 40 || y < 80 || y > H - 30) return true;
       if (solidHit(x, y)) return true;
       if (Math.hypot(x - P.x, y - P.y) < 22) return true;
