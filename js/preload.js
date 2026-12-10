@@ -37,13 +37,14 @@
     background:#7ec8f0 url(assets/img/bg_village.svg) center bottom/cover no-repeat;font-family:Nunito,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
     padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);transition:opacity .5s ease}
   #ppLoad.pl-out{opacity:0;pointer-events:none}
-  #ppLoad::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 35%,rgba(20,12,4,.5) 100%)}
-  .pl-box{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;width:min(86vw,560px);text-align:center}
-  .pl-logo{width:min(72vw,380px,32vh * 1.677);height:auto;filter:drop-shadow(0 6px 0 rgba(0,0,0,.22));animation:plBob 2.6s ease-in-out infinite}
+  .pl-scene{position:absolute;inset:0}
+  #ppLoad::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 52%,rgba(0,0,0,0) 40%,rgba(20,12,40,.38) 100%)}
+  .pl-box{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px;width:min(86vw,560px);text-align:center}
+  .pl-logo{width:min(72vw,380px,32vh * 1.677);height:auto;filter:drop-shadow(0 6px 0 rgba(0,0,0,.22)) drop-shadow(0 0 22px rgba(255,255,255,.55));animation:plBob 2.6s ease-in-out infinite}
   .pl-bar{position:relative;width:100%;height:26px;padding:3px;border-radius:15px;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.28);overflow:hidden;box-sizing:border-box}
-  .pl-fill{display:block;height:100%;width:0;border-radius:11px;background:linear-gradient(#6df5b6,#1fbd80);box-shadow:inset 0 -4px 0 rgba(0,0,0,.12);position:relative;overflow:hidden}
+  .pl-fill{display:block;height:100%;width:0;border-radius:11px;background:linear-gradient(90deg,#ff6b81,#ffb347,#ffe66d,#6fdc8c,#5ab8ff,#9a7bff,#ff6b81);background-size:200% 100%;animation:plFlow 3.5s linear infinite;box-shadow:inset 0 -4px 0 rgba(0,0,0,.14);position:relative;overflow:hidden}
   .pl-fill::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:plShine 1.5s linear infinite}
-  .pl-msg{margin:0;min-height:1.7em;color:#fff;font-weight:800;font-size:clamp(1rem,2.8vw,1.35rem);text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 10px rgba(0,0,0,.45)}
+  .pl-msg{margin:0;min-height:1.7em;padding:3px 16px;border-radius:999px;background:rgba(20,16,60,.34);color:#fff;font-weight:800;font-size:clamp(1rem,2.8vw,1.35rem);text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 10px rgba(0,0,0,.45)}
   .pl-pct{margin:-6px 0 0;color:#fff;font-weight:800;font-size:.85rem;opacity:.9;text-shadow:0 1px 0 rgba(0,0,0,.5)}
   .pl-go{display:none;margin-top:4px;padding:13px 30px;border:4px solid #3a2418;border-radius:18px;cursor:pointer;color:#fff;font:900 clamp(1.1rem,3.4vw,1.45rem) Nunito,system-ui,sans-serif;
     background:linear-gradient(#69d65b,#2f9e2f);box-shadow:0 6px 0 #3a2418,0 10px 18px rgba(0,0,0,.3);text-shadow:0 2px 0 rgba(0,0,0,.35);animation:plPulse 1.3s ease-in-out infinite}
@@ -52,15 +53,16 @@
   #ppLoad.pl-ready .pl-go{display:inline-block}
   #ppLoad.pl-ready .pl-skip{display:none!important}
   #ppLoad.pl-canskip:not(.pl-ready) .pl-skip{display:inline-block}
+  @keyframes plFlow{to{background-position:200% 0}}
   @keyframes plBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
   @keyframes plShine{to{left:110%}}
   @keyframes plPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
-  @media (prefers-reduced-motion:reduce){.pl-logo,.pl-fill::after,.pl-go{animation:none}#ppLoad{transition:none}}`;
+  @media (prefers-reduced-motion:reduce){.pl-logo,.pl-fill,.pl-fill::after,.pl-go{animation:none}#ppLoad{transition:none}}`;
   const st = D.createElement('style'); st.id = 'pp-load-css'; st.textContent = css; D.head.appendChild(st);
 
   const ov = D.createElement('div');
   ov.id = 'ppLoad'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Memuat aplikasi');
-  ov.innerHTML = `<div class="pl-box">
+  ov.innerHTML = `<div class="pl-scene"></div><div class="pl-box">
     <img class="pl-logo" src="assets/img/logo.png" alt="Petualangan Pythagoras" draggable="false">
     <div class="pl-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="pl-fill"></span></div>
     <p class="pl-msg" aria-live="polite"></p>
@@ -70,6 +72,7 @@
   </div>`;
   D.body.appendChild(ov);
   const $ = s => ov.querySelector(s);
+  if (window.PPScenery) { try { PPScenery.mount($('.pl-scene'), {}); } catch (e) { } }      // latar bergambar & beranimasi (suasana mengikuti jam)
   const fill = $('.pl-fill'), bar = $('.pl-bar'), msg = $('.pl-msg'), pct = $('.pl-pct'), go = $('.pl-go'), skip = $('.pl-skip');
 
   /* pesan berganti-ganti (tanpa mengulang berturut-turut) */
