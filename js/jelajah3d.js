@@ -93,7 +93,7 @@
 
   /* ---------- pohon & dekorasi bergoyang (lewat pembungkus drawImage pada kanvas dunia) ---------- */
   const IMG = {}, get = n => IMG[n] || (IMG[n] = Object.assign(new Image(), { src: 'assets/img/d3/' + n + '.png' }));
-  const NAME = /assets\/img\/(.+?)\.png/, TREE = /^(new\/(tree_a|pine|bush_b)|nusa_(pohon|palem|palem_buah|bambu))$/;
+  const NAME = /assets\/img\/(.+?)\.png/, TREE = /^(new\/(tree_a|tree_b|tree_pink|tree_orange|tree_m|pine|bush_b)|nusa_(pohon|palem|palem_buah|bambu))$/;
   const SUB = { 'new/well': 'well', 'new/lamp': 'lamp_1', 'new/bush_b': 'bush_1' };
   const VAR = [['flower_1', 24, 1], ['flower_1', 24, 1], ['flower_3', 22, 1], ['mashroom_1', 18, 1], ['stone_2', 24, 0], ['bush_3', 36, .6], ['haystack_01', 34, 0], ['bench', 40, 0]];
   ['flower_1', 'flower_3', 'mashroom_1', 'stone_2', 'bush_1', 'bush_3', 'haystack_01', 'bench', 'well', 'lamp_1'].forEach(get);
