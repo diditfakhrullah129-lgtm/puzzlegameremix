@@ -1,0 +1,9 @@
+/* Tombol kamera lama di bilah atas dipindah jadi kartu "Scan Kamera AR" di Menu Utama */
+#hud #hudScan { display: none !important; }
+/* Kartu Scan Kamera AR (mengikuti ukuran kartu lain) */
+body[data-screen="menu"] .hub .menu-card[data-go="scan_ar"] { background: linear-gradient(#2f4a47, #16231f) !important; }
+body[data-screen="menu"] .hub .menu-card[data-go="scan_ar"] .mc-plate { background-image: url(../assets/ui/ikon/scan_ar.svg) !important; }
+/* Layar fitur */
+.pp-sar .sar-res { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(0,0,0,.08); border: 2px solid #3db56a; }
+.pp-sar .sar-res.err { border-color: #d44; }
+.pp-sar .sar-txt { margin-top: 6px; word-break: break-all; user-select: text; line-height: 1.4; }
