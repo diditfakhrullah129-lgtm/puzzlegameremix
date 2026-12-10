@@ -19,7 +19,7 @@
 (function () {
   'use strict';
   if (window.PP_SCENE_APP_OFF || !window.PPScenery) return;
-  const SCREENS = ['splash', 'menu', 'profil', 'profil-guru', 'pengaturan', 'nilai', 'toko', 'lencana', 'games'];
+  const SCREENS = ['splash', 'profil', 'profil-guru', 'pengaturan', 'nilai', 'toko', 'lencana', 'games'];
   const D = document;
 
   const css = `
@@ -29,7 +29,8 @@
   body.pp-scene #app,body.pp-scene .sp-bg{background:transparent!important}
   #ppSceneApp.pp-paused *,#ppSceneApp.pp-paused *::before{animation-play-state:paused!important}
   .hud-btn#hudTheme{font-size:1.15rem;line-height:1;padding:0;display:inline-flex;align-items:center;justify-content:center}
-  @media (max-width:420px){#hudTheme{display:none!important}}`;
+  @media (max-width:420px){#hudTheme{display:none!important}}
+  body[data-screen="menu"] #hudTheme{display:none!important}`;
   const st = D.createElement('style'); st.id = 'pp-scenery-app-css'; st.textContent = css; D.head.appendChild(st);
 
   let layer = null, scene = null;
