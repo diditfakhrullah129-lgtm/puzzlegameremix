@@ -57,6 +57,34 @@
     return libP;
   }
 
+  /* Decoder meshopt: 4 dari 5 model memakainya. Alamat bawaan model-viewer (versi "terbaru") bisa gagal,
+     jadi dicoba beberapa alamat bersandar versi tetap; yang pertama bisa dijangkau dipakai. */
+  var MESH = [
+    'lib/meshopt_decoder.js',
+    'https://cdn.jsdelivr.net/npm/meshoptimizer@0.20.0/meshopt_decoder.js',
+    'https://unpkg.com/meshoptimizer@0.20.0/meshopt_decoder.js',
+    'https://cdn.jsdelivr.net/npm/meshoptimizer@0.18.1/meshopt_decoder.js',
+    'https://unpkg.com/meshoptimizer@0.18.1/meshopt_decoder.js'
+  ];
+  var meshP = null;
+  function pickMesh() {
+    if (meshP) return meshP;
+    meshP = (async function () {
+      for (var i = 0; i < MESH.length; i++) {
+        try {
+          var u = new URL(MESH[i], document.baseURI).href, ctl = new AbortController(), tm = setTimeout(function () { ctl.abort(); }, 8000);
+          var r = await fetch(u, { signal: ctl.signal }); clearTimeout(tm);
+          if (!r.ok) continue;
+          var t = await r.text(); if (t.indexOf('MeshoptDecoder') < 0) continue;
+          var MV = customElements.get('model-viewer'); if (MV) MV.meshoptDecoderLocation = u;
+          return u;
+        } catch (e) { }
+      }
+      meshP = null; return '';
+    })();
+    return meshP;
+  }
+
   var css = document.createElement('style');
   css.textContent =
     '.ar-layer{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,0) 22%,rgba(0,0,0,0) 70%,rgba(0,0,0,.4))}' +
@@ -102,7 +130,7 @@
     var load = layer.querySelector('.ar-load'), hint = layer.querySelector('.ar-hint'), mv = null;
     var fail = function (m) { load.className = 'ar-load err'; load.textContent = m; };
 
-    loadLib().then(function () {
+    loadLib().then(function () { return pickMesh(); }).then(function () {
       if (!cur || cur.layer !== layer) return;
       mv = document.createElement('model-viewer');
       mv.setAttribute('src', url(id));
@@ -133,7 +161,10 @@
         var b = layer.querySelector('[data-ar="ar"]'); if (b && mv.canActivateAR) b.hidden = false;
         setTimeout(function () { if (hint) hint.style.display = 'none'; }, 6000);
       });
-      mv.addEventListener('error', function () { fail('Objek 3D gagal dimuat. Cek internet lalu tekan Scan lagi.'); });
+      mv.addEventListener('error', function (e) {
+        var d = e && e.detail, m = d && (d.sourceError && d.sourceError.message || d.type) || '';
+        fail('Objek 3D gagal dimuat. Tekan Scan lagi.' + (m ? ' (' + String(m).slice(0, 90) + ')' : ''));
+      });
       mv.addEventListener('ar-status', function (e) { if (e.detail && e.detail.status === 'failed') fail('AR di HP gagal. Pakai tampilan 3D ini saja.'); });
     }).catch(function () {
       fail('Pustaka 3D belum bisa dimuat. Hubungkan ke internet, lalu tekan Scan lagi.');
