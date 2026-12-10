@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" shape-rendering="geometricPrecision">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10da3f"/><stop offset="1" stop-color="#098426"/></linearGradient>
+<clipPath id="c"><path d="M26.0 6.0 L74.0 6.0 L94.0 26.0 L94.0 74.0 L74.0 94.0 L26.0 94.0 L6.0 74.0 L6.0 26.0 Z"/></clipPath></defs>
+<path d="M26.0 6.0 L74.0 6.0 L94.0 26.0 L94.0 74.0 L74.0 94.0 L26.0 94.0 L6.0 74.0 L6.0 26.0 Z" transform="translate(0 3.5)" fill="#000" opacity=".28"/>
+<path d="M26.0 6.0 L74.0 6.0 L94.0 26.0 L94.0 74.0 L74.0 94.0 L26.0 94.0 L6.0 74.0 L6.0 26.0 Z" fill="url(#g)"/>
+<g clip-path="url(#c)"><path d="M26.0 6.0 L74.0 6.0 L94.0 26.0 L94.0 74.0 L74.0 94.0 L26.0 94.0 L6.0 74.0 L6.0 26.0 Z" fill="none" stroke="#fff" stroke-opacity=".30" stroke-width="9"/><ellipse cx="34" cy="20" rx="34" ry="13" fill="#fff" opacity=".20" transform="rotate(-18 34 20)"/></g>
+<path d="M26.0 6.0 L74.0 6.0 L94.0 26.0 L94.0 74.0 L74.0 94.0 L26.0 94.0 L6.0 74.0 L6.0 26.0 Z" fill="none" stroke="#2b1608" stroke-width="3.6" stroke-linejoin="round"/>
+<g transform="translate(50 50) scale(0.88) translate(-50 -50)"><rect x="16" y="34" width="68" height="46" rx="8" fill="#FFF6DC" stroke="#2b1608" stroke-width="3.522727272727273"/>
+<path d="M33 34 l5 -11 h24 l5 11 Z" fill="#FFC93C" stroke="#2b1608" stroke-width="3.522727272727273" stroke-linejoin="round"/>
+<circle cx="50" cy="57" r="19" fill="#27326b" stroke="#2b1608" stroke-width="3.522727272727273"/><circle cx="50" cy="57" r="11" fill="#46E6C0" stroke="#2b1608" stroke-width="2.465909090909091"/><circle cx="45" cy="52" r="3.4" fill="#fff"/>
+<circle cx="74" cy="43" r="3.6" fill="#FF5A4F" stroke="#2b1608" stroke-width="2.1136363636363638"/></g></svg>
