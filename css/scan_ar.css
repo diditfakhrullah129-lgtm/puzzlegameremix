@@ -1,9 +1,114 @@
 /* Tombol kamera lama di bilah atas dipindah jadi kartu "Scan Kamera AR" di Menu Utama */
 #hud #hudScan { display: none !important; }
-/* Kartu Scan Kamera AR (mengikuti ukuran kartu lain) */
+/* Kartu Scan Kamera AR di Menu Utama */
 body[data-screen="menu"] .hub .menu-card[data-go="scan_ar"] { background: linear-gradient(#2f4a47, #16231f) !important; }
 body[data-screen="menu"] .hub .menu-card[data-go="scan_ar"] .mc-plate { background-image: url(../assets/ui/ikon/scan_ar.svg) !important; }
-/* Layar fitur */
-.pp-sar .sar-res { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(0,0,0,.08); border: 2px solid #3db56a; }
-.pp-sar .sar-res.err { border-color: #d44; }
-.pp-sar .sar-txt { margin-top: 6px; word-break: break-all; user-select: text; line-height: 1.4; }
+
+/* ===== Layar Scan Kamera AR: tema desa pixel (latar, HUD, dock sama seperti Menu Utama) ===== */
+body[data-screen="scan_ar"] { --tj-line:#3a2012; --tj-wood1:#b87636; --tj-wood2:#8b5224; --tj-cream1:#f9e8b9; --tj-cream2:#efd398; }
+
+/* ---- 1. latar desa pixel ---- */
+body[data-screen="scan_ar"] #app.scr-scan_ar { background: url(../assets/ui/bg_desa.png) center bottom / cover no-repeat, #6cc04a !important; image-rendering: pixelated; }
+
+/* ---- 2. HUD kayu ---- */
+body[data-screen="scan_ar"] #hud { background: repeating-linear-gradient(180deg, rgba(255,255,255,.05) 0 2px, rgba(0,0,0,.05) 2px 4px), linear-gradient(#c68240, #8f5426) !important;
+  border-bottom: 4px solid var(--tj-line) !important; box-shadow: inset 0 3px 0 #e0a965, 0 3px 0 rgba(0,0,0,.3) !important; }
+body[data-screen="scan_ar"] #hudTitle { font-family: 'Pixelify Sans', var(--display); font-weight: 700; font-size: 1.35rem; color: #fff; display: flex; align-items: center; gap: 8px;
+  text-shadow: -2px 0 #3a2012, 2px 0 #3a2012, 0 -2px #3a2012, 0 2px #3a2012, -1px -1px #3a2012, 1px 1px #3a2012, -1px 1px #3a2012, 1px -1px #3a2012; }
+body[data-screen="scan_ar"] #hudTitle::before { content: ""; width: 34px; height: 36px; flex: none; background: url(../assets/ui/ikon/dk_menu.svg) center / contain no-repeat; filter: drop-shadow(0 2px 0 rgba(0,0,0,.35)); }
+body[data-screen="scan_ar"] #hud .hud-clock, body[data-screen="scan_ar"] #hud .hud-player, body[data-screen="scan_ar"] #hud .hud-lv, body[data-screen="scan_ar"] #hud .hud-stars { background: rgba(58,32,18,.62); border-radius: 12px; padding: 3px 9px; box-shadow: inset 0 0 0 2px rgba(255,214,150,.28); color: #fff7e0; }
+body[data-screen="scan_ar"] #hud .hud-btn { background: linear-gradient(#fff3d0, #ecd195); border: 3px solid var(--tj-line); border-radius: 10px; box-shadow: inset 0 0 0 2px #fff9e6, 0 3px 0 var(--tj-line); }
+body[data-screen="scan_ar"] #hud .hud-exit { background: linear-gradient(#ff6a5a, #d62d28) !important; color: #fff; }
+
+/* ---- 5. dock kayu ---- */
+body[data-screen="scan_ar"] #dock { background: repeating-linear-gradient(180deg, rgba(255,255,255,.05) 0 2px, rgba(0,0,0,.05) 2px 4px), linear-gradient(#a8692c, #7b461d) !important;
+  border-top: 4px solid var(--tj-line) !important; box-shadow: inset 0 3px 0 #cf9250, 0 -3px 0 rgba(0,0,0,.25) !important; gap: 6px !important; }
+body[data-screen="scan_ar"] #dock .dk { background: linear-gradient(#c68240, #9a5c27); border: 3px solid var(--tj-line); border-radius: 7px; color: #fff;
+  box-shadow: inset 0 2px 0 rgba(255,225,170,.5), inset 0 -3px 0 rgba(0,0,0,.2); }
+body[data-screen="scan_ar"] #dock .dk span:last-child { font-family: 'Pixelify Sans', var(--display); font-weight: 700; color: #fff;
+  text-shadow: -1px 0 #2b160a, 1px 0 #2b160a, 0 -1px #2b160a, 0 1px #2b160a; }
+body[data-screen="scan_ar"] #dock .dk.on { background: linear-gradient(#ffe36a, #f2a91c); box-shadow: inset 0 2px 0 rgba(255,255,255,.6), inset 0 -3px 0 rgba(0,0,0,.15), 0 0 0 2px #ffd86b; }
+body[data-screen="scan_ar"] #dock .dk .ico { background-color: transparent !important; background-repeat: no-repeat !important; background-position: center !important; background-size: contain !important; border: 0 !important; box-shadow: none !important;
+  width: 38px !important; height: 34px !important; font-size: 0 !important; filter: drop-shadow(0 2px 0 rgba(0,0,0,.3)); }
+body[data-screen="scan_ar"] #dock .dk .ico > * { visibility: hidden; }
+body[data-screen="scan_ar"] #dock .dk[data-go="menu"] .ico { background-image: url(../assets/ui/ikon/dk_menu.svg) !important; }
+body[data-screen="scan_ar"] #dock .dk[data-go="peta"] .ico { background-image: url(../assets/ui/ikon/dk_peta.svg) !important; }
+body[data-screen="scan_ar"] #dock .dk[data-go="materi_hub"] .ico { background-image: url(../assets/ui/ikon/dk_materi.svg) !important; }
+body[data-screen="scan_ar"] #dock .dk[data-go="games"] .ico { background-image: url(../assets/ui/ikon/dk_games.svg) !important; }
+body[data-screen="scan_ar"] #dock .dk[data-go="kuis"] .ico { background-image: url(../assets/ui/ikon/dk_kuis.svg) !important; }
+body[data-screen="scan_ar"] #dock .dk[data-go="jelajah"] .ico { background-image: url(../assets/ui/ikon/dk_jelajah.svg) !important; }
+body[data-screen="scan_ar"] #dock .dk[data-go="nilai"] .ico { background-image: url(../assets/ui/ikon/dk_nilai.svg) !important; }
+@media (max-width: 520px) { body[data-screen="scan_ar"] #hud .hud-clock, body[data-screen="scan_ar"] #hud .hud-player, body[data-screen="scan_ar"] #hud .hud-lv, body[data-screen="scan_ar"] #hud .hud-stars { padding: 2px 4px; border-radius: 9px; } body[data-screen="scan_ar"] #hud { gap: 4px; } }
+
+
+/* ===== papan kuning berhias ===== */
+body[data-screen="scan_ar"] .sar-wrap { width: min(1040px, 96vw); max-width: none; margin: 0 auto; padding: 8px 0 10px; }
+.sar-board { position: relative; padding: 14px 18px 16px; border: 4px solid #8a521f; border-radius: 12px; overflow: hidden; font-family: 'Pixelify Sans', var(--display), sans-serif;
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(255,255,255,.55), transparent 60%),
+    linear-gradient(45deg, rgba(214,160,60,.16) 25%, transparent 25% 75%, rgba(214,160,60,.16) 75%) 0 0 / 28px 28px,
+    linear-gradient(45deg, rgba(214,160,60,.16) 25%, transparent 25% 75%, rgba(214,160,60,.16) 75%) 14px 14px / 28px 28px,
+    linear-gradient(#fdeeb9, #f1d58f);
+  box-shadow: 0 0 0 2px #3a2012, inset 0 0 0 3px #fff4cf, inset 0 0 0 6px rgba(138,82,31,.35), 0 5px 0 2px #3a2012; max-height: calc(100vh - 150px); overflow-y: auto; }
+.sar-nail { position: absolute; width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff2b0 0 25%, #e0a020 55%, #8a5a14 100%); box-shadow: 0 1px 0 #3a2012; z-index: 3; }
+.sar-nail.n1 { left: 9px; top: 9px; } .sar-nail.n2 { right: 9px; top: 9px; } .sar-nail.n3 { left: 9px; bottom: 9px; } .sar-nail.n4 { right: 9px; bottom: 9px; }
+.sar-spark { position: absolute; width: 14px; height: 14px; pointer-events: none; z-index: 1; opacity: .85;
+  background: linear-gradient(#fff,#fff) center / 100% 3px no-repeat, linear-gradient(#fff,#fff) center / 3px 100% no-repeat; filter: drop-shadow(0 0 3px #ffb938) drop-shadow(0 0 1px #e08a00); animation: sar-tw 3.2s ease-in-out infinite; }
+.sar-spark.s1 { left: 5%; top: 38%; } .sar-spark.s2 { right: 4%; top: 30%; animation-delay: -1s; } .sar-spark.s3 { left: 46%; top: 8%; animation-delay: -2s; } .sar-spark.s4 { right: 8%; bottom: 14%; animation-delay: -.6s; }
+@keyframes sar-tw { 0%, 100% { transform: scale(.4) rotate(0); opacity: .2; } 50% { transform: scale(1.1) rotate(45deg); opacity: 1; } }
+
+.sar-head { position: relative; z-index: 2; display: flex; align-items: center; gap: 14px; padding: 8px 14px; margin: 0 0 12px; border: 3px solid #3a2012; border-radius: 8px;
+  background: repeating-linear-gradient(180deg, rgba(255,255,255,.06) 0 2px, rgba(0,0,0,.06) 2px 4px), linear-gradient(#c68240, #8f5426); box-shadow: inset 0 3px 0 #e0a965, 0 3px 0 #3a2012; }
+.sar-head h2 { margin: 0; font-size: 1.5rem; color: #fff; text-shadow: -2px 0 #3a2012, 2px 0 #3a2012, 0 -2px #3a2012, 0 2px #3a2012, -1px -1px #3a2012, 1px 1px #3a2012, -1px 1px #3a2012, 1px -1px #3a2012; }
+.sar-head p { margin: 2px 0 0; font-size: .85rem; color: #fff1cf; font-family: Nunito, system-ui, sans-serif; font-weight: 700; text-shadow: 0 1px 0 #3a2012; }
+/* ikon pemindai: sudut bidik + garis scan yang bergerak */
+.sar-scanico { position: relative; flex: none; width: 46px; height: 46px; border-radius: 6px; background: #16231f; border: 3px solid #3a2012; overflow: hidden; box-shadow: inset 0 0 0 2px #46e6c0;
+  background-image: linear-gradient(#46e6c0,#46e6c0), linear-gradient(#46e6c0,#46e6c0), linear-gradient(#46e6c0,#46e6c0), linear-gradient(#46e6c0,#46e6c0);
+  background-size: 8px 3px, 3px 8px, 8px 3px, 3px 8px; background-repeat: no-repeat; background-position: 4px 4px, 4px 4px, calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) calc(100% - 4px); }
+.sar-scanico i { position: absolute; left: 4px; right: 4px; height: 3px; background: #7dffd8; box-shadow: 0 0 8px 2px #46e6c0; animation: sar-scan 1.9s ease-in-out infinite alternate; }
+@keyframes sar-scan { from { top: 6px; } to { top: 36px; } }
+
+.sar-body { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(250px, 320px) 1fr; gap: 16px; align-items: start; }
+.sar-acts { display: flex; flex-direction: column; gap: 12px; }
+.sar-card { position: relative; display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 96px; text-align: left; cursor: pointer; color: #fff; font: inherit; -webkit-tap-highlight-color: transparent;
+  border: 3px solid #3a2012; border-radius: 8px; box-shadow: inset 0 0 0 2px rgba(255,255,255,.4), inset 0 -5px 0 rgba(0,0,0,.18), 0 3px 0 #2a170a; transition: transform .12s; }
+.sar-card.cam { background: linear-gradient(#58c43a, #2a8a22); }
+.sar-card.up { background: linear-gradient(#3f95f2, #1f58c0); }
+.sar-card:hover { transform: translateY(-2px); } .sar-card:active { transform: translateY(2px); box-shadow: inset 0 0 0 2px rgba(255,255,255,.4), 0 1px 0 #2a170a; }
+.sar-card:focus-visible { outline: 3px solid #ffe36a; outline-offset: 2px; }
+.sar-ic { flex: none; width: 72px; height: 72px; background: center / contain no-repeat; filter: drop-shadow(0 2px 0 rgba(0,0,0,.35)); animation: sar-bob 2.8s ease-in-out infinite; }
+.sar-card.up .sar-ic { animation-delay: -1.2s; }
+.sar-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sar-tx b { font-size: 1.15rem; text-shadow: -1px 0 #3a2012, 1px 0 #3a2012, 0 -1px #3a2012, 0 1px #3a2012; line-height: 1.1; }
+.sar-tx small { font-family: Nunito, system-ui, sans-serif; font-weight: 700; font-size: .78rem; opacity: .95; text-shadow: 0 1px 0 rgba(0,0,0,.5); }
+
+.sar-gal { min-width: 0; padding: 10px; border: 3px solid #8a521f; border-radius: 10px; background: rgba(255,250,228,.7); box-shadow: inset 0 0 0 2px #fff4cf, 0 3px 0 rgba(58,32,18,.55); }
+.sar-rib { display: flex; justify-content: center; margin: -22px 0 8px; }
+.sar-rib span { padding: 3px 18px; font-size: .95rem; font-weight: 700; color: #fff; background: linear-gradient(#e0494a, #b02226); border: 3px solid #3a2012; border-radius: 6px; box-shadow: inset 0 2px 0 rgba(255,255,255,.4), 0 3px 0 #3a2012; text-shadow: 0 2px 0 rgba(0,0,0,.45); }
+.sar-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.sar-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 6px 5px; cursor: pointer; font: inherit; color: #3a2012; background: linear-gradient(#fff8dc, #f3dca0);
+  border: 3px solid #8a521f; border-radius: 8px; box-shadow: 0 0 0 2px #3a2012, 0 4px 0 2px #3a2012; transition: transform .12s; }
+.sar-tile:hover, .sar-tile:focus-visible { transform: translateY(-3px) scale(1.04); outline: none; border-color: #e8830f; }
+.sar-tile.on { background: linear-gradient(#d6ffe0, #8fe3a4); border-color: #2a8a22; }
+.sar-qrbox { display: block; padding: 3px; background: #fff; border-radius: 4px; box-shadow: 0 0 0 2px #3a2012; line-height: 0; }
+.sar-qrbox img { width: 100%; max-width: 84px; height: auto; aspect-ratio: 1; image-rendering: pixelated; }
+.sar-tile b { font-size: .78rem; line-height: 1.1; text-align: center; }
+
+.sar-res { position: relative; z-index: 2; display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 10px 14px; border: 3px solid #1f6e2a; border-radius: 8px; color: #123; background: linear-gradient(#e2ffe6, #b6f0c2); box-shadow: inset 0 0 0 2px #fff, 0 3px 0 #1f6e2a; }
+.sar-res[hidden] { display: none; }
+.sar-res.err { border-color: #a52222; background: linear-gradient(#ffe6e2, #f6b8b0); box-shadow: inset 0 0 0 2px #fff, 0 3px 0 #a52222; }
+.sar-badge { flex: none; width: 38px; height: 38px; display: grid; place-items: center; font-size: 1.3rem; font-weight: 900; color: #fff; background: #2a9a3a; border: 3px solid #1f6e2a; border-radius: 50%; }
+.sar-res.err .sar-badge { background: #d33; border-color: #a52222; }
+.sar-res b { font-size: .95rem; } .sar-name { font-size: 1.3rem; font-weight: 700; color: #14502a; }
+.sar-code { font-family: Nunito, system-ui, sans-serif; font-size: .85rem; word-break: break-all; user-select: text; }
+.sar-open { margin-top: 6px; padding: 6px 14px; font: inherit; font-weight: 700; color: #fff; cursor: pointer; background: linear-gradient(#ffb43a, #e8830f); border: 3px solid #3a2012; border-radius: 7px; box-shadow: 0 3px 0 #3a2012; }
+
+@media (max-width: 760px), (max-aspect-ratio: 5/4) {
+  .sar-body { grid-template-columns: 1fr; }
+  .sar-acts { flex-direction: row; } .sar-acts .sar-card { flex: 1 1 0; min-width: 0; }
+  .sar-board { max-height: none; }
+}
+@media (max-width: 520px) { .sar-acts { flex-direction: column; } .sar-head h2 { font-size: 1.2rem; } .sar-ic { width: 60px; height: 60px; } }
+@media (prefers-reduced-motion: reduce) { .sar-spark, .sar-scanico i, .sar-ic, .sar-tile { animation: none !important; } }
+@keyframes sar-bob { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-3px) scale(1.04); } }
+@media (min-width: 1500px) and (min-height: 800px) { .sar-board { zoom: 1.35; max-height: none; } }
