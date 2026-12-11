@@ -76,3 +76,8 @@ body[data-screen="presentasi_kelas"] .ppx-empty { color: #8f5426 !important; }
 #ppp .ppp-sl .ppp-info .ppp-av { background: radial-gradient(circle at 35% 30%, #fff6b8, #ffc93c 55%, #c98a10) !important; border: 3px solid #3a2012; color: #3a2012 !important; }
 #ppp .ppp-sl .ppp-info .ppp-who, #ppp .ppp-sl .ppp-info .ppp-who * { color: #6b4520 !important; }
 #ppp .ppp-sl:has(.ppp-info) .ppp-fr { border: 5px solid #8a521f !important; border-radius: 12px !important; background: #3a2012 !important; box-shadow: 0 0 0 3px #3a2012, inset 0 0 0 3px #fff4cf, 0 8px 0 3px #3a2012, 0 18px 30px rgba(0,0,0,.35) !important; }
+
+/* ---- layar LKPD Detektif (host) ---- */
+body[data-screen="lkpd_detektif"] #app { background: url(../assets/ui/bg_desa.png) center bottom / cover no-repeat, #6cc04a !important; }
+body[data-screen="lkpd_detektif"] #ldBack { border: 3px solid #3a2012 !important; border-radius: 10px !important; background: linear-gradient(#c8863e, #8f5426) !important; color: #fff !important; font-family: 'Pixelify Sans', sans-serif !important; text-shadow: 0 2px 0 rgba(0,0,0,.45); box-shadow: inset 0 2px 0 rgba(255,255,255,.35), 0 3px 0 #3a2012 !important; transition: transform .12s; }
+body[data-screen="lkpd_detektif"] #ldBack:hover { transform: translateY(-2px); }

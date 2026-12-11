@@ -160,3 +160,4 @@ html[data-tema="desa"] body:is([data-screen="planning"],[data-screen="pendahulua
   html[data-tema="desa"] body:is([data-screen="planning"],[data-screen="pendahuluan"],[data-screen="absen"],[data-screen="video"],[data-screen="materi_hub"],[data-screen="eksplorasi"]) .pl-head .pl-ht { flex: 1 1 140px; min-width: 0; }
   html[data-tema="desa"] body:is([data-screen="planning"],[data-screen="pendahuluan"],[data-screen="absen"],[data-screen="video"],[data-screen="materi_hub"],[data-screen="eksplorasi"]) .pl-head .pl-date input { flex: 1; }
 }
+html[data-tema="desa"] body[data-screen="video"] .vtt { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.15; }
