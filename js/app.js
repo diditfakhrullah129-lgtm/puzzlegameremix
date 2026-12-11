@@ -324,9 +324,9 @@
         <div class="sparks">${Array.from({ length: 16 }, (_, i) => `<i style="left:${(i * 73) % 100}%;animation-delay:${(i * 0.27) % 4}s"></i>`).join('')}</div>
         <div class="sp-owl">${PP.img('owl_0', '', 'Burung hantu pemandu')}</div>
         <div class="sp-main">
-          <h1 class="sp-logo"><span class="sr-only">Petualangan Pythagoras</span>${PP.img('logo', 'logo-img float', 'Petualangan Pythagoras')}</h1>
-          <p class="sp-sub">Matematika SMP/MTs · Teorema Pythagoras</p>
-          <div class="speech" id="spSpeech">Halo, petualang matematika!</div>
+          <h1 class="sp-logo"><span class="sr-only">ZAPIN — Zona Belajar Mandiri, Aplikasi Digital Pythagoras Interaktif berbasis Navigasi Stasiun Rotasi</span>${PP.img('logo', 'logo-img float', 'ZAPIN')}</h1>
+          <p class="sp-sub">Zona Belajar Mandiri · Aplikasi Digital Pythagoras Interaktif · Navigasi Stasiun Rotasi</p>
+          <div class="speech" id="spSpeech">Selamat datang, Ananda! 👋</div>
           ${PPNet.configured() ? `<div class="sp-room-box">
             <label class="sp-room-label">🏫 Kode Ruang Kelas</label>
             <div class="sp-room-row">
@@ -353,7 +353,7 @@
       mount(root) {
         const owl = PP.$('.sp-owl img', root); let i = 0; const fr = ['owl_0', 'owl_1', 'owl_2', 'owl_1'];
         const t1 = setInterval(() => { i = (i + 1) % fr.length; owl.src = `assets/img/${fr[i]}.png`; }, 420);
-        const lines = ['Halo, petualang matematika! 👋', 'Ayo kita temukan rahasia Pythagoras! 📐', 'Siap menjelajah semua dunia? 🗺️', 'Jawab soal, kumpulkan bintang! ⭐', 'Jangan menyerah, kamu pasti bisa! 💪'];
+        const lines = ['Selamat datang, Ananda! 👋', 'Mari teroka rahasia Pythagoras! 📐', 'Siap berlayar menjelajah ilmu? ⛵', 'Jawab soal, kumpulkan bintang! ⭐', 'Sambil belajar, sambil bersenang hati! 💛'];
         let k = 0; const sp = PP.$('#spSpeech', root);
         const t2 = setInterval(() => { k = (k + 1) % lines.length; sp.textContent = lines[k]; }, 3200);
         this._t = [t1, t2];

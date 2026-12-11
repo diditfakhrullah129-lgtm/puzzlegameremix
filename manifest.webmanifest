@@ -1,6 +1,6 @@
 {
-  "name": "Petualangan Pythagoras",
-  "short_name": "Pythagoras",
+  "name": "ZAPIN — Zona Belajar Mandiri Pythagoras",
+  "short_name": "ZAPIN",
   "description": "Game edukasi pixel-art Teorema Pythagoras (SMP Kelas VIII) dengan LKPD Proyek, kuis, dan jelajah dunia.",
   "lang": "id",
   "start_url": "./index.html",
