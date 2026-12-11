@@ -1,0 +1,10 @@
+/* PETA BARU — latar vektor, ikon pos SVG, tombol back baru. Hanya tampilan. */
+.map-frame { background: url(../assets/ui/peta_bg.svg) center / cover no-repeat, #8fd6ff !important; }
+.node-spr > svg { scale: 1.8; transform-origin: 50% 100%; margin-bottom: 2px; width: 100%; height: auto; display: block; overflow: visible; filter: drop-shadow(0 4px 0 rgba(0,0,0,.2)) drop-shadow(0 0 6px rgba(255,255,255,.35)); }
+.node.current .node-spr > svg { animation: bob 1.6s ease-in-out infinite; }
+.node:not(.locked):hover .node-spr > svg { filter: drop-shadow(0 4px 0 rgba(0,0,0,.2)) drop-shadow(0 0 10px rgba(255,235,120,.9)); }
+.pos-modal .pm-pic svg { height: 100%; width: auto; max-width: 70%; display: block; }
+#hudBack { padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; transition: transform .12s; }
+#hudBack img { width: 100%; height: 100%; filter: drop-shadow(0 3px 0 rgba(0,0,0,.3)); }
+#hudBack:hover { transform: scale(1.08) rotate(-4deg); } #hudBack:active { transform: scale(.94); }
+@media (max-aspect-ratio: 1/1) { .node-spr > svg { scale: 1.08; } .node.fin .node-spr > svg { scale: .78; } }
