@@ -4,12 +4,12 @@
 (function () {
   'use strict';
   if (!window.PP || !PP.Life) { console.warn('jelajah3d: PP.Life belum ada — letakkan script ini di bawah explore_life.js'); return; }
-  const SPN = { monyet: { k: 'squirrel', sp: 28, stride: 20, sh: 8, nm: 'Tupai' }, singa: { k: 'wolf', sp: 22, stride: 30, sh: 14, nm: 'Serigala' }, harimau: { k: 'fox', sp: 26, stride: 24, sh: 11, nm: 'Rubah' },
-    kijang: { k: 'deer', sp: 28, stride: 36, sh: 15, nm: 'Rusa' }, gajah: { k: 'bear', sp: 16, stride: 34, sh: 18, nm: 'Beruang' }, kelinci: { k: 'rabbit', sp: 34, stride: 14, sh: 8, nm: 'Kelinci' },
-    landak: { k: 'hedgehog', sp: 12, stride: 12, sh: 7, nm: 'Landak' }, babi: { k: 'boar', sp: 20, stride: 26, sh: 13, nm: 'Babi Hutan' } };
-  const KM = { kelinci: 'rabbit', monyet: 'squirrel', landak: 'hedgehog', harimau: 'fox', kijang: 'deer', babi: 'boar', singa: 'wolf', gajah: 'bear' };
-  const BUAS = { singa: 1, gajah: 1, babi: 1 };                         // serigala, beruang, babi hutan mengejar
-  const EXTRA = { grass: { landak: 2, monyet: 2 }, forest: { babi: 2, landak: 2, harimau: 1 } };
+  /* hewan buas (digambar kode): monyet→serigala, singa, harimau, gajah→dinosaurus; jinak: kijang, kelinci */
+  const SPN = { monyet: { k: 'v_wolf', sp: 28, stride: 30, sh: 14, nm: 'Serigala' }, singa: { k: 'v_lion', sp: 24, stride: 34, sh: 18, nm: 'Singa' }, harimau: { k: 'v_tiger', sp: 26, stride: 34, sh: 17, nm: 'Harimau' },
+    gajah: { k: 'v_trex', sp: 20, stride: 60, sh: 30, nm: 'Dinosaurus' }, kijang: { k: 'v_deer', sp: 28, stride: 40, sh: 15, nm: 'Rusa' }, kelinci: { k: 'v_rabbit', sp: 34, stride: 14, sh: 8, nm: 'Kelinci' } };
+  const KM = { monyet: 'wolf', singa: 'lion', harimau: 'tiger', gajah: 'trex', kijang: 'deer', kelinci: 'rabbit' };
+  const BUAS = { monyet: 1, singa: 1, harimau: 1, gajah: 1 };           // hewan buas mengejar & menyerang → langsung soal
+  const EXTRA = { grass: { monyet: 1, kelinci: 2 }, forest: { harimau: 1, monyet: 1, gajah: 1 } };
   const GAP = 260, AGGRO = 150, CONTACT = 38;                            // jarak antar hewan, jarak mulai mengejar, jarak kontak
   const live = D => D && (D.kind === 'grass' || D.kind === 'forest');
   const rnd = seed => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
