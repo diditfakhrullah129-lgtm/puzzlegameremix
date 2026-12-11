@@ -76,3 +76,9 @@
 .sp-tag b { color: #ffd34d; font-weight: 900; }
 @media (max-height: 430px) { .sp-tag { display: none; } }
 body .sp-main .sp-sub { display: none !important; } /* sudah ada .sp-tag di atas logo */
+
+/* burung hantu pemandu (vektor): sayap mengepak, kedip, tampak lebih besar */
+.sp-owl { width: clamp(56px, 10vh, 92px) !important; filter: drop-shadow(0 4px 0 rgba(0,0,0,.2)); }
+.sp-owl img { animation: owBob 1.3s ease-in-out infinite; }
+@keyframes owBob { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) { .sp-owl img { animation: none; } }

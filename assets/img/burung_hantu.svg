@@ -1,0 +1,29 @@
+<svg class="owl-svg" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Burung hantu pemandu">
+<style>
+.ow-wl{transform-origin:40px 76px;animation:fl 0.9s ease-in-out infinite}.ow-wr{transform-origin:100px 76px;animation:fr 0.9s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}@keyframes fr{0%,100%{transform:rotate(0)}50%{transform:rotate(14deg)}}
+.ow-eyes{transform-origin:70px 68px;animation:bl 4s infinite}@keyframes bl{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+</style>
+<defs>
+<linearGradient id="ow-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C98A52"/><stop offset="1" stop-color="#8A5530"/></linearGradient>
+<linearGradient id="ow-w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A86A3A"/><stop offset="1" stop-color="#6F4120"/></linearGradient>
+<radialGradient id="ow-v" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#FFF6DC"/><stop offset="1" stop-color="#F2D9A6"/></radialGradient>
+<radialGradient id="ow-e" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFF1C9"/></radialGradient>
+<linearGradient id="ow-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE27A"/><stop offset="1" stop-color="#E39A0A"/></linearGradient>
+</defs>
+<ellipse cx="70" cy="132" rx="30" ry="4" fill="#000" opacity=".12"/>
+<g class="ow-wl"><path d="M32 70 C10 74 6 100 20 112 C34 108 44 96 44 78Z" fill="url(#ow-w)" stroke="#4A2A12" stroke-width="3.5" stroke-linejoin="round"/><path d="M18 100 q6 -4 12 0 M22 90 q6 -4 12 0" fill="none" stroke="#E0B07A" stroke-width="2" stroke-linecap="round" opacity=".7"/></g>
+<g class="ow-wr"><path d="M108 70 C130 74 134 100 120 112 C106 108 96 96 96 78Z" fill="url(#ow-w)" stroke="#4A2A12" stroke-width="3.5" stroke-linejoin="round"/><path d="M122 100 q-6 -4 -12 0 M118 90 q-6 -4 -12 0" fill="none" stroke="#E0B07A" stroke-width="2" stroke-linecap="round" opacity=".7"/></g>
+<path d="M70 38 C100 36 118 60 116 92 C114 118 94 128 70 128 C46 128 26 118 24 92 C22 60 40 36 70 38Z" fill="url(#ow-b)" stroke="#4A2A12" stroke-width="4" stroke-linejoin="round"/>
+<path d="M70 70 C90 70 100 88 98 104 C96 120 84 124 70 124 C56 124 44 120 42 104 C40 88 50 70 70 70Z" fill="url(#ow-v)" stroke="#4A2A12" stroke-width="2.5"/>
+<path d="M56 92 q5 5 10 0 M72 92 q5 5 10 0 M50 104 q5 5 10 0 M65 104 q5 5 10 0 M80 104 q5 5 10 0 M58 116 q5 5 10 0 M73 116 q5 5 10 0" fill="none" stroke="#C99A5A" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M36 52 L28 30 L52 42Z M104 52 L112 30 L88 42Z" fill="#8A5530" stroke="#4A2A12" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="52" cy="66" r="20" fill="url(#ow-e)" stroke="#4A2A12" stroke-width="3.5"/><circle cx="88" cy="66" r="20" fill="url(#ow-e)" stroke="#4A2A12" stroke-width="3.5"/>
+<g class="ow-eyes"><circle cx="54" cy="68" r="11" fill="#3A2210"/><circle cx="86" cy="68" r="11" fill="#3A2210"/><circle cx="54" cy="68" r="6" fill="#1A0E06"/><circle cx="86" cy="68" r="6" fill="#1A0E06"/>
+<circle cx="58" cy="63" r="4" fill="#fff"/><circle cx="90" cy="63" r="4" fill="#fff"/><circle cx="50" cy="72" r="2" fill="#fff" opacity=".8"/><circle cx="82" cy="72" r="2" fill="#fff" opacity=".8"/></g>
+<path d="M62 78 L70 92 L78 78 C74 74 66 74 62 78Z" fill="#FFB02E" stroke="#4A2A12" stroke-width="3" stroke-linejoin="round"/>
+<path d="M30 56 q4 -10 14 -12 M110 56 q-4 -10 -14 -12" fill="none" stroke="#4A2A12" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+<path d="M44 124 l-3 8 h14 l-3 -8Z M84 124 l-3 8 h14 l-3 -8Z" fill="#FFB02E" stroke="#4A2A12" stroke-width="3" stroke-linejoin="round"/>
+<g class="ow-cap"><path d="M40 40 L70 26 L100 40 L70 54Z" fill="#2B2F5E" stroke="#1A1C3C" stroke-width="3" stroke-linejoin="round"/><path d="M52 46 V56 C60 62 80 62 88 56 V46" fill="#3A3F7C" stroke="#1A1C3C" stroke-width="3" stroke-linejoin="round"/>
+<path d="M100 40 V58" stroke="url(#ow-g)" stroke-width="3.5" stroke-linecap="round"/><circle cx="100" cy="62" r="4.5" fill="url(#ow-g)" stroke="#8A5A00" stroke-width="1.5"/><circle cx="70" cy="40" r="3" fill="#FFE27A"/></g>
+</svg>

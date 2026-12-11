@@ -322,7 +322,7 @@
         <div class="sp-deco d-char d-teacher">${PP.img('guru_cewek_0', 'bob')}</div>
         <div class="sp-deco d-char d-player">${PP.img(me.idle, 'bob b2', 'Karakter pemain')}</div>
         <div class="sparks">${Array.from({ length: 16 }, (_, i) => `<i style="left:${(i * 73) % 100}%;animation-delay:${(i * 0.27) % 4}s"></i>`).join('')}</div>
-        <div class="sp-owl">${PP.img('owl_0', '', 'Burung hantu pemandu')}</div>
+        <div class="sp-owl"><img src="assets/img/burung_hantu.svg" alt="Burung hantu pemandu" draggable="false"></div>
         <div class="sp-main">
           <p class="sp-tag"><b>Zona Belajar Mandiri</b> · Aplikasi Digital Pythagoras Interaktif<br>berbasis Navigasi Stasiun Rotasi</p>
           <h1 class="sp-logo"><span class="sr-only">ZAPIN — Zona Belajar Mandiri, Aplikasi Digital Pythagoras Interaktif berbasis Navigasi Stasiun Rotasi</span><img class="logo-img zp-emblem" src="assets/img/zapin_lambang.svg" alt="ZAPIN" draggable="false" onerror="this.onerror=null;this.src='assets/img/zapin_lambang.png'"></h1>
@@ -353,7 +353,7 @@
       </div>`,
       mount(root) {
         const owl = PP.$('.sp-owl img', root); let i = 0; const fr = ['owl_0', 'owl_1', 'owl_2', 'owl_1'];
-        const t1 = setInterval(() => { i = (i + 1) % fr.length; owl.src = `assets/img/${fr[i]}.png`; }, 420);
+        const t1 = setInterval(() => { /* burung hantu kini gambar vektor beranimasi (css) */ }, 60000);
         const lines = ['Selamat datang, Ananda! 👋', 'Mari teroka rahasia Pythagoras! 📐', 'Siap berlayar menjelajah ilmu? ⛵', 'Jawab soal, kumpulkan bintang! ⭐', 'Sambil belajar, sambil bersenang hati! 💛'];
         let k = 0; const sp = PP.$('#spSpeech', root);
         const t2 = setInterval(() => { k = (k + 1) % lines.length; sp.textContent = lines[k]; }, 3200);
