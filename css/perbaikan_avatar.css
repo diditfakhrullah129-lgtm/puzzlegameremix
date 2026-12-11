@@ -1,0 +1,8 @@
+/* Perbaikan avatar: foto profil di bilah atas (HUD) dan ikon mentor Planning.
+   Dipasang SETELAH style.css. Tidak mengubah file lain. */
+.hud-av{position:relative;overflow:hidden}
+.hud-av img{position:absolute!important;left:50%!important;top:3px!important;height:215%!important;width:auto!important;max-width:none!important;margin:0!important;display:block;transform:translateX(-54%)!important;image-rendering:pixelated}
+.hud-av img[src*="hijab"]{top:3px!important;height:208%!important;transform:translateX(-58%)!important}
+.hud-av img[src*="guru_"]{top:1px!important;height:300%!important;transform:translateX(-50%)!important}
+/* ikon guru berkacamata di Planning: tampilkan seluruh sosok, bukan kepala saja */
+.pl-mentor{background-size:476px 317px!important;background-position:-266px -3px!important;image-rendering:auto!important;background-color:#ffe9b0!important}

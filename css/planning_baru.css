@@ -1,0 +1,49 @@
+/* Planning Pembelajaran: tab bagian A-D, tanpa tombol menimpa, minim gulir. */
+body[data-screen="planning"] .pl{display:flex!important;flex-direction:column;overflow:hidden!important;gap:6px;padding:8px 10px!important}
+body[data-screen="planning"] .pl-head{padding:6px 10px!important;gap:8px;min-height:0;flex:none}
+body[data-screen="planning"] .pl-head .pl-ht{min-width:0}
+body[data-screen="planning"] .pl-head .pl-ht p,body[data-screen="planning"] .pl-head .pl-ht .small{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:.74rem;margin:0}
+body[data-screen="planning"] .pl-head h2{font-size:1.15rem!important;margin:0}
+body[data-screen="planning"] .pl-book{width:44px!important;height:44px!important}
+body[data-screen="planning"] .pl-mentor{width:48px!important;height:48px!important;background-size:424px 282px!important;background-position:-237px -3px!important;border-radius:12px;box-shadow:0 2px 0 #3a2012}
+body[data-screen="planning"] .pl-dash{flex:none;padding:4px 10px!important}
+body[data-screen="planning"] .pl-dash .pl-pct{font-size:1.2rem!important}
+/* tab */
+.plx-tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.plx-tab{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 6px;min-width:0;cursor:pointer;
+  font:700 .86rem 'Pixelify Sans',Nunito,sans-serif;color:#3a2012;background:linear-gradient(#fdeeb9,#f1d58f);border:3px solid #3a2012;border-radius:10px;box-shadow:0 3px 0 #3a2012;transition:transform .12s,filter .12s}
+.plx-tab:hover{transform:translateY(-1px);filter:brightness(1.05)}
+.plx-tab:active{transform:translateY(2px);box-shadow:0 1px 0 #3a2012}
+.plx-tab b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#c68240;color:#fff;border:2px solid #3a2012;font-size:.78rem;flex:none}
+.plx-tab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plx-tab em{font-style:normal;font-size:.72rem;background:#fff8dc;border:2px solid #3a2012;border-radius:99px;padding:0 6px;flex:none}
+.plx-tab.on{background:linear-gradient(#ffd75e,#f2a91c);transform:translateY(-1px);animation:plx-pop .35s ease}
+.plx-tab.on b{background:#3a2012}
+.plx-tab.full em{background:#7ed957}
+@keyframes plx-pop{0%{transform:scale(.94)}60%{transform:scale(1.05)}100%{transform:translateY(-1px)}}
+/* hanya satu bagian tampil; judul bagian disembunyikan (diganti tab) */
+body[data-screen="planning"] .pl[data-plx] .pl-sec{display:none}
+body[data-screen="planning"] .pl[data-plx="A"] .pl-sec.pa,body[data-screen="planning"] .pl[data-plx="B"] .pl-sec.pb,
+body[data-screen="planning"] .pl[data-plx="C"] .pl-sec.pc,body[data-screen="planning"] .pl[data-plx="D"] .pl-sec.pd{display:block;animation:plx-in .25s ease}
+@keyframes plx-in{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+body[data-screen="planning"] .pl[data-plx] .pl-sh{display:none}
+body[data-screen="planning"] .pl[data-plx] .pl-sb[hidden]{display:grid!important}
+body[data-screen="planning"] .pl[data-plx] .pl-sec{border:3px solid #3a2012;border-radius:12px;background:#fbf0cd}
+/* isi bagian: dua kolom, gulir di dalam kotak ini saja */
+body[data-screen="planning"] .pl-secs{flex:1 1 auto!important;min-height:0!important;overflow:auto!important;display:block!important}
+body[data-screen="planning"] .pl-sb{grid-template-columns:1fr 1fr;gap:5px;padding:6px}
+body[data-screen="planning"] .pl-sb .pl-h{grid-column:1/-1}
+body[data-screen="planning"] .pl-it{padding:3px 6px!important;min-height:0;margin:0!important;width:auto!important}
+body[data-screen="planning"] .pl-nm{font-size:.82rem!important;line-height:1.15}
+body[data-screen="planning"] .pl-cb{width:24px!important;height:24px!important;flex:none}
+/* tombol bawah: baris sendiri di bawah daftar, TIDAK melayang */
+body[data-screen="planning"] .pl-foot{position:static!important;flex:none;background:none!important;padding:0!important;flex-wrap:nowrap;gap:6px}
+body[data-screen="planning"] .pl-foot .btn{flex:1 1 0;min-width:0;padding:5px 4px;font-size:.78rem;white-space:normal;line-height:1.1;min-height:34px}
+@media (max-width:760px){
+  .plx-tab span{display:none}.plx-tab em{font-size:.7rem}
+  body[data-screen="planning"] .pl-sb{grid-template-columns:1fr}
+  body[data-screen="planning"] .pl{overflow:auto!important}
+  body[data-screen="planning"] .pl-secs{overflow:visible!important;flex:none!important}
+  body[data-screen="planning"] .pl-foot{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){.plx-tab,.plx-tab.on,.pl-sec{animation:none!important}}
