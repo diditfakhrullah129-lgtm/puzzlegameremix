@@ -51,7 +51,7 @@
   const docHtml = (title, sub, rows) => `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:29.7cm 21cm;mso-page-orientation:landscape;margin:1.2cm}body{font-family:Arial,sans-serif}h2{margin:0}table{border-collapse:collapse}th,td{border:1px solid #555;padding:3px 5px;font-size:8pt}th{background:#8b5a2b;color:#fff}</style></head><body><h2>${esc(title)}</h2><p>${esc(sub)}</p>${tableHtml(rows)}</body></html>`;
   function printRows(title, sub, rows) {                 // PDF: lewat dialog cetak (Simpan sebagai PDF)
     const d = document.createElement('div'); d.className = 'rk-printroot';
-    d.innerHTML = `<h2>${esc(title)}</h2><p>${esc(sub)}</p>${tableHtml(rows)}<p class="small">Dicetak dari Petualangan Pythagoras · Made by Didit Fakhrullah</p>`;
+    d.innerHTML = `<h2>${esc(title)}</h2><p>${esc(sub)}</p>${tableHtml(rows)}<p class="small">Dicetak dari ZAPIN · Made by Didit Fakhrullah</p>`;
     document.body.appendChild(d); document.body.classList.add('rk-printing');
     const done = () => { document.body.classList.remove('rk-printing'); d.remove(); window.removeEventListener('afterprint', done); };
     window.addEventListener('afterprint', done);
@@ -80,7 +80,7 @@
           return src;
         };
         const mkRows = src => [['No'].concat(COL.map(c => c[1]))].concat(src.map((r, i) => [i + 1].concat(COL.map(c => PPRapor.cell(r, c[0])))));
-        const title = () => 'Rekap Nilai Petualangan Pythagoras' + (tab === 'kelas' && kf ? ' · Kelas ' + kf.slice(0, 1) + ' ' + kf.slice(1) : '');
+        const title = () => 'Rekap Nilai ZAPIN' + (tab === 'kelas' && kf ? ' · Kelas ' + kf.slice(0, 1) + ' ' + kf.slice(1) : '');
         const sub = () => 'SMP · ruangan ' + PPCloud.room() + ' · ' + tgl();
         const absRows = () => {                          // lembar kedua: matriks kehadiran
           const rec = ab.rec || {}, ros = ab.roster || {}, dates = Object.keys(rec).sort(), out = [['Kelas', 'Nama'].concat(dates, ['Hadir', 'Izin', 'Sakit', 'Alpa'])];
