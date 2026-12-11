@@ -1,5 +1,5 @@
 /* =========================================================
-   LAYAR LOADING — Petualangan Pythagoras
+   LAYAR LOADING — ZAPIN
    ---------------------------------------------------------
    Tujuan: sebelum masuk aplikasi, semua suara, musik, dan video tutor sudah
    dimuat (dan disimpan di cache), jadi tidak ada lagi lag saat diputar.
@@ -26,9 +26,8 @@
 
   const MEDIA = 'pp-media';                       // nama gudang yang sama dengan sw.js
   const MSG = [
-    'Mengasah pensil dan penggaris…', 'Menghitung sisi miring…', 'Membangunkan Pak Guru…',
-    'Memanaskan musik latar…', 'Menyusun segitiga siku-siku…', 'Menyiapkan papan tulis…',
-    'Memanggil para penjelajah…', 'Merapikan rumus Pythagoras…'
+    'Menghamparkan layar songket…', 'Menyalakan lampu Lancang Kuning…', 'Menyusun segitiga siku-siku…', 'Menghitung sisi miring…',
+    'Membuka stasiun rotasi…', 'Menyiapkan papan tulis digital…', 'Mengasah nalar Pythagoras…', 'Memanggil para penjelajah…'
   ];
 
   /* ---------- tampilan ---------- */
@@ -38,17 +37,25 @@
     padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);transition:opacity .5s ease}
   #ppLoad.pl-out{opacity:0;pointer-events:none}
   .pl-scene{position:absolute;inset:0}
+.pl-track{position:relative;width:100%;margin-top:34px}
+  .pl-ship{position:absolute;top:-33px;left:3%;width:58px;transform:translateX(-55%);pointer-events:none;z-index:2}
+  .pl-ship i{display:block;animation:plBob 1.6s ease-in-out infinite;filter:drop-shadow(0 3px 0 rgba(0,0,0,.28)) drop-shadow(0 0 10px rgba(255,214,70,.85))}
+  .pl-ship svg{display:block;width:100%;height:auto}
+  @keyframes plBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-2deg)}}
+  .pl-tip{margin:2px 0 0;max-width:min(88vw,560px);min-height:2.6em;padding:6px 14px;border-radius:14px;background:rgba(42,11,20,.55);color:#fff3c4;font-weight:700;font-size:.92rem;line-height:1.3;text-align:center;text-shadow:0 1px 0 rgba(0,0,0,.4);transition:opacity .35s}
+  .pl-band{position:absolute;left:0;right:0;height:26px;z-index:3;pointer-events:none;background:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='26' viewBox='0 0 44 26'%3E%3Crect width='44' height='26' fill='%236d0f26'/%3E%3Cpath d='M0 26 L11 6 L22 26 M22 26 L33 6 L44 26Z' fill='%23ffd23f'/%3E%3Cpath d='M11 26 L11 14 M33 26 L33 14' stroke='%236d0f26' stroke-width='3'/%3E%3Ccircle cx='22' cy='5' r='2.4' fill='%2325b79c'/%3E%3Crect y='0' width='44' height='3' fill='%23ffd23f'/%3E%3C/svg%3E") repeat-x;background-size:44px 26px;box-shadow:0 3px 0 #2a0b14}
+  .pl-band.t{top:0}.pl-band.b{bottom:0;transform:scaleY(-1);box-shadow:0 -3px 0 #2a0b14}
   #ppLoad::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 52%,rgba(0,0,0,0) 40%,rgba(20,12,40,.38) 100%)}
   .pl-box{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px;width:min(86vw,560px);text-align:center}
-  .pl-logo{width:min(72vw,380px,32vh * 1.677);height:auto;filter:drop-shadow(0 6px 0 rgba(0,0,0,.22)) drop-shadow(0 0 22px rgba(255,255,255,.55));animation:plBob 2.6s ease-in-out infinite}
-  .pl-bar{position:relative;width:100%;height:26px;padding:3px;border-radius:15px;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.28);overflow:hidden;box-sizing:border-box}
-  .pl-fill{display:block;height:100%;width:0;border-radius:11px;background:linear-gradient(90deg,#ff6b81,#ffb347,#ffe66d,#6fdc8c,#5ab8ff,#9a7bff,#ff6b81);background-size:200% 100%;animation:plFlow 3.5s linear infinite;box-shadow:inset 0 -4px 0 rgba(0,0,0,.14);position:relative;overflow:hidden}
+  .pl-logo{width:min(80vw,440px,31vh * 1.5625);height:auto;filter:drop-shadow(0 0 20px rgba(255,214,70,.65)) drop-shadow(0 6px 0 rgba(0,0,0,.22));animation:plBob 2.6s ease-in-out infinite}
+  .pl-bar{position:relative;width:100%;height:26px;padding:3px;border-radius:15px;background:#4a0c1c;border:3px solid #2a0b14;box-shadow:0 4px 0 rgba(0,0,0,.32);overflow:hidden;box-sizing:border-box}
+  .pl-fill{display:block;height:100%;width:0;border-radius:11px;background:linear-gradient(90deg,#f2a900,#ffe27a,#f2a900,#ffe27a,#f2a900);background-size:200% 100%;animation:plFlow 3.5s linear infinite;box-shadow:inset 0 -4px 0 rgba(0,0,0,.14);position:relative;overflow:hidden}
   .pl-fill::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:plShine 1.5s linear infinite}
   .pl-msg{margin:0;min-height:1.7em;padding:3px 16px;border-radius:999px;background:rgba(20,16,60,.34);color:#fff;font-weight:800;font-size:clamp(1rem,2.8vw,1.35rem);text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 10px rgba(0,0,0,.45)}
   .pl-pct{margin:-6px 0 0;color:#fff;font-weight:800;font-size:.85rem;opacity:.9;text-shadow:0 1px 0 rgba(0,0,0,.5)}
-  .pl-go{display:none;margin-top:4px;padding:13px 30px;border:4px solid #3a2418;border-radius:18px;cursor:pointer;color:#fff;font:900 clamp(1.1rem,3.4vw,1.45rem) Nunito,system-ui,sans-serif;
-    background:linear-gradient(#69d65b,#2f9e2f);box-shadow:0 6px 0 #3a2418,0 10px 18px rgba(0,0,0,.3);text-shadow:0 2px 0 rgba(0,0,0,.35);animation:plPulse 1.3s ease-in-out infinite}
-  .pl-go:active{transform:translateY(3px);box-shadow:0 3px 0 #3a2418}
+  .pl-go{display:none;margin-top:4px;padding:13px 30px;border:4px solid #2a0b14;border-radius:18px;cursor:pointer;color:#4a0c1c;font:900 clamp(1.1rem,3.4vw,1.45rem) Nunito,system-ui,sans-serif;
+    background:linear-gradient(#fff0a6,#ffd23f 45%,#e79a00);box-shadow:0 6px 0 #2a0b14,0 10px 18px rgba(0,0,0,.3);text-shadow:0 1px 0 rgba(255,255,255,.55);animation:plPulse 1.3s ease-in-out infinite}
+  .pl-go:active{transform:translateY(3px);box-shadow:0 3px 0 #2a0b14}
   .pl-skip{display:none;padding:6px 14px;border-radius:999px;border:2px solid rgba(255,255,255,.45);background:rgba(58,36,24,.78);color:#fff;font:800 .85rem Nunito,system-ui,sans-serif;cursor:pointer}
   #ppLoad.pl-ready .pl-go{display:inline-block}
   #ppLoad.pl-ready .pl-skip{display:none!important}
@@ -57,23 +64,24 @@
   @keyframes plBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
   @keyframes plShine{to{left:110%}}
   @keyframes plPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
-  @media (prefers-reduced-motion:reduce){.pl-logo,.pl-fill,.pl-fill::after,.pl-go{animation:none}#ppLoad{transition:none}}`;
+  @media (max-height:480px){.pl-tip{display:none}.pl-track{margin-top:26px}.pl-ship{width:46px;top:-26px}.pl-pct{display:none}.pl-box{gap:7px}.pl-msg{font-size:.95rem}.pl-go{padding:9px 24px}}
+  @media (prefers-reduced-motion:reduce){.pl-ship i,.pl-logo,.pl-fill,.pl-fill::after,.pl-go{animation:none}#ppLoad{transition:none}}`;
   const st = D.createElement('style'); st.id = 'pp-load-css'; st.textContent = css; D.head.appendChild(st);
 
   const ov = D.createElement('div');
   ov.id = 'ppLoad'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Memuat aplikasi');
-  ov.innerHTML = `<div class="pl-scene"></div><div class="pl-box">
-    <img class="pl-logo" src="assets/img/logo.png" alt="Petualangan Pythagoras" draggable="false">
-    <div class="pl-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="pl-fill"></span></div>
-    <p class="pl-msg" aria-live="polite"></p>
+  ov.innerHTML = `<div class="pl-scene"></div><div class="pl-band t"></div><div class="pl-band b"></div><div class="pl-box">
+    <img class="pl-logo" src="assets/img/logo.png" alt="ZAPIN — Zona Belajar Mandiri Pythagoras" draggable="false">
+    <div class="pl-track"><div class="pl-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="pl-fill"></span></div><span class="pl-ship" aria-hidden="true"><i><svg viewBox="0 0 64 46" aria-hidden="true"><g stroke="#10181c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M17 3V28" fill="none"/><path d="M19 6V27H49Z" fill="#a3193a"/><path d="M17 3Q24 0 30 3Q24 6 17 6Z" fill="#e63950" stroke-width="2.2"/><path d="M5 28Q3 21 8 17Q8 25 15 28H52Q57 26 59 19Q63 30 53 37Q47 41 40 41H21Q10 41 5 28Z" fill="#ffd23f"/><path d="M13 31H55" fill="none" stroke="#a3193a" stroke-width="3.4"/></g><path d="M27 21l4-4 4 4-4 4z" fill="#ffd23f"/><path d="M36 22l3-3 3 3-3 3z" fill="#ffd23f"/><circle cx="9" cy="24" r="3.2" fill="#fff6c0" stroke="#10181c" stroke-width="1.8"/></svg></i></span></div>
+    <p class="pl-msg" aria-live="polite"></p><p class="pl-tip" aria-live="off"></p>
     <p class="pl-pct">0%</p>
-    <button type="button" class="pl-go">▶ Mulai Petualangan</button>
+    <button type="button" class="pl-go">▶ Mulai Belajar</button>
     <button type="button" class="pl-skip">Lewati loading</button>
   </div>`;
   D.body.appendChild(ov);
   const $ = s => ov.querySelector(s);
   if (window.PPScenery) { try { PPScenery.mount($('.pl-scene'), {}); } catch (e) { } }      // latar bergambar & beranimasi (suasana mengikuti jam)
-  const fill = $('.pl-fill'), bar = $('.pl-bar'), msg = $('.pl-msg'), pct = $('.pl-pct'), go = $('.pl-go'), skip = $('.pl-skip');
+  const ship = $('.pl-ship'), tipEl = $('.pl-tip'), fill = $('.pl-fill'), bar = $('.pl-bar'), msg = $('.pl-msg'), pct = $('.pl-pct'), go = $('.pl-go'), skip = $('.pl-skip');
 
   /* pesan berganti-ganti (tanpa mengulang berturut-turut) */
   let mi = Math.floor(Math.random() * MSG.length), msgTimer = 0;
@@ -81,12 +89,22 @@
   say(MSG[mi]);
   msgTimer = setInterval(() => { mi = (mi + 1 + Math.floor(Math.random() * (MSG.length - 1))) % MSG.length; say(MSG[mi]); }, 2300);
 
+  const TIPS = [
+    'Tahukah kamu? Segitiga 3-4-5 adalah tripel Pythagoras: 3² + 4² = 5².',
+    'Songket adalah kain tenun Melayu bertabur benang emas atau perak.',
+    'Pucuk rebung: motif segitiga khas Melayu yang melambangkan pertumbuhan.',
+    'Lancang Kuning: perahu legenda dari cerita rakyat dan lagu daerah Riau.',
+    'Zapin: tari tradisional Melayu yang diiringi gambus dan marwas.',
+    'Teorema Pythagoras: kuadrat sisi miring = jumlah kuadrat kedua sisi siku-siku.',
+    'Belajar di stasiun rotasi: pindah pos, ganti cara, tambah paham!'
+  ];
+  { let ti = Math.floor(Math.random() * TIPS.length); const showTip = () => { if (!document.body.contains(tipEl)) { clearInterval(tid); return; } tipEl.style.opacity = 0; setTimeout(() => { tipEl.textContent = TIPS[ti]; tipEl.style.opacity = 1; ti = (ti + 1) % TIPS.length; }, 300); }; const tid = setInterval(showTip, 4200); tipEl.textContent = TIPS[ti]; ti = (ti + 1) % TIPS.length; }
   /* progres halus: angka yang tampil mengejar angka sebenarnya */
   let target = 0, shown = 0, raf = 0, finished = false;
   const tick = () => {
     shown += (target - shown) * 0.12; if (target - shown < 0.15) shown = target;
     const p = Math.max(0, Math.min(100, shown));
-    fill.style.width = p + '%'; pct.textContent = Math.round(p) + '%'; bar.setAttribute('aria-valuenow', String(Math.round(p)));
+    fill.style.width = p + '%'; ship.style.left = (3 + 0.94 * p) + '%'; pct.textContent = Math.round(p) + '%'; bar.setAttribute('aria-valuenow', String(Math.round(p)));
     if (!finished || shown < 100) raf = requestAnimationFrame(tick);
   };
   raf = requestAnimationFrame(tick);
