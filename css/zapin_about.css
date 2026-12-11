@@ -1,0 +1,35 @@
+/* ZAPIN: Tentang, nilai jual, pantun pembuka (dari paket menu_ui) */
+/* =========================================================
+   TENTANG ZAPIN, NILAI JUAL, PANTUN PEMBUKA
+   ========================================================= */
+.sp-mini .btn.zp-about { --b1: #ffc2cd; --b2: #e5566f; --bl: #9a2038; --bt: #3d0614; }
+.zp-about-card { width: min(640px, 100%) !important; }
+.zp-about { text-align: center; }
+.zp-ab-logo { width: min(62vw, 240px); height: auto; display: block; margin: 2px auto 0; filter: drop-shadow(0 0 12px rgba(255,210,70,.55)); }
+.zp-ab-tag { margin: 4px auto 8px; padding: 8px 14px; max-width: 30em; border-radius: 14px; background: linear-gradient(180deg, #8a1530, #5a0c20); color: #ffe27a; font-weight: 800; border: 3px solid #10181c; box-shadow: inset 0 2px 0 rgba(255,255,255,.18); }
+.zp-ab-h { margin: 12px 0 6px; font-family: var(--display); color: #6d0f26; font-size: 1.05rem; text-align: left; border-bottom: 3px dotted #d9a93f; padding-bottom: 3px; }
+.zp-about ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; text-align: left; }
+.zp-about li { display: flex; gap: 10px; align-items: flex-start; padding: 7px 9px; border-radius: 12px; background: rgba(255,255,255,.55); border: 2px solid rgba(16,24,28,.18); }
+.zp-about li p { margin: 1px 0 0; font-size: .86rem; line-height: 1.3; }
+.zp-about li b { font-size: .95rem; }
+.zp-ab-l { flex: none; width: 2.1em; height: 2.1em; display: grid; place-items: center; border-radius: 10px; font-family: var(--display); font-weight: 900; font-size: 1.15rem; color: #4a0c1c; background: linear-gradient(180deg, #fff0a6, #f4a91c); border: 3px solid #10181c; box-shadow: 0 2px 0 rgba(0,0,0,.3); }
+.zp-ab-e { flex: none; width: 2.1em; height: 2.1em; display: grid; place-items: center; font-size: 1.3rem; border-radius: 50%; background: radial-gradient(circle at 34% 24%, #5a7489, #22313e); border: 2px solid #10181c; }
+.zp-ab-warna { margin: 10px 0 2px; font-size: .84rem; text-align: left; }
+.zp-ab-kredit { margin: 4px 0 8px; font-size: .78rem; opacity: .75; }
+.zp-nilai { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 4px 0 8px; padding: 7px 10px; border-radius: 12px; background: linear-gradient(180deg, #8a1530, #5a0c20); border: 3px solid #10181c; }
+.zp-nilai p { margin: 0; flex: 1 1 14em; color: #ffe27a; font-weight: 800; font-size: .88rem; line-height: 1.3; }
+.zp-nilai .btn { flex: none; padding: 5px 12px; font-size: .8rem; }
+
+#zpPantun { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 14px; opacity: 0; transition: opacity .35s; background: radial-gradient(ellipse at 50% 30%, rgba(255,210,70,.35), rgba(30,6,14,.88) 70%); backdrop-filter: blur(3px); }
+#zpPantun.on { opacity: 1; }
+.zp-pt-card { width: min(560px, 100%); padding: 16px 18px 18px; text-align: center; border-radius: 22px; border: 4px solid #10181c; background: linear-gradient(180deg, #fff6d6, #f1d58d); box-shadow: 0 0 0 4px #ffd23f, 0 12px 30px rgba(0,0,0,.45); position: relative; }
+.zp-pt-card::before, .zp-pt-card::after { content: ''; position: absolute; left: 14px; right: 14px; height: 18px; background: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='18' viewBox='0 0 36 18'%3E%3Cpath d='M0 18 L9 3 L18 18 M18 18 L27 3 L36 18Z' fill='%236d0f26'/%3E%3C/svg%3E") repeat-x; }
+.zp-pt-card::before { top: 8px; } .zp-pt-card::after { bottom: 8px; transform: scaleY(-1); }
+.zp-pt-top { margin: 18px 0 8px; font-family: var(--display); font-weight: 900; font-size: clamp(1.1rem, 3.4vh, 1.5rem); color: #6d0f26; letter-spacing: .04em; }
+.zp-pt-lines { display: grid; gap: 6px; margin: 4px 0 12px; }
+.zp-pt-lines p { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(1rem, 3.6vh, 1.35rem); color: #3d0614; opacity: 0; transform: translateY(8px); animation: zpLine .7s ease forwards; animation-delay: var(--d); }
+.zp-pt-go { opacity: 0; animation: zpLine .6s ease forwards; animation-delay: var(--d); margin-bottom: 14px; }
+@keyframes zpLine { to { opacity: 1; transform: none; } }
+@media (max-height: 460px) { .zp-pt-top { margin: 14px 0 4px; } .zp-pt-lines p { font-size: .95rem; } .zp-pt-card { padding: 8px 14px 10px; } }
+@media (prefers-reduced-motion: reduce) { .zp-pt-lines p, .zp-pt-go { animation-duration: .01s; animation-delay: 0s; } }
+

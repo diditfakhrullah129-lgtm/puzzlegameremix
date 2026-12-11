@@ -89,14 +89,14 @@
        karena teks sapaan ("Selamat datang kembali…") dan bilah status bisa muncul/hilang dan dulu membuat video naik & terpotong.
        Video tidak bisa diklik (pointer-events:none), jadi aman menimpa dekorasi. */
     if (cur === 'splash' && !wide) {
-      const w = Math.round(Math.max(190, Math.min(0.26 * W, 0.46 * H, 360))), h = w / ratio;
+      const w = Math.round(Math.max(175, Math.min(0.23 * W, 0.42 * H, 320))), h = w / ratio;
       box.style.setProperty('--w', w + 'px'); box.style.width = w + 'px'; box.style.aspectRatio = String(ratio); box.classList.remove('wide');
       box.style.left = '0px'; box.style.top = Math.round(H - h) + 'px';
       const bt = box.querySelector('button'); if (bt) { bt.style.left = Math.round(0.61 * w) + 'px'; bt.style.top = '6px'; }
       return true;
     }
     const ob = obstacles(W, H), G = 6;
-    const wMax = wide ? Math.max(220, Math.min(0.36 * W, 0.62 * H * ratio, 520)) : Math.max(190, Math.min(0.26 * W, 0.46 * H, 360));
+    const wMax = wide ? Math.max(205, Math.min(0.32 * W, 0.56 * H * ratio, 460)) : Math.max(175, Math.min(0.23 * W, 0.42 * H, 320));
     for (let w = wMax; w >= (wide ? 200 : 130); w *= 0.88) {
       const h = w / ratio, zl = wide ? 0 : 0.22 * w, zr = wide ? w : 0.70 * w;   // zona uji: video penuh = seluruh kotak; video biasa = tempat karakter berdiri
       const up = wide ? 34 : 0;                                        // ruang untuk tombol Lewati di atas kotak
@@ -175,7 +175,7 @@
     try { vid.pause(); } catch (e) { }
   }
   function start(name) {
-    if (!alphaOk || !FLOW[name]) return;
+    if (window.ZP_HOLD || !alphaOk || !FLOW[name]) return;
     build(); if (!FLOW[name].some(n => place(n))) return;            // tidak ada tempat kosong → jangan tampil
     gen++;
     queue = FLOW[name].slice(); next();
@@ -211,5 +211,5 @@
     schedule();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-  window.PPTutor = { stop };
+  window.PPTutor = { stop, replay: n => { if (cur === n) { stop(); start(n); } } };
 })();

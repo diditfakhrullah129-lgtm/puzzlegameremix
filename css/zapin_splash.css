@@ -1,4 +1,4 @@
-/* ZAPIN: layar pembuka (logo, tombol, kapal). Hanya bagian layar awal dari paket menu_ui; kartu Menu Utama tidak diubah. */
+/* ZAPIN: layar pembuka (logo, tombol, kapal). Bagian layar awal dari paket menu_ui; kartu Menu Utama tidak diubah. */
 /* =========================================================
    LOGO ZAPIN di layar pembuka: ukuran mengikuti tinggi layar + cahaya emas Lancang Kuning
    ========================================================= */
@@ -48,6 +48,7 @@
 @keyframes zpBob { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-6px) rotate(-1.6deg); } }
 @media (max-height: 520px) { .zp-sail { top: 14vh; } }
 @media (prefers-reduced-motion: reduce) { .zp-sail { animation: none; left: 6vw; } .zp-sail svg, .sp-btns .btn.xl { animation: none !important; } }
+
 
 /* rumah adat Melayu (kiri) + miniatur Istana Siak (kanan) menggantikan kincir & pondok */
 .d-mill { left: 1%; bottom: 13%; height: clamp(76px, 22vh, 240px); }
