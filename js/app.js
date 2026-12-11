@@ -695,6 +695,9 @@
   ];
   const FIN = { spr: ['finish'], l: [94, 82, 10], p: [48, 16, 26] };
 
+  /* ikon peta: pakai vektor baru (js/peta_ikon.js) bila ada, kalau tidak sprite lama */
+  const nodeSpr = (n, id) => (window.PP.nodeArt && PP.nodeArt[id]) ? PP.nodeArt[id]() : n.spr.map(s => PP.img(s)).join('');
+
   function trail(pts, vertical) {
     let d = 'M' + pts[0][0] + ',' + pts[0][1];
     for (let i = 1; i < pts.length; i++) {
@@ -724,12 +727,12 @@
     NODES.forEach((n, i) => {
       const id = i + 1, p = PP.POS[i], dn = S.missionDone(id), lk = !S.missionUnlocked(id), st = dn ? S.data.missions[id].stars : 0;
       h += `<button class="node ${dn ? 'done' : ''} ${lk ? 'locked' : ''} ${next === id ? 'current' : ''}" data-act="pos-open" data-id="${id}" style="${vars(n)}" aria-label="Pos ${id}: ${p.name}${lk ? ' (terkunci)' : ''}">
-        <span class="node-spr ${n.spr.length > 1 ? 'multi' : ''}">${n.spr.map(s => PP.img(s)).join('')}${next === id ? hero : ''}</span>
+        <span class="node-spr ${n.spr.length > 1 && !(PP.nodeArt && PP.nodeArt[id]) ? 'multi' : ''}">${nodeSpr(n, id)}${next === id ? hero : ''}</span>
         <span class="node-tag"><b>${id}</b>${lk ? lockSvg() : ''}<em>${p.name}</em></span>
         <span class="node-stars">${dn ? PP.stars(st) : ''}</span></button>`;
     });
     h += `<button class="node fin ${allDone ? 'current' : 'locked'}" data-act="finish-open" style="${vars(FIN)}" aria-label="FINISH${allDone ? '' : ' (terkunci)'}">
-        <span class="node-spr">${PP.img('finish')}${allDone ? hero : ''}</span><span class="node-tag"><b>★</b>${allDone ? '' : lockSvg()}<em>FINISH</em></span></button>
+        <span class="node-spr">${nodeSpr(FIN, 'fin')}${allDone ? hero : ''}</span><span class="node-tag"><b>★</b>${allDone ? '' : lockSvg()}<em>FINISH</em></span></button>
       </div></div></div>`;
     return {
       html: h,
@@ -753,7 +756,7 @@
   PP.acts['pos-open'] = (el) => {
     const id = +el.dataset.id, p = PP.POS[id - 1], lk = !S.missionUnlocked(id), dn = S.missionDone(id);
     A.sfx('selectPos');
-    PP.ui.modal(`<div class="pos-modal"><div class="pm-pic">${NODES[id - 1].spr.map(s => PP.img(s)).join('')}</div>
+    PP.ui.modal(`<div class="pos-modal"><div class="pm-pic">${nodeSpr(NODES[id - 1], id)}</div>
       <h3>Pos ${id} · ${p.name}</h3><p class="modal-text"><b>Misi:</b> ${p.mission}</p>
       ${lk ? `<p class="err">Terkunci. Selesaikan Pos ${id - 1} terlebih dahulu.</p>` : `<p class="modal-text">${p.intro}</p>`}
       ${dn ? PP.stars(S.data.missions[id].stars) : ''}
@@ -773,7 +776,7 @@
     const dn = S.missionDone(id);
     const intro = {
       label: 'Misi', title: `Pos ${id} dari 6 · ${p.name}`,
-      html: `<div class="pos-head"><div class="pc-pic big">${PP.img(NODES[id - 1].spr[0])}</div>
+      html: `<div class="pos-head"><div class="pc-pic big">${nodeSpr(NODES[id - 1], id)}</div>
           <div><h2 class="h-title">${p.name}</h2><p>${p.mission}</p>${dn ? PP.stars(S.data.missions[id].stars) + ' <span class="pill ok">Selesai</span>' : ''}</div></div>
         ${PP.guide(p.intro)}
         <ol class="how sm"><li><div><b>Baca materi</b><p>Geser dengan tombol Berikutnya atau pilih tab di atas.</p></div></li><li><div><b>Kerjakan tantangan</b><p>${p.kind === 'quick' ? 'Jawab 3 pertanyaan, minimal 2 benar.' : 'Mainkan Game ' + p.game + ' dan raih minimal 1 bintang.'}</p></div></li></ol>`
@@ -841,7 +844,7 @@
     const pr = S.predikat(S.finalScore());
     return {
       html: `<div class="wrap narrowish"><div class="panel fill pad center finish">
-        <div class="fin-banner">${PP.img('finish', 'float')}</div>
+        <div class="fin-banner">${nodeSpr(FIN, 'fin')}</div>
         <h2 class="h-title">Selamat, ${PP.esc(PP.nm())}!</h2>
         <p style="margin:0">Kamu berhasil menaklukkan semua pos dan mencapai garis FINISH.</p>
         <div class="fin-chest">${PP.img('chest_open', 'pop')}</div>
