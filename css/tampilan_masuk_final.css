@@ -62,3 +62,14 @@ body[data-screen="profil"] .btn, body[data-screen="profil-guru"] .btn { font-wei
 /* huruf awal kapital pada label dan tombol profil */
 body[data-screen="profil"] #app :is(label, .btn, .cp-card-lbl, .cp-card-name, .mk-pt, .mk-ptx b), body[data-screen="profil-guru"] #app :is(label, .btn, .cp-card-lbl, .cp-card-name, .mk-pt, .mk-ptx b) { text-transform: capitalize; }
 body[data-screen="profil"] #app :is(label small, input, textarea, select), body[data-screen="profil-guru"] #app :is(label small, input, textarea, select) { text-transform: none; }
+
+/* ---- balon panduan (Pak Guru / Hoo-Pytha): teks rapi, di tengah, tidak tertutup ornamen sudut ---- */
+.panel.fill .guide-bubble, .akun .guide-bubble { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 12px 34px !important; min-height: 64px; gap: 3px; }
+.panel.fill .guide-bubble .guide-name, .akun .guide-bubble .guide-name { font-family: Nunito, system-ui, sans-serif !important; font-weight: 900; font-size: 1rem; color: #7a0f24; letter-spacing: .3px; }
+.panel.fill .guide-bubble p, .akun .guide-bubble p { font-family: Nunito, system-ui, sans-serif !important; font-weight: 700; font-size: .95rem; line-height: 1.4; color: #3a2012; text-wrap: balance; max-width: 60ch; }
+.panel.fill .guide, .akun .guide { align-items: center; gap: 10px; }
+.akun .guide-bubble { padding: 8px 30px !important; min-height: 0; }
+.akun .guide-pic { width: clamp(40px, 7.5vh, 60px); }
+.akun .fld input { padding: 8px 14px !important; }
+.akun .ak-title { padding: 4px 14px !important; margin: 0 0 6px !important; }
+.akun::before { height: 18px; margin-bottom: 4px; }
