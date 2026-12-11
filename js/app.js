@@ -776,7 +776,7 @@
     const dn = S.missionDone(id);
     const intro = {
       label: 'Misi', title: `Pos ${id} dari 6 · ${p.name}`,
-      html: `<div class="pos-head"><div class="pc-pic big">${PP.img(NODES[id - 1].spr[0])}</div>
+      html: `<div class="pos-head"><div class="pc-pic big">${nodeSpr(NODES[id - 1], id)}</div>
           <div><h2 class="h-title">${p.name}</h2><p>${p.mission}</p>${dn ? PP.stars(S.data.missions[id].stars) + ' <span class="pill ok">Selesai</span>' : ''}</div></div>
         ${PP.guide(p.intro)}
         <ol class="how sm"><li><div><b>Baca materi</b><p>Geser dengan tombol Berikutnya atau pilih tab di atas.</p></div></li><li><div><b>Kerjakan tantangan</b><p>${p.kind === 'quick' ? 'Jawab 3 pertanyaan, minimal 2 benar.' : 'Mainkan Game ' + p.game + ' dan raih minimal 1 bintang.'}</p></div></li></ol>`
@@ -844,7 +844,7 @@
     const pr = S.predikat(S.finalScore());
     return {
       html: `<div class="wrap narrowish"><div class="panel fill pad center finish">
-        <div class="fin-banner">${PP.img('finish', 'float')}</div>
+        <div class="fin-banner">${nodeSpr(FIN, 'fin')}</div>
         <h2 class="h-title">Selamat, ${PP.esc(PP.nm())}!</h2>
         <p style="margin:0">Kamu berhasil menaklukkan semua pos dan mencapai garis FINISH.</p>
         <div class="fin-chest">${PP.img('chest_open', 'pop')}</div>
