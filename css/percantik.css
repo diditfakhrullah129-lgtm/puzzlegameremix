@@ -1,0 +1,106 @@
+/* PERCANTIK — cahaya, warna, dan pemilih kelas yang rapi. Tidak mengubah css lain. */
+
+/* ===== 1. Pemilih kelas (pengganti daftar bawaan yang meluber) ===== */
+select.pp-hide { display: none !important; }
+.pp-pick { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 46px; padding: 8px 14px; font: inherit; font-weight: 800; color: var(--ink, #3b2314); text-align: left;
+  background: linear-gradient(#fffef6, #fdf0c9); border: 3px solid var(--line, #3b2314); border-radius: 12px; box-shadow: 0 3px 0 rgba(59,35,20,.55), 0 0 0 0 rgba(255,211,77,0); transition: box-shadow .2s, transform .08s; cursor: pointer; }
+.pp-pick:hover, .pp-pick:focus-visible { box-shadow: 0 3px 0 rgba(59,35,20,.55), 0 0 0 4px rgba(255,211,77,.7), 0 0 18px rgba(255,200,60,.65); outline: 0; }
+.pp-pick:active { transform: translateY(2px); }
+.pp-pick .pp-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-pick:not(.has) .pp-t { color: #8a6a44; font-weight: 700; }
+.pp-pick i { font-style: normal; font-size: .8rem; background: #3b2314; color: #ffe08a; border-radius: 8px; padding: 3px 7px; flex: none; }
+.pp-ov { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 12px; background: radial-gradient(circle at 50% 40%, rgba(255,230,140,.25), rgba(20,10,30,.72)); animation: ppFade .18s ease both; }
+.pp-card { width: min(94vw, 480px); max-height: min(86vh, 560px); display: flex; flex-direction: column; color: var(--ink, #3b2314); background: linear-gradient(#fff4cf, #f5d98f); border: 4px solid var(--line, #3b2314); border-radius: 18px;
+  box-shadow: inset 0 0 0 3px #fff7dc, 0 10px 0 rgba(36,20,8,.45), 0 0 40px rgba(255,205,70,.55); animation: ppPop .22s cubic-bezier(.2,1.4,.4,1) both; overflow: hidden; }
+.pp-h { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 6px; font-size: 1.15rem; }
+.pp-h b { font-family: var(--display, inherit); text-shadow: 0 1px 0 #fff8; }
+.pp-x { width: 36px; height: 36px; border-radius: 10px; border: 3px solid var(--line, #3b2314); background: linear-gradient(#ff9a8c, #d5442f); color: #fff; font-weight: 900; box-shadow: 0 3px 0 rgba(59,35,20,.6); }
+.pp-tabs { display: flex; gap: 6px; padding: 4px 14px 8px; }
+.pp-tab { flex: 1; padding: 8px 4px; font-weight: 900; border: 3px solid var(--line, #3b2314); border-radius: 12px; background: #fff8e1; color: var(--ink, #3b2314); box-shadow: 0 3px 0 rgba(59,35,20,.5); }
+.pp-tab.on { background: linear-gradient(#8ef07a, #34a62f); color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.35); box-shadow: 0 3px 0 rgba(59,35,20,.5), 0 0 16px rgba(120,240,100,.7); }
+.pp-grid { padding: 6px 14px 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; overflow: auto; min-height: 0; -webkit-overflow-scrolling: touch; }
+.pp-chip { aspect-ratio: 1.15; display: grid; place-items: center; font: 900 1.5rem/1 var(--display, inherit); color: var(--ink, #3b2314); background: linear-gradient(#fffdf2, #fbe7a8); border: 3px solid var(--line, #3b2314); border-radius: 14px; box-shadow: 0 4px 0 rgba(59,35,20,.55); transition: transform .1s, box-shadow .15s; }
+.pp-chip:hover, .pp-chip:focus-visible { transform: translateY(-2px); box-shadow: 0 6px 0 rgba(59,35,20,.55), 0 0 16px rgba(255,200,60,.8); outline: 0; }
+.pp-chip.on { background: linear-gradient(#7ee6ff, #2f8fe0); color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.35); box-shadow: 0 4px 0 rgba(59,35,20,.55), 0 0 18px rgba(90,200,255,.85); }
+.pp-f { display: flex; justify-content: center; padding: 0 14px 12px; }
+.pp-clear { padding: 6px 16px; font-weight: 800; border: 3px solid var(--line, #3b2314); border-radius: 999px; background: #fff3d0; color: #7a4a22; }
+@keyframes ppFade { from { opacity: 0; } }
+@keyframes ppPop { from { opacity: 0; transform: translateY(14px) scale(.92); } }
+
+/* ===== 2. Tema per fitur: latar bergambar + warna sesuai kartu menu ===== */
+body[data-screen=planning],
+body[data-screen=refleksi],
+body[data-screen=lkpd],
+body[data-screen=lkpd_detektif] { --bg: url(../assets/img/bg/sunset.webp); --th: #f08a2c; --thd: #a8501a; --thg: 255,160,60; }
+body[data-screen=pendahuluan],
+body[data-screen=lomba],
+body[data-screen=rekap],
+body[data-screen=buatsoal],
+body[data-screen=petunjuk],
+body[data-screen=finish],
+body[data-screen=laporan] { --bg: url(../assets/img/bg/forest.webp); --th: #3fb765; --thd: #1f7a3e; --thg: 110,230,140; }
+body[data-screen=absen],
+body[data-screen=offline],
+body[data-screen=presentasi],
+body[data-screen=presentasi_kelas],
+body[data-screen=profil] { --bg: url(../assets/img/bg/sky.webp); --th: #3f8fe0; --thd: #1f5fa8; --thg: 110,190,255; }
+body[data-screen=tujuan] { --bg: url(../assets/img/bg/ruby.webp); --th: #d8384f; --thd: #8e1f35; --thg: 255,120,140; }
+body[data-screen=video],
+body[data-screen=games],
+body[data-screen=game],
+body[data-screen=game_pesawat],
+body[data-screen=game_tetris],
+body[data-screen=puzzle_stasiun],
+body[data-screen=integrasi] { --bg: url(../assets/img/bg/twilight.webp); --th: #8a55d6; --thd: #56309a; --thg: 190,150,255; }
+body[data-screen=materi],
+body[data-screen=materi_hub],
+body[data-screen=buku],
+body[data-screen=rotasi],
+body[data-screen=stasiun],
+body[data-screen=stasiun_hub],
+body[data-screen=misi_mandiri] { --bg: url(../assets/img/bg/blossom.webp); --th: #ec5fa0; --thd: #a8366e; --thg: 255,150,205; }
+body[data-screen=eksplorasi],
+body[data-screen=rangka3d],
+body[data-screen=peta],
+body[data-screen=jalur],
+body[data-screen=pos],
+body[data-screen=misi],
+body[data-screen=pengaturan] { --bg: url(../assets/img/bg/lagoon.webp); --th: #1fb5b8; --thd: #11727a; --thg: 100,230,230; }
+body[data-screen=kuis],
+body[data-screen=nilai],
+body[data-screen=lencana],
+body[data-screen=papan],
+body[data-screen=toko],
+body[data-screen=rapor] { --bg: url(../assets/img/bg/golden.webp); --th: #f2b705; --thd: #a87a00; --thg: 255,215,90; }
+:where(body[data-screen]:not([data-screen=jelajah]):not([data-screen=splash]):not([data-screen=menu])) { --bg: url(../assets/img/bg/sky.webp); --th: #3f8fe0; --thd: #1f5fa8; --thg: 110,190,255; }
+body[data-screen]:not([data-screen=jelajah]):not([data-screen=splash]):not([data-screen=menu]) #app { background: var(--bg) center bottom / cover no-repeat, #1d2a4a; }
+body[data-screen]:not([data-screen=jelajah]):not([data-screen=splash]):not([data-screen=menu]) #hud { background: linear-gradient(var(--th), var(--thd)); border-bottom: 4px solid rgba(0,0,0,.45); box-shadow: 0 4px 18px rgba(var(--thg), .55), inset 0 2px 0 rgba(255,255,255,.35); }
+body[data-screen]:not([data-screen=jelajah]):not([data-screen=splash]):not([data-screen=menu]) #hud .hud-title, body[data-screen]:not([data-screen=jelajah]):not([data-screen=splash]):not([data-screen=menu]) #hud h1 { text-shadow: 0 2px 0 rgba(0,0,0,.45), 0 0 14px rgba(255,255,255,.35); }
+
+/* ===== 3. Cahaya hidup di atas latar ===== */
+body[data-screen]:not([data-screen=jelajah]):not([data-screen=splash]):not([data-screen=menu]) #app::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(circle at 12% 20%, rgba(255,255,255,.95) 0 1.6px, transparent 3px), radial-gradient(circle at 80% 14%, rgba(255,243,170,.95) 0 2px, transparent 3.4px), radial-gradient(circle at 46% 34%, rgba(255,255,255,.9) 0 1.6px, transparent 3px),
+    radial-gradient(circle at 92% 44%, rgba(190,235,255,.95) 0 2px, transparent 3.4px), radial-gradient(circle at 24% 58%, rgba(255,243,170,.9) 0 1.6px, transparent 3px), radial-gradient(circle at 66% 66%, rgba(255,255,255,.9) 0 2px, transparent 3.4px),
+    radial-gradient(circle at 6% 82%, rgba(255,210,230,.9) 0 2px, transparent 3.4px), radial-gradient(circle at 86% 88%, rgba(255,243,170,.95) 0 1.6px, transparent 3px), radial-gradient(ellipse at 50% 0, rgba(var(--thg), .30), transparent 60%);
+  animation: ppTwinkle 3.2s ease-in-out infinite alternate; }
+body[data-screen]:not([data-screen=jelajah]):not([data-screen=splash]):not([data-screen=menu]) #app > * { z-index: 1; }
+@keyframes ppTwinkle { from { opacity: .6; } to { opacity: 1; } }
+
+/* ===== 4. Panel berbingkai ornamen (gaya kartu menu) ===== */
+body[data-screen]:not([data-screen=jelajah]):not([data-screen=splash]) .panel {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='38' viewBox='0 0 38 38'%3E%3Cpath d='M19 2 36 19 19 36 2 19Z' fill='%23f7b87c' stroke='%23b8662f' stroke-width='2.4'/%3E%3Cpath d='M19 9 29 19 19 29 9 19Z' fill='%23fff0d2' stroke='%23e39a58' stroke-width='1.6'/%3E%3Ccircle cx='19' cy='19' r='3.4' fill='%23d9763a'/%3E%3C/svg%3E") -11px -11px / 38px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='38' viewBox='0 0 38 38'%3E%3Cpath d='M19 2 36 19 19 36 2 19Z' fill='%23f7b87c' stroke='%23b8662f' stroke-width='2.4'/%3E%3Cpath d='M19 9 29 19 19 29 9 19Z' fill='%23fff0d2' stroke='%23e39a58' stroke-width='1.6'/%3E%3Ccircle cx='19' cy='19' r='3.4' fill='%23d9763a'/%3E%3C/svg%3E") right -11px top -11px / 38px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='38' viewBox='0 0 38 38'%3E%3Cpath d='M19 2 36 19 19 36 2 19Z' fill='%23f7b87c' stroke='%23b8662f' stroke-width='2.4'/%3E%3Cpath d='M19 9 29 19 19 29 9 19Z' fill='%23fff0d2' stroke='%23e39a58' stroke-width='1.6'/%3E%3Ccircle cx='19' cy='19' r='3.4' fill='%23d9763a'/%3E%3C/svg%3E") left -11px bottom -11px / 38px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='38' viewBox='0 0 38 38'%3E%3Cpath d='M19 2 36 19 19 36 2 19Z' fill='%23f7b87c' stroke='%23b8662f' stroke-width='2.4'/%3E%3Cpath d='M19 9 29 19 19 29 9 19Z' fill='%23fff0d2' stroke='%23e39a58' stroke-width='1.6'/%3E%3Ccircle cx='19' cy='19' r='3.4' fill='%23d9763a'/%3E%3C/svg%3E") right -11px bottom -11px / 38px no-repeat,
+    linear-gradient(#fffaf0 0, #fdf0d2 60%, #f8e3b4 100%);
+  border: 5px solid #eaa56b; border-radius: 18px;
+  box-shadow: inset 0 0 0 3px #fff4dc, inset 0 0 0 5px rgba(234,165,107,.45), 0 6px 0 rgba(84,44,20,.55), 0 0 0 2px rgba(255,255,255,.35), 0 0 34px rgba(var(--thg), .6); animation: none; }
+body[data-screen]:not([data-screen=jelajah]) .panel h2, body[data-screen]:not([data-screen=jelajah]) .panel .h-title { color: var(--thd); text-shadow: 0 2px 0 #fff, 0 0 16px rgba(var(--thg), .55); }
+/* bagian-bagian dalam panel: kartu berwarna ala menu utama */
+body[data-screen]:not([data-screen=jelajah]) .panel-i, body[data-screen]:not([data-screen=jelajah]) .card-wood { border-radius: 14px; border: 3px solid rgba(var(--thg), .95); border-top: 9px solid var(--th); background: linear-gradient(rgba(255,255,255,.75), rgba(var(--thg), .16)); box-shadow: 0 4px 0 rgba(84,44,20,.32), 0 0 18px rgba(var(--thg), .35); }
+body[data-screen]:not([data-screen=jelajah]) .tab, body[data-screen]:not([data-screen=jelajah]) .ab-tabs button { border-radius: 12px; border: 3px solid rgba(60,30,10,.85); background: linear-gradient(#fffdf2, rgba(var(--thg), .42)); font-weight: 900; box-shadow: 0 4px 0 rgba(60,30,10,.55); }
+body[data-screen]:not([data-screen=jelajah]) .tab.on, body[data-screen]:not([data-screen=jelajah]) .tab.active, body[data-screen]:not([data-screen=jelajah]) .ab-tabs button.on { background: linear-gradient(var(--th), var(--thd)); color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.4); box-shadow: 0 4px 0 rgba(60,30,10,.55), 0 0 18px rgba(var(--thg), .9); }
+body[data-screen]:not([data-screen=jelajah]) .btn { box-shadow: 0 0 14px rgba(255,255,255,.18); }
+body[data-screen]:not([data-screen=jelajah]) .btn.green { box-shadow: 0 0 18px rgba(110,230,90,.6); }
+body[data-screen]:not([data-screen=jelajah]) .btn.blue { box-shadow: 0 0 18px rgba(90,170,255,.6); }
+body[data-screen]:not([data-screen=jelajah]) .btn.gold { box-shadow: 0 0 20px rgba(255,200,60,.7); }
+body[data-screen]:not([data-screen=jelajah]) .btn:hover { filter: brightness(1.08); }
+body[data-screen]:not([data-screen=jelajah]) .pill { box-shadow: 0 0 8px rgba(var(--thg), .55); }
+@media (prefers-reduced-motion: reduce) { #app::after { animation: none !important; } }
