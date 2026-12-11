@@ -6,3 +6,7 @@
 .hud-av img[src*="guru_"]{top:1px!important;height:300%!important;transform:translateX(-50%)!important}
 /* ikon guru berkacamata di Planning: tampilkan seluruh sosok, bukan kepala saja */
 .pl-mentor{background-size:476px 317px!important;background-position:-266px -3px!important;image-rendering:auto!important;background-color:#ffe9b0!important}
+
+/* foto profil bilah atas: tampil seluruh sosok karakter (bukan hanya kepala) */
+.hud-av{width:38px!important;height:38px!important}
+.hud-av img,.hud-av img[src*="hijab"],.hud-av img[src*="guru_"]{top:0!important;height:100%!important;width:auto!important;left:50%!important;transform:translateX(-50%)!important;object-fit:contain}
