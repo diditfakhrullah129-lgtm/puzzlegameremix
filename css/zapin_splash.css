@@ -56,3 +56,17 @@
 .d-mill img, .d-house img { height: 100%; width: auto; max-width: none; display: block; filter: drop-shadow(0 6px 0 rgba(0,0,0,.22)); }
 @media (max-width: 760px) { .d-mill { left: -3%; bottom: 17%; height: clamp(60px, 13vh, 120px); z-index: 1; } .d-house { right: -4%; bottom: 17%; height: clamp(68px, 14vh, 135px); z-index: 1; } }
 @media (max-height: 420px) { .d-mill { height: 24vh; bottom: 6%; } .d-house { height: 27vh; bottom: 6%; } }
+
+/* =========================================================
+   LOGO LAMBANG ZAPIN (bulat) di layar awal: bergoyang pelan seperti perahu + cahaya bulat penuh (tidak terpotong)
+   ========================================================= */
+.sp-logo { position: relative; isolation: isolate; overflow: visible; }
+.sp-logo::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 40%; width: 128%; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  transform: translate(-50%, -50%); background: radial-gradient(circle, rgba(255,246,170,.78) 0, rgba(255,222,90,.42) 38%, rgba(255,200,61,.14) 58%, rgba(255,200,61,0) 70%); animation: zpHalo 3.6s ease-in-out infinite; }
+@keyframes zpHalo { 0%,100% { opacity: .75; transform: translate(-50%, -50%) scale(.96); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); } }
+.logo-img.zp-emblem { width: min(62vw, 330px, 29vh * .917) !important; height: auto; transform-origin: 50% 88%;
+  filter: drop-shadow(0 0 14px rgba(255,210,70,.55)) drop-shadow(0 6px 0 rgba(0,0,0,.22)) !important;
+  animation: zpSway 4.6s ease-in-out infinite !important; }
+@keyframes zpSway { 0%,100% { transform: rotate(-2.6deg) translateY(0); } 25% { transform: rotate(0deg) translateY(-5px); } 50% { transform: rotate(2.6deg) translateY(0); } 75% { transform: rotate(0deg) translateY(-5px); } }
+@media (max-height: 520px) { .logo-img.zp-emblem { width: min(40vw, 210px, 34vh * .917) !important; } }
+@media (prefers-reduced-motion: reduce) { .logo-img.zp-emblem, .sp-logo::before { animation: none !important; } }
