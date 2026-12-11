@@ -1,0 +1,78 @@
+/* Presentasi Kelas: menu, layar persiapan, dan slide pembuka dengan tema desa pixel. Hanya CSS. */
+body:is([data-screen="presentasi"],[data-screen="presentasi_kelas"]) { --pb-line:#3a2012; --pb-dia: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1 L19 10 L10 19 L1 10 Z' fill='%23ffd9a8' stroke='%23e8956a' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M10 6 L14 10 L10 14 L6 10 Z' fill='%23fff4de'/%3E%3C/svg%3E"); }
+body:is([data-screen="presentasi"],[data-screen="presentasi_kelas"]) #app { background: url(../assets/ui/bg_desa.png) center bottom / cover no-repeat, #6cc04a !important; }
+
+/* ---------- 1. MENU PRESENTASI ---------- */
+body[data-screen="presentasi"] .ph-wrap { max-width: 980px !important; padding-bottom: 14px !important; }
+body[data-screen="presentasi"] .ph-card { border: 4px solid #8a521f !important; border-radius: 14px !important; padding: 12px 16px 14px !important; overflow: visible;
+  background: radial-gradient(ellipse at 50% 0, rgba(255,255,255,.6), transparent 60%), linear-gradient(45deg, rgba(214,160,60,.14) 25%, transparent 25% 75%, rgba(214,160,60,.14) 75%) 0 0 / 28px 28px, linear-gradient(45deg, rgba(214,160,60,.14) 25%, transparent 25% 75%, rgba(214,160,60,.14) 75%) 14px 14px / 28px 28px, linear-gradient(#fdeeb9, #f1d58f) !important;
+  box-shadow: 0 0 0 2px var(--pb-line), inset 0 0 0 3px #fff4cf, 0 6px 0 2px var(--pb-line) !important; }
+body[data-screen="presentasi"] .ph-head { margin: 0 0 12px !important; padding: 6px 14px; border: 3px solid var(--pb-line); border-radius: 8px; background: repeating-linear-gradient(180deg, rgba(255,255,255,.06) 0 2px, rgba(0,0,0,.06) 2px 4px), linear-gradient(#c68240, #8f5426); box-shadow: inset 0 3px 0 #e0a965, 0 3px 0 var(--pb-line); }
+body[data-screen="presentasi"] .ph-head .ph-mic { width: 46px !important; height: 46px !important; font-size: 1.6rem !important; border-radius: 10px !important; animation: pb-bob 2.4s ease-in-out infinite; }
+body[data-screen="presentasi"] .ph-head h2 { font: 700 1.5rem 'Pixelify Sans', var(--display), sans-serif !important; color: #fff !important; text-shadow: -2px 0 #3a2012, 2px 0 #3a2012, 0 -2px #3a2012, 0 2px #3a2012; }
+body[data-screen="presentasi"] .ph-head p { color: #fff1cf !important; font-size: .85rem !important; text-shadow: 0 1px 0 #3a2012; }
+@keyframes pb-bob { 50% { transform: translateY(-3px) rotate(-4deg); } }
+body[data-screen="presentasi"] .ph-grid { gap: 14px !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+body[data-screen="presentasi"] .ph-tile { min-height: 0 !important; padding: 12px 14px !important; gap: 12px !important; border: 3px solid var(--pb-line) !important; border-radius: 10px !important; box-shadow: inset 0 0 0 2px rgba(255,255,255,.4), inset 0 -5px 0 rgba(0,0,0,.18), 0 4px 0 #2a170a !important; }
+body[data-screen="presentasi"] .ph-ic { width: 70px !important; height: 70px !important; font-size: 2.3rem !important; border-radius: 12px !important; animation: pb-bob 2.8s ease-in-out infinite; }
+body[data-screen="presentasi"] .ph-tx b { font: 700 1.2rem 'Pixelify Sans', var(--display), sans-serif !important; text-shadow: -1px 0 #3a2012, 1px 0 #3a2012, 0 -1px #3a2012, 0 1px #3a2012 !important; }
+body[data-screen="presentasi"] .ph-tx span { font-size: .8rem !important; line-height: 1.3 !important; }
+body[data-screen="presentasi"] .ph-badge { border: 2px solid var(--pb-line); border-radius: 6px; font-family: 'Pixelify Sans', sans-serif; }
+body[data-screen="presentasi"] .ph-dl { margin-top: 12px !important; padding: 8px 14px !important; border: 3px solid #e0a870 !important; border-style: solid !important; border-radius: 12px !important; background: #fffaf0 !important; box-shadow: inset 0 0 0 2px #fff, 0 2px 0 rgba(58,32,18,.3); gap: 12px; flex-wrap: wrap; }
+body[data-screen="presentasi"] .ph-dl .ph-dtx { flex: 1 1 260px; min-width: 0; } body[data-screen="presentasi"] .ph-dl small { font-size: .74rem !important; }
+body[data-screen="presentasi"] .ph-dbtn { display: flex; gap: 8px; flex-wrap: wrap; }
+body[data-screen="presentasi"] .ph-b { padding: 6px 12px; font: 800 .82rem Nunito, sans-serif; color: #fff; cursor: pointer; border: 3px solid var(--pb-line); border-radius: 8px; background: linear-gradient(#c8863e, #8f5426); text-shadow: 0 1px 0 rgba(0,0,0,.45); box-shadow: inset 0 2px 0 rgba(255,255,255,.35), 0 3px 0 var(--pb-line); }
+body[data-screen="presentasi"] .ph-b.view { background: linear-gradient(#58c43a, #2a8a22); } body[data-screen="presentasi"] .ph-b:active { transform: translateY(2px); }
+body[data-screen="presentasi"] .ph-by { margin-top: 8px !important; }
+@media (max-width: 640px) { body[data-screen="presentasi"] .ph-grid { grid-template-columns: 1fr !important; } }
+
+/* ---------- 2. LAYAR PERSIAPAN (upload & tayangkan) ---------- */
+body[data-screen="presentasi_kelas"] .ppx-wrap { position: relative; max-width: 980px !important; margin-top: 6px !important; padding: 0 16px 14px !important; border: 4px solid #8a521f; border-radius: 14px !important; color: #3a2012;
+  background: radial-gradient(ellipse at 50% 0, rgba(255,255,255,.6), transparent 60%), linear-gradient(45deg, rgba(214,160,60,.14) 25%, transparent 25% 75%, rgba(214,160,60,.14) 75%) 0 0 / 28px 28px, linear-gradient(45deg, rgba(214,160,60,.14) 25%, transparent 25% 75%, rgba(214,160,60,.14) 75%) 14px 14px / 28px 28px, linear-gradient(#fdeeb9, #f1d58f) !important;
+  box-shadow: 0 0 0 2px var(--pb-line), inset 0 0 0 3px #fff4cf, 0 6px 0 2px var(--pb-line) !important; }
+body[data-screen="presentasi_kelas"] .ppx-top { margin: 10px 0 8px !important; padding: 6px 12px !important; border: 3px solid var(--pb-line); border-radius: 8px; background: repeating-linear-gradient(180deg, rgba(255,255,255,.06) 0 2px, rgba(0,0,0,.06) 2px 4px), linear-gradient(#c68240, #8f5426) !important; box-shadow: inset 0 3px 0 #e0a965, 0 3px 0 var(--pb-line); }
+body[data-screen="presentasi_kelas"] .ppx-ttl b { font: 700 1.25rem 'Pixelify Sans', var(--display), sans-serif !important; color: #fff; text-shadow: -2px 0 #3a2012, 2px 0 #3a2012, 0 -2px #3a2012, 0 2px #3a2012; }
+body[data-screen="presentasi_kelas"] .ppx-cnt { background: #fff4cf !important; color: #3a2012 !important; border: 2px solid var(--pb-line); font-family: 'Pixelify Sans', sans-serif; }
+body[data-screen="presentasi_kelas"] .ppx-go { background: linear-gradient(#58c43a, #2a8a22) !important; border: 3px solid var(--pb-line) !important; border-radius: 8px !important; font: 700 1rem 'Pixelify Sans', sans-serif !important; text-shadow: 0 2px 0 rgba(0,0,0,.45); box-shadow: inset 0 3px 0 rgba(255,255,255,.4), inset 0 -4px 0 rgba(0,0,0,.2), 0 4px 0 var(--pb-line) !important; }
+body[data-screen="presentasi_kelas"] .ppx-go:not(:disabled):hover { filter: brightness(1.08); } body[data-screen="presentasi_kelas"] .ppx-go:disabled { background: linear-gradient(#b9a98a, #8c7c5f) !important; opacity: .8; }
+body[data-screen="presentasi_kelas"] .ppx-tabs button { border: 3px solid var(--pb-line) !important; border-radius: 8px !important; background: #fff4cf !important; color: #3a2012 !important; font-family: 'Pixelify Sans', sans-serif !important; box-shadow: 0 3px 0 var(--pb-line); }
+body[data-screen="presentasi_kelas"] .ppx-tabs button.on { background: linear-gradient(#ffe36a, #f2a91c) !important; }
+body[data-screen="presentasi_kelas"] .ppx-flt select, body[data-screen="presentasi_kelas"] .ppx-chip { border: 3px solid #a86a2c !important; border-radius: 10px !important; background: #fffdf4 !important; color: #3a2012 !important; }
+body[data-screen="presentasi_kelas"] .ppx-chip:hover { background: #ffe9a6 !important; }
+body[data-screen="presentasi_kelas"] .ppx-btn { border: 3px dashed #c98a40 !important; border-radius: 12px !important; background: #fffaf0 !important; color: #8f5426 !important; box-shadow: inset 0 0 0 2px #fff; transition: transform .12s, background .12s; }
+body[data-screen="presentasi_kelas"] .ppx-btn:hover { background: #ffe9a6 !important; transform: translateY(-2px); }
+body[data-screen="presentasi_kelas"] .ppx-nb { border: 3px solid #6bbd62 !important; border-radius: 10px !important; }
+body[data-screen="presentasi_kelas"] .ppx-card { border: 3px solid #e0a870 !important; border-radius: 12px !important; background: #fffaf0 !important; box-shadow: 0 3px 0 rgba(58,32,18,.3); }
+body[data-screen="presentasi_kelas"] .ppx-card:hover { border-color: #ffb300 !important; box-shadow: 0 6px 0 rgba(58,32,18,.3) !important; }
+body[data-screen="presentasi_kelas"] .ppx-empty { color: #8f5426 !important; }
+
+/* ---------- 3. SLIDE PEMBUKA (judul, agenda, penyaji, penutup) ---------- */
+#ppp .ppp-sl:has(.ppp-center) { background: linear-gradient(rgba(42,23,10,.35), rgba(42,23,10,.15)), url(../assets/ui/bg_desa.png) center bottom / cover no-repeat, #6cc04a; }
+#ppp .ppp-sl:has(.ppp-center) .ppp-bg, #ppp .ppp-sl:has(.ppp-center) .ppp-blur, #ppp .ppp-sl:has(.ppp-center) .ppp-orb { display: none !important; }
+#ppp .ppp-sl:has(.ppp-center) .ppp-center { position: relative; padding: clamp(14px, 3vh, 30px) clamp(18px, 4vw, 54px) clamp(16px, 3vh, 32px); border: 5px solid #8a521f; border-radius: 16px; color: #3a2012; width: auto; max-width: min(100%, 980px);
+  background: radial-gradient(ellipse at 50% 0, rgba(255,255,255,.6), transparent 60%), linear-gradient(45deg, rgba(214,160,60,.14) 25%, transparent 25% 75%, rgba(214,160,60,.14) 75%) 0 0 / 30px 30px, linear-gradient(45deg, rgba(214,160,60,.14) 25%, transparent 25% 75%, rgba(214,160,60,.14) 75%) 15px 15px / 30px 30px, linear-gradient(#fdeeb9, #f1d58f);
+  box-shadow: 0 0 0 3px #3a2012, inset 0 0 0 4px #fff4cf, 0 10px 0 3px #3a2012, 0 22px 40px rgba(0,0,0,.35); }
+#ppp .ppp-sl:has(.ppp-center) .ppp-center::before, #ppp .ppp-sl:has(.ppp-center) .ppp-center::after { content: ""; position: absolute; width: 22px; height: 22px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1 L19 10 L10 19 L1 10 Z' fill='%23ffd9a8' stroke='%23e8956a' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M10 6 L14 10 L10 14 L6 10 Z' fill='%23fff4de'/%3E%3C/svg%3E") center / contain no-repeat; }
+#ppp .ppp-sl:has(.ppp-center) .ppp-center::before { left: -13px; top: -13px; } #ppp .ppp-sl:has(.ppp-center) .ppp-center::after { right: -13px; bottom: -13px; }
+#ppp .ppp-sl:has(.ppp-center) .ppp-kicker { color: #fff !important; font-family: 'Pixelify Sans', sans-serif; letter-spacing: .18em; padding: 4px 18px; border: 3px solid #3a2012; border-radius: 6px; background: linear-gradient(#c68240, #8f5426); box-shadow: inset 0 2px 0 #e0a965, 0 3px 0 #3a2012; text-shadow: 0 2px 0 rgba(0,0,0,.45); }
+#ppp .ppp-sl:has(.ppp-center) .ppp-big, #ppp .ppp-sl:has(.ppp-center) .ppp-h2 { background: none !important; -webkit-text-fill-color: #3a2012 !important; color: #3a2012 !important; font-family: 'Pixelify Sans', var(--display), sans-serif; filter: none; text-shadow: 0 3px 0 rgba(255,255,255,.7); }
+#ppp .ppp-sl:has(.ppp-center) .ppp-sub { color: #6b4520 !important; font-weight: 800; }
+#ppp .ppp-sl:has(.ppp-center) .ppp-chips span, #ppp .ppp-sl:has(.ppp-center) .ppp-pills span { background: #fffaf0 !important; color: #3a2012 !important; border: 3px solid #c98a40 !important; backdrop-filter: none; box-shadow: 0 2px 0 rgba(58,32,18,.3); }
+#ppp .ppp-sl:has(.ppp-center) .ppp-formula { color: #3a2012 !important; text-shadow: 0 2px 0 #fff, 0 0 0 transparent; font-family: 'Pixelify Sans', sans-serif; padding: 2px 22px; border: 3px solid #3a2012; border-radius: 10px; background: linear-gradient(#ffe36a, #f2a91c); box-shadow: inset 0 3px 0 rgba(255,255,255,.55), 0 4px 0 #3a2012; }
+#ppp .ppp-sl:has(.ppp-center) .ppp-avbig { border: 4px solid #3a2012; background: radial-gradient(circle at 35% 30%, #fff6b8, #ffc93c 55%, #c98a10) !important; color: #3a2012 !important; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2), 0 4px 0 #3a2012; font-family: 'Pixelify Sans', sans-serif; }
+#ppp .ppp-sl:has(.ppp-center) .ppp-tri { filter: drop-shadow(0 3px 0 rgba(58,32,18,.35)); } #ppp .ppp-sl:has(.ppp-center) .ppp-tri text { fill: #3a2012; } #ppp .ppp-sl:has(.ppp-center) .ppp-tri path { stroke: #c9261f; }
+#ppp .ppp-sl:has(.ppp-center) .ppp-card { background: #fffaf0 !important; color: #3a2012 !important; border: 3px solid #e0a870 !important; border-radius: 12px; box-shadow: 0 3px 0 rgba(58,32,18,.3); backdrop-filter: none; }
+#ppp .ppp-sl:has(.ppp-center) .ppp-card span { color: #6b4520 !important; }
+@media (prefers-reduced-motion: reduce) { body[data-screen="presentasi"] .ph-ic, body[data-screen="presentasi"] .ph-mic { animation: none !important; } }
+
+/* ---- slide materi (foto/video) ---- */
+#ppp .ppp-sl:has(.ppp-info) { background: linear-gradient(rgba(42,23,10,.35), rgba(42,23,10,.12)), url(../assets/ui/bg_desa.png) center bottom / cover no-repeat, #6cc04a; }
+#ppp .ppp-sl:has(.ppp-info) .ppp-bg, #ppp .ppp-sl:has(.ppp-info) .ppp-blur, #ppp .ppp-sl:has(.ppp-info) .ppp-orb { display: none !important; }
+#ppp .ppp-sl .ppp-info { position: relative; color: #3a2012 !important; border: 5px solid #8a521f !important; border-radius: 16px !important; backdrop-filter: none !important;
+  background: radial-gradient(ellipse at 50% 0, rgba(255,255,255,.6), transparent 60%), linear-gradient(45deg, rgba(214,160,60,.14) 25%, transparent 25% 75%, rgba(214,160,60,.14) 75%) 0 0 / 28px 28px, linear-gradient(#fdeeb9, #f1d58f) !important;
+  box-shadow: 0 0 0 3px #3a2012, inset 0 0 0 4px #fff4cf, 0 8px 0 3px #3a2012, 0 18px 30px rgba(0,0,0,.35) !important; }
+#ppp .ppp-sl .ppp-info * { color: inherit; } #ppp .ppp-sl .ppp-info h2, #ppp .ppp-sl .ppp-info .ppp-h { -webkit-text-fill-color: #3a2012 !important; background: none !important; color: #3a2012 !important; font-family: 'Pixelify Sans', var(--display), sans-serif; }
+#ppp .ppp-sl .ppp-info .ppp-chip, #ppp .ppp-sl .ppp-info .ppp-b { color: #fff !important; background: linear-gradient(#c68240, #8f5426) !important; border: 3px solid #3a2012; border-radius: 6px !important; font-family: 'Pixelify Sans', sans-serif; text-shadow: 0 2px 0 rgba(0,0,0,.45); }
+#ppp .ppp-sl .ppp-info .ppp-av { background: radial-gradient(circle at 35% 30%, #fff6b8, #ffc93c 55%, #c98a10) !important; border: 3px solid #3a2012; color: #3a2012 !important; }
+#ppp .ppp-sl .ppp-info .ppp-who, #ppp .ppp-sl .ppp-info .ppp-who * { color: #6b4520 !important; }
+#ppp .ppp-sl:has(.ppp-info) .ppp-fr { border: 5px solid #8a521f !important; border-radius: 12px !important; background: #3a2012 !important; box-shadow: 0 0 0 3px #3a2012, inset 0 0 0 3px #fff4cf, 0 8px 0 3px #3a2012, 0 18px 30px rgba(0,0,0,.35) !important; }

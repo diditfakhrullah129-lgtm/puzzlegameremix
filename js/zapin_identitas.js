@@ -14,6 +14,7 @@
     ['🧭', 'Cincin 5 stasiun rotasi', 'Lima simpul bertanda titik (1 sampai 5) dengan panah searah jarum jam: navigasi dari stasiun ke stasiun belajar.']
   ];
   const WARNA = [['#FFC83D', 'Kuning Lancang Kuning'], ['#FFE27A', 'Emas Cahaya'], ['#9B1B30', 'Merah Songket'], ['#4A0A18', 'Maroon Tua'], ['#0A5C52', 'Hijau Zamrud Melayu']];
+  PP._zidData = { MAKNA, WARNA };
   const css = `
   .zid{position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;padding:10px;background:rgba(40,6,16,.72);backdrop-filter:blur(3px);animation:zidIn .25s ease}
   @keyframes zidIn{from{opacity:0}to{opacity:1}}
@@ -64,12 +65,6 @@
   };
   /* tombol: layar pembuka + Pengaturan */
   function pasang() {
-    const m = document.querySelector('.sp-mini');
-    if (m && !m.querySelector('#spZapin')) {
-      const b = document.createElement('button'); b.className = 'btn gold'; b.id = 'spZapin'; b.type = 'button';
-      b.innerHTML = '<span class="zi"><img src="assets/img/zapin_lambang.png" alt="" draggable="false"></span><span class="zt">Tentang ZAPIN</span>';
-      m.appendChild(b); b.addEventListener('click', e => { e.stopPropagation(); PP.zapinIdentitas(); });
-    }
     const w = document.querySelector('.pgt-wrap');
     if (w && !w.querySelector('#ppZapinBox')) {
       style();
