@@ -325,9 +325,9 @@
     }
   }
   function akhir(root) {
-    root.innerHTML = frame('aps2', `<div class="pd-ap akhir">${particles(16)}<div class="pd-duo big" aria-hidden="true"><span class="pd-g boy jump">${A.char({ sex: 'm', pose: 'cheer', talk: true })}</span></div><div class="pd-say">${bubble('Didit', 'akSay')}<button class="btn gold xl pd-mulai" id="pdMulai">MULAI BELAJAR PYTHAGORAS</button></div></div>`);
+    root.innerHTML = frame('aps2', `<div class="pd-ap akhir">${particles(16)}<div class="pd-duo big" aria-hidden="true"><span class="pd-g boy jump">${A.char({ sex: 'm', pose: 'cheer', talk: true })}</span></div><div class="pd-say">${bubble('Didit', 'akSay')}<button class="btn gold xl pd-mulai" id="pdMulai"><span class="pd-tjic" aria-hidden="true">🎯</span> TUJUAN PEMBELAJARAN <span class="pd-tjar" aria-hidden="true">➜</span></button></div></div>`);
     typeInto($('#akSay'), AKH, 20); talkFor($('.pd-duo'), AKH); Tts.say(AKH); cur.off.push(() => Tts.stop());
-    $('#pdMulai').onclick = () => { mark('aps2'); P().flow = false; P().selesai = Date.now(); S.save(); sfx('star'); try { PP.ui.confetti && PP.ui.confetti(); } catch (e) { } PP.go('materi'); };
+    $('#pdMulai').onclick = () => { mark('aps2'); P().flow = false; P().selesai = Date.now(); S.save(); sfx('star'); try { PP.ui.confetti && PP.ui.confetti(); } catch (e) { } PP.go('tujuan'); };
     nav([{ id: 'pdBack', t: 'Kembali', f: () => PP.go('pendahuluan-aps2') }]);
   }
 
