@@ -47,7 +47,7 @@
   .pl-band.t{top:0}.pl-band.b{bottom:0;transform:scaleY(-1);box-shadow:0 -3px 0 #2a0b14}
   #ppLoad::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 52%,rgba(0,0,0,0) 40%,rgba(20,12,40,.38) 100%)}
   .pl-box{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px;width:min(86vw,560px);text-align:center}
-  .pl-logo{width:min(80vw,440px,31vh * 1.5625);height:auto;filter:drop-shadow(0 0 20px rgba(255,214,70,.65)) drop-shadow(0 6px 0 rgba(0,0,0,.22));animation:plBob 2.6s ease-in-out infinite}
+  .pl-logo{width:min(60vw,300px,27vh * .917);height:auto;filter:drop-shadow(0 0 20px rgba(255,214,70,.65)) drop-shadow(0 6px 0 rgba(0,0,0,.22));animation:plSway 4.6s ease-in-out infinite;transform-origin:50% 88%}
   .pl-bar{position:relative;width:100%;height:26px;padding:3px;border-radius:15px;background:#4a0c1c;border:3px solid #2a0b14;box-shadow:0 4px 0 rgba(0,0,0,.32);overflow:hidden;box-sizing:border-box}
   .pl-fill{display:block;height:100%;width:0;border-radius:11px;background:linear-gradient(90deg,#f2a900,#ffe27a,#f2a900,#ffe27a,#f2a900);background-size:200% 100%;animation:plFlow 3.5s linear infinite;box-shadow:inset 0 -4px 0 rgba(0,0,0,.14);position:relative;overflow:hidden}
   .pl-fill::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:plShine 1.5s linear infinite}
@@ -64,14 +64,21 @@
   @keyframes plBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
   @keyframes plShine{to{left:110%}}
   @keyframes plPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+  .pl-tag{margin:0;max-width:min(90vw,640px);color:#fff;font-weight:800;font-size:clamp(.7rem,1.9vh,1rem);line-height:1.3;text-align:center;text-shadow:0 2px 0 rgba(0,0,0,.6),0 0 8px rgba(0,0,0,.45)}
+  .pl-tag b{color:#ffd34d;font-weight:900}
+  .pl-hal{position:absolute;z-index:2;width:clamp(80px,14vw,190px);height:auto;pointer-events:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+  .pl-hal.a{left:8px;bottom:30px}.pl-hal.c{right:8px;top:30px;transform:rotate(180deg)}
+  @keyframes plSway{0%,100%{transform:rotate(-2.4deg) translateY(0)}25%,75%{transform:rotate(0) translateY(-4px)}50%{transform:rotate(2.4deg) translateY(0)}}
+  @media (max-height:480px),(max-width:560px){.pl-hal{width:64px}.pl-tag{font-size:.7rem}}
   @media (max-height:480px){.pl-tip{display:none}.pl-track{margin-top:26px}.pl-ship{width:46px;top:-26px}.pl-pct{display:none}.pl-box{gap:7px}.pl-msg{font-size:.95rem}.pl-go{padding:9px 24px}}
   @media (prefers-reduced-motion:reduce){.pl-ship i,.pl-logo,.pl-fill,.pl-fill::after,.pl-go{animation:none}#ppLoad{transition:none}}`;
   const st = D.createElement('style'); st.id = 'pp-load-css'; st.textContent = css; D.head.appendChild(st);
 
   const ov = D.createElement('div');
   ov.id = 'ppLoad'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Memuat aplikasi');
-  ov.innerHTML = `<div class="pl-scene"></div><div class="pl-band t"></div><div class="pl-band b"></div><div class="pl-box">
-    <img class="pl-logo" src="assets/img/logo.png" alt="ZAPIN — Zona Belajar Mandiri Pythagoras" draggable="false">
+  ov.innerHTML = `<div class="pl-scene"></div><div class="pl-band t"></div><div class="pl-band b"></div><img class="pl-hal a" src="assets/img/motif_songket_siku.svg" alt="" aria-hidden="true"><img class="pl-hal c" src="assets/img/motif_songket_siku.svg" alt="" aria-hidden="true"><div class="pl-box">
+    <img class="pl-logo" src="assets/img/zapin_lambang.svg" alt="ZAPIN — Zona Belajar Mandiri Pythagoras" draggable="false" onerror="this.onerror=null;this.src='assets/img/zapin_lambang.png'">
+    <p class="pl-tag"><b>Zona Belajar Mandiri</b> · Aplikasi Digital Pythagoras Interaktif<br>berbasis Navigasi Stasiun Rotasi</p>
     <div class="pl-track"><div class="pl-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="pl-fill"></span></div><span class="pl-ship" aria-hidden="true"><i><svg viewBox="0 0 64 46" aria-hidden="true"><g stroke="#10181c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M17 3V28" fill="none"/><path d="M19 6V27H49Z" fill="#a3193a"/><path d="M17 3Q24 0 30 3Q24 6 17 6Z" fill="#e63950" stroke-width="2.2"/><path d="M5 28Q3 21 8 17Q8 25 15 28H52Q57 26 59 19Q63 30 53 37Q47 41 40 41H21Q10 41 5 28Z" fill="#ffd23f"/><path d="M13 31H55" fill="none" stroke="#a3193a" stroke-width="3.4"/></g><path d="M27 21l4-4 4 4-4 4z" fill="#ffd23f"/><path d="M36 22l3-3 3 3-3 3z" fill="#ffd23f"/><circle cx="9" cy="24" r="3.2" fill="#fff6c0" stroke="#10181c" stroke-width="1.8"/></svg></i></span></div>
     <p class="pl-msg" aria-live="polite"></p><p class="pl-tip" aria-live="off"></p>
     <p class="pl-pct">0%</p>
@@ -173,7 +180,7 @@
     const isA = p =>
       /^assets\/audio\/sfx\//.test(p) || p === 'assets/audio/bgm/bgm_main_theme.mp3' ||
       /^assets\/video\/tutor\/.+\.webm$/.test(p) ||
-      /^assets\/img\/(boy\d?_|girl\d?_|hijab\d?_|guru_|logo\.png|bg_village\.svg)/.test(p);
+      /^assets\/img\/(boy\d?_|girl\d?_|hijab\d?_|guru_|logo\.png|zapin_lambang\.|motif_songket_siku\.svg|bg_village\.svg)/.test(p);
     const A = all.filter(a => isA(a[0]));
     const rest = all.filter(a => !isA(a[0]));
     const rank = p => /^assets\/audio\//.test(p) ? 0 : /^assets\/video\//.test(p) ? 1 : /^assets\/img\//.test(p) ? 2 : 3;
