@@ -324,7 +324,7 @@
         <div class="sparks">${Array.from({ length: 16 }, (_, i) => `<i style="left:${(i * 73) % 100}%;animation-delay:${(i * 0.27) % 4}s"></i>`).join('')}</div>
         <div class="sp-owl"><img src="assets/img/burung_hantu.svg" alt="Burung hantu pemandu" draggable="false"></div>
         <div class="sp-main">
-          <p class="sp-tag"><b>Zona Belajar Mandiri</b> · Aplikasi Digital Pythagoras Interaktif<br>berbasis Navigasi Stasiun Rotasi</p>
+          <p class="sp-tag"><b>Zona Belajar Mandiri</b><span class="sp-jawi" lang="ms-Arab" dir="rtl">زونا بلاجر ماندیري</span><span class="sp-t2">Aplikasi Digital Pythagoras Interaktif<br>berbasis Navigasi Stasiun Rotasi</span></p>
           <h1 class="sp-logo"><span class="sr-only">ZAPIN — Zona Belajar Mandiri, Aplikasi Digital Pythagoras Interaktif berbasis Navigasi Stasiun Rotasi</span><img class="logo-img zp-emblem" src="assets/img/zapin_lambang.svg" alt="ZAPIN" draggable="false" onerror="this.onerror=null;this.src='assets/img/zapin_lambang.png'"></h1>
           <p class="sp-sub">Zona Belajar Mandiri · Aplikasi Digital Pythagoras Interaktif · Navigasi Stasiun Rotasi</p>
           <div class="speech" id="spSpeech">Selamat datang, Ananda! 👋</div>

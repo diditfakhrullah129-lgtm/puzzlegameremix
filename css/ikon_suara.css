@@ -1,0 +1,10 @@
+/* Tombol suara baru: speaker emas + gelombang bergerak (menggantikan gambar lama) */
+#audioBtn { width: 48px; height: 44px; border-radius: 12px; background: linear-gradient(#c68240, #8f5426); border: 3px solid #3a2012; box-shadow: inset 0 3px 0 rgba(255,225,170,.55), inset 0 -3px 0 rgba(0,0,0,.18), 0 3px 0 #3a2012; transition: transform .12s; }
+#audioBtn:hover { transform: translateY(-1px); } #audioBtn:active { transform: translateY(2px); box-shadow: inset 0 3px 0 rgba(255,225,170,.4), 0 1px 0 #3a2012; }
+#audioBtn .spk { position: absolute; left: 50%; top: 3px; width: 28px; height: 28px; transform: translateX(-50%); filter: drop-shadow(0 2px 0 rgba(0,0,0,.35)); }
+#audioBtn .spk.off { display: none; } #audioBtn.muted .spk.on { display: none; } #audioBtn.muted .spk.off { display: block; }
+#audioBtn .spk .w1, #audioBtn .spk .w2 { opacity: .55; }
+#audioBtn.playing .spk .w1 { animation: spkW 1.1s ease-in-out infinite; } #audioBtn.playing .spk .w2 { animation: spkW 1.1s ease-in-out .3s infinite; }
+@keyframes spkW { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+#audioBtn .eq { left: 50%; transform: translateX(-50%); bottom: 3px; gap: 3px; } #audioBtn .eq i { width: 4px; border-radius: 2px; background: #ffe9a8; }
+@media (prefers-reduced-motion: reduce) { #audioBtn .spk .w1, #audioBtn .spk .w2 { animation: none !important; opacity: 1; } }

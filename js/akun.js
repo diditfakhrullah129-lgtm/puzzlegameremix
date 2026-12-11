@@ -173,14 +173,14 @@
     const guru = role === 'guru';
     return {
       html: `<div class="wrap narrow"><div class="panel fill pad scrollbox reg akun">
-        <h2 class="h-title">Masuk Akun ${guru ? 'Guru' : 'Penjelajah'}</h2>
+        <h2 class="h-title ak-title"><span class="ak-hi" aria-hidden="true">${guru ? '🧑‍🏫' : '🧭'}</span> Masuk Akun ${guru ? 'Guru' : 'Penjelajah'}</h2>
         ${PP.guide('Isi nama dan sekolah. Huruf besar atau kecil bebas. Kalau kamu sudah pernah terdaftar, akun lamamu langsung dipakai, tanpa memilih karakter lagi.')}
         <form id="akForm" autocomplete="off" novalidate>
-          <label class="fld"><span>${guru ? 'Nama guru' : 'Nama lengkap'} <b class="req">*</b></span><input id="akNama" maxlength="40" placeholder="Tulis namamu" required></label>
-          <label class="fld"><span>Nama sekolah <b class="req">*</b></span><input id="akSek" maxlength="60" placeholder="Contoh: SMP Negeri 1 Pekanbaru" required></label>
-          <label class="fld"><span>PIN akun (4–8 angka) <small>— kosongkan kalau tidak pakai PIN</small></span><input id="akPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Opsional. Akun baru: buat PIN agar datamu terkunci"></label>
+          <label class="fld"><span><i class="ak-ic" aria-hidden="true">${guru ? '👨‍🏫' : '🧑‍🎓'}</i> ${guru ? 'Nama Guru' : 'Nama Lengkap'} <b class="req">*</b></span><input id="akNama" maxlength="40" placeholder="Tulis namamu" required></label>
+          <label class="fld"><span><i class="ak-ic" aria-hidden="true">🏫</i> Nama Sekolah <b class="req">*</b></span><input id="akSek" maxlength="60" placeholder="Contoh: SMP Negeri 1 Pekanbaru" required></label>
+          <label class="fld"><span><i class="ak-ic" aria-hidden="true">🔐</i> PIN Akun (4–8 Angka) <small>— kosongkan kalau tidak pakai PIN</small></span><input id="akPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Opsional. Akun baru: buat PIN agar datamu terkunci"></label>
           <p class="err" id="akErr" hidden></p><div class="ak-ask" id="akAsk" hidden></div>
-          <div class="row center"><button class="btn green" type="submit" id="akGo">Masuk</button><button class="btn" type="button" data-go="splash">Kembali</button></div>
+          <div class="row center"><button class="btn green" type="submit" id="akGo">Masuk ▶</button><button class="btn" type="button" data-go="splash">◀ Kembali</button></div>
           <p class="ak-net" id="akNet"></p>
         </form></div></div>`,
       mount(root) {
@@ -199,7 +199,7 @@
           if (!nm) { err('Nama belum diisi.'); $('#akNama').focus(); return; } if (!sk0) { err('Nama sekolah belum diisi.'); $('#akSek').focus(); return; }
           err(''); $('#akAsk').hidden = true; const go = $('#akGo'); go.disabled = true; go.textContent = 'Memeriksa…';
           let res; try { res = await find(role, nm, sk0); } catch (x) { res = null; }
-          go.disabled = false; go.textContent = 'Masuk'; if (!res) { err('Gagal memeriksa akun. Coba lagi.'); return; }
+          go.disabled = false; go.textContent = 'Masuk ▶'; if (!res) { err('Gagal memeriksa akun. Coba lagi.'); return; }
           const pin0 = $('#akPin').value.trim();
           const register = () => { if (pin0 && !validPin(pin0)) { err('PIN harus 4 sampai 8 angka.'); $('#akPin').focus(); return; } PP.ctx.akunStage = { role, name: nm, school: sk0, pin: pin0 }; PP.go(guru ? 'profil-guru' : 'profil'); };
           if (res.exact) return enter(res.rec, res.key, res.sk);
