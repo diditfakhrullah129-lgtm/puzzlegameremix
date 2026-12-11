@@ -311,8 +311,8 @@
       html: `<div class="splash">
         <div class="sp-bg"></div>
         <div class="cloud k1"></div><div class="cloud k2"></div><div class="cloud k3"></div>
-        <div class="sp-deco d-mill"><img src="assets/img/new/windmill.png" alt=""></div>
-        <div class="sp-deco d-house"><img src="assets/img/new/cottage.png" alt=""></div>
+        <div class="sp-deco d-mill"><img src="assets/img/rumah_melayu.svg" alt="Rumah adat Melayu" onerror="this.onerror=null;this.src='assets/img/new/windmill.png'"></div>
+        <div class="sp-deco d-house"><img src="assets/img/istana_siak.svg" alt="Istana Siak" onerror="this.onerror=null;this.src='assets/img/new/cottage.png'"></div>
         <div class="sp-deco d-t3">${PP.deco.pine()}</div>
         <div class="sp-deco d-t4">${PP.deco.tree('#ffa24a', '#e0791f', '#ffd08a')}</div>
         <div class="sp-deco d-t1">${PP.deco.tree()}</div>

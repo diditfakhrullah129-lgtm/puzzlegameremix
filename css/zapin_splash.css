@@ -48,3 +48,10 @@
 @keyframes zpBob { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-6px) rotate(-1.6deg); } }
 @media (max-height: 520px) { .zp-sail { top: 14vh; } }
 @media (prefers-reduced-motion: reduce) { .zp-sail { animation: none; left: 6vw; } .zp-sail svg, .sp-btns .btn.xl { animation: none !important; } }
+
+/* rumah adat Melayu (kiri) + miniatur Istana Siak (kanan) menggantikan kincir & pondok */
+.d-mill { left: 1%; bottom: 13%; height: clamp(76px, 22vh, 240px); }
+.d-house { right: 0; bottom: 12%; height: clamp(82px, 25vh, 270px); }
+.d-mill img, .d-house img { height: 100%; width: auto; max-width: none; display: block; filter: drop-shadow(0 6px 0 rgba(0,0,0,.22)); }
+@media (max-width: 760px) { .d-mill { left: -3%; bottom: 17%; height: clamp(60px, 13vh, 120px); z-index: 1; } .d-house { right: -4%; bottom: 17%; height: clamp(68px, 14vh, 135px); z-index: 1; } }
+@media (max-height: 420px) { .d-mill { height: 24vh; bottom: 6%; } .d-house { height: 27vh; bottom: 6%; } }
