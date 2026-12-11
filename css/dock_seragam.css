@@ -1,0 +1,23 @@
+/* DOCK SERAGAM — dock kayu + ikon pixel (dk_*.svg) untuk SEMUA layar (siswa & guru), semua tema.
+   Hanya tampilan. Tidak mengubah fungsi. */
+body { --tj-line:#3a2012; }
+/* ---- 5. dock kayu ---- */
+body #dock { background: repeating-linear-gradient(180deg, rgba(255,255,255,.05) 0 2px, rgba(0,0,0,.05) 2px 4px), linear-gradient(#a8692c, #7b461d) !important;
+  border-top: 4px solid var(--tj-line) !important; box-shadow: inset 0 3px 0 #cf9250, 0 -3px 0 rgba(0,0,0,.25) !important; gap: 6px !important; }
+body #dock .dk { background: linear-gradient(#c68240, #9a5c27); border: 3px solid var(--tj-line); border-radius: 7px; color: #fff;
+  box-shadow: inset 0 2px 0 rgba(255,225,170,.5), inset 0 -3px 0 rgba(0,0,0,.2); }
+body #dock .dk span:last-child { font-family: 'Pixelify Sans', var(--display); font-weight: 700; color: #fff;
+  text-shadow: -1px 0 #2b160a, 1px 0 #2b160a, 0 -1px #2b160a, 0 1px #2b160a; }
+body #dock .dk.on { background: linear-gradient(#ffe36a, #f2a91c); box-shadow: inset 0 2px 0 rgba(255,255,255,.6), inset 0 -3px 0 rgba(0,0,0,.15), 0 0 0 2px #ffd86b; }
+body #dock .dk .ico { background-color: transparent !important; background-repeat: no-repeat !important; background-position: center !important; background-size: contain !important; border: 0 !important; box-shadow: none !important;
+  width: 38px !important; height: 34px !important; font-size: 0 !important; filter: drop-shadow(0 2px 0 rgba(0,0,0,.3)); }
+body #dock .dk .ico > * { visibility: hidden; }
+body #dock .dk[data-go="menu"] .ico { background-image: url(../assets/ui/ikon/dk_menu.svg) !important; }
+body #dock .dk[data-go="peta"] .ico { background-image: url(../assets/ui/ikon/dk_peta.svg) !important; }
+body #dock .dk[data-go="materi_hub"] .ico { background-image: url(../assets/ui/ikon/dk_materi.svg) !important; }
+body #dock .dk[data-go="games"] .ico { background-image: url(../assets/ui/ikon/dk_games.svg) !important; }
+body #dock .dk[data-go="kuis"] .ico { background-image: url(../assets/ui/ikon/dk_kuis.svg) !important; }
+body #dock .dk[data-go="jelajah"] .ico { background-image: url(../assets/ui/ikon/dk_jelajah.svg) !important; }
+body #dock .dk[data-go="nilai"] .ico { background-image: url(../assets/ui/ikon/dk_nilai.svg) !important; }
+
+
