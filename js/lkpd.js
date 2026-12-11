@@ -1178,7 +1178,7 @@ const presDurHtml = () => `<div class="lkpd-sec"><h4>⏱ Durasi presentasi</h4><
     }
     /* pratinjau cetak: selalu tampil di layar; tombol Cetak / Unduh .doc / Tutup */
     function printHtml(html, title) {
-      const d = document.createElement('div'); d.className = 'lkpd-pv'; const doc = html + '<p class="lkpd-pf">Dicetak dari Petualangan Pythagoras · Made by Didit Fakhrullah</p>';
+      const d = document.createElement('div'); d.className = 'lkpd-pv'; const doc = html + '<p class="lkpd-pf">Dicetak dari ZAPIN · Made by Didit Fakhrullah</p>';
       d.innerHTML = `<div class="lkpd-pvb"><b>Pratinjau cetak · ${E(title || '')}</b><span><button class="btn sm blue" id="pvP">🖨 Cetak</button><button class="btn sm" id="pvD">⬇ Unduh .doc</button><button class="btn sm red" id="pvX">✕ Tutup</button></span></div><div class="lkpd-printroot">${doc}</div>`;
       document.body.appendChild(d); document.body.classList.add('lkpd-printing');
       const close = () => { document.body.classList.remove('lkpd-printing'); d.remove(); };
