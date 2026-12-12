@@ -112,3 +112,16 @@ body[data-screen="scan_ar"] .sar-wrap { width: min(1040px, 96vw); max-width: non
 @media (prefers-reduced-motion: reduce) { .sar-spark, .sar-scanico i, .sar-ic, .sar-tile { animation: none !important; } }
 @keyframes sar-bob { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-3px) scale(1.04); } }
 @media (min-width: 1500px) and (min-height: 800px) { .sar-board { zoom: 1.35; max-height: none; } }
+/* Kode QR tersimpan (otomatis bertambah) */
+.sar-rib2{margin-top:14px}.sar-rib em{font-style:normal;opacity:.85}
+.sar-hint{margin:6px 4px 8px;font-size:.78rem;font-weight:700;color:#6b4520;text-align:center}
+.sar-empty{grid-column:1/-1;margin:6px;text-align:center;font-weight:700;color:#8a6a40;font-size:.85rem}
+.sar-saved{position:relative}
+.sar-saved .sar-qrbox svg{width:100%;height:100%;display:block}
+.sar-noqr{display:grid;place-items:center;width:100%;height:100%;font-weight:900;color:#3a2012}
+.sar-saved .sar-new{position:absolute;top:-6px;right:-4px;background:#d9483a;color:#fff;font:900 .62rem/1 Nunito,system-ui,sans-serif;padding:3px 7px;border-radius:99px;border:2px solid #3a2012;font-style:normal;animation:sarNew 1.1s ease-in-out infinite}
+@keyframes sarNew{50%{transform:scale(1.15)}}
+.sar-saved.new{animation:sarPop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes sarPop{from{transform:scale(.3);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sar-saved .sar-new,.sar-saved.new{animation:none}}
+.sar-saved b{overflow-wrap:anywhere;font-size:.68rem;line-height:1.15;max-height:2.4em;overflow:hidden}

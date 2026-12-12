@@ -1,0 +1,21 @@
+/* Presentasi LKPD Detektif — lapisan hiasan (dimuat SETELAH lkpd_presentasi.css): latar desa pixel, ornamen, ikon vektor, kerlip. */
+.ov{background:linear-gradient(rgba(58,32,18,.55),rgba(36,18,8,.82)),url(../assets/ui/bg_desa.png) center bottom/cover no-repeat,#241208 !important}
+.ov .cu{opacity:.4}
+.sl{border-color:#3a2012 !important;outline:4px solid #f5c04a;outline-offset:-1px}
+.sl::before,.sl::after{content:"" !important;position:absolute !important;width:24px !important;height:24px !important;top:8px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1 L19 10 L10 19 L1 10 Z' fill='%23f5c04a' stroke='%233a2012' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat}
+.sl::before{left:8px}.sl::after{right:8px}
+.sl h2{background:linear-gradient(#ffe98a,#f2a91c);color:#3a2012 !important;text-shadow:0 1px 0 rgba(255,255,255,.6) !important;padding:3px 20px;border:3px solid #3a2012;border-radius:12px;box-shadow:0 3px 0 #3a2012}
+.stamp::before{content:"";display:inline-block;vertical-align:-.15em;margin-right:8px;width:1.05em;height:1.05em;background:var(--ic) center/contain no-repeat}
+.stamp{white-space:nowrap}
+.stamp.ok{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%2358d6a4' stroke='%231f9a6a' stroke-width='1.5'/%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")}
+.stamp:not(.ok){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23f08a7a' stroke='%23c0392b' stroke-width='1.5'/%3E%3Cpath d='M8 8l8 8M16 8l-8 8' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E")}
+.tag{box-shadow:0 2px 0 #3a2012}
+.pol{box-shadow:0 10px 22px rgba(58,32,18,.45)}
+.dp-ico{width:clamp(46px,8vw,72px);height:clamp(46px,8vw,72px);flex:none;margin-bottom:6px;filter:drop-shadow(0 4px 0 rgba(58,32,18,.3));animation:dp-bob 2.4s ease-in-out infinite;grid-column:1/-1;justify-self:center}
+.dp-ico svg{width:100%;height:100%;display:block}
+@keyframes dp-bob{50%{transform:translateY(-7px) rotate(-4deg)}}
+.dp-spark{position:absolute;width:15px;height:15px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z' fill='%23f2a91c'/%3E%3C/svg%3E") center/contain no-repeat;animation:dp-tw 1.8s ease-in-out infinite}
+@keyframes dp-tw{0%,100%{opacity:.1;transform:scale(.4) rotate(0)}50%{opacity:.9;transform:scale(1) rotate(90deg)}}
+@media(max-height:520px){.dp-ico{display:none}}
+@media(prefers-reduced-motion:reduce){.dp-ico,.dp-spark{animation:none!important}}
+@media(min-width:700px){.sl:has(> .tri)>.dp-ico,.sl:has(> .wrapr)>.dp-ico{display:none}}

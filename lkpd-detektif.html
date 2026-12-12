@@ -111,7 +111,7 @@ table.kt td[data-l="Cetak halaman"]{display:block}
 table.kt td[data-l="Cetak halaman"]::before{display:block}
 table.kt td a{padding:0 4px;font-weight:800}
 }
-</style><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="js/firebase-config.js"></script><link rel="stylesheet" href="css/lkpd_baru.css"><link rel="stylesheet" href="css/panel_guru.css"></head>
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="js/firebase-config.js"></script><link rel="stylesheet" href="css/lkpd_baru.css"><link rel="stylesheet" href="css/panel_guru.css"><link rel="stylesheet" href="css/lkpd_presentasi.css"><link rel="stylesheet" href="css/lkpd_presentasi_hias.css"></head>
 <body><div class="wrap">
 <header class="top"><div><h1>Markas Detektif Pythagoras</h1><p class="sub">Cari jawaban di kartu fisik, foto kartunya, lalu isi angkanya di sini.</p></div></header>
 
@@ -479,4 +479,4 @@ document.addEventListener("click",function(e){
  fetch("kartu-detektif-pythagoras.pdf").then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([b],{type:"application/pdf"}));l.download="Kartu-Detektif-Pythagoras.pdf";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),8000)}).catch(()=>{location.href="kartu-detektif-pythagoras.pdf"});
 });
 </script>
-<script src="js/lkpd_baru.js"></script><script src="js/panel_guru.js"></script></body></html>
+<script src="js/lkpd_baru.js"></script><script src="js/panel_guru.js"></script><script src="js/lkpd_presentasi.js"></script><script src="js/lkpd_presentasi_hias.js"></script></body></html>

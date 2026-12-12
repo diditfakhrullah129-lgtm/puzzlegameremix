@@ -803,6 +803,7 @@
   };
   const scanFound = txt => {
     Scan.found = true; scanCaf(Scan.raf); try { navigator.vibrate && navigator.vibrate(80); } catch (e) { }
+    try { window.dispatchEvent(new CustomEvent('pp-scan-found', { detail: { text: String(txt) } })); } catch (e) { }
     const arId = window.PPAR && PPAR.parse(txt); if (arId) return scanFoundAR(arId);
     const u = scanUrl(txt), same = u && u.origin === location.origin, f = scanQ('#scFrame'); if (f) f.style.borderColor = '#ffd34d';
     const res = scanQ('#scRes'); if (!res) return;
