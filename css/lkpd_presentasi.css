@@ -1,0 +1,51 @@
+/* LKPD Detektif — layar presentasi bergaya desa pixel: latar desa, papan kayu berhias, ikon & animasi. Hanya tampilan. */
+.ov{background:linear-gradient(rgba(43,23,10,.62),rgba(43,23,10,.82)),url(../assets/ui/bg_desa.png) center bottom/cover no-repeat,#2b170a !important}
+.ov .cu{opacity:.55}
+/* bilah atas */
+.ovt{padding:6px 10px;border-radius:14px;background:linear-gradient(#8f5426,#6a3a18);border:3px solid #3a2012;box-shadow:0 4px 0 #3a2012,inset 0 2px 0 rgba(255,225,170,.35);color:#fff3d0;margin-bottom:10px}
+.ovt #pl{display:inline-flex;align-items:center;gap:8px;font-weight:800}
+.ovt #pl::before{content:"";width:22px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='13' r='8' fill='%23fff3d0' stroke='%233a2012' stroke-width='2'/%3E%3Cpath d='M12 8v5l3 2M9 3h6' stroke='%233a2012' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;animation:dp-tick 1s steps(2) infinite}
+@keyframes dp-tick{50%{transform:rotate(8deg)}}
+.ovt #sn{padding:3px 14px;border-radius:99px;background:#fff3d0;color:#3a2012;border:2px solid #3a2012;font-weight:900;font-size:.9rem}
+/* papan slide */
+.stage{padding:4px 0}
+.sl{position:relative;max-width:980px;border-radius:22px;border:5px solid #f5c04a;outline:4px solid #3a2012;padding:22px 26px;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 2px,rgba(0,0,0,.05) 2px 4px),radial-gradient(ellipse at 50% 0,#9a6030,#5a3216 70%,#3b2010);
+  box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 0 0 3px rgba(58,32,18,.55),inset 0 3px 0 rgba(255,225,170,.35);
+  scrollbar-width: thin;scrollbar-color:#f5c04a transparent}
+.sl::-webkit-scrollbar{width:8px}.sl::-webkit-scrollbar-thumb{background:#f5c04a;border-radius:6px}.sl::-webkit-scrollbar-track{background:transparent}
+.sl::before,.sl::after{content:"";position:absolute;width:26px;height:26px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1 L19 10 L10 19 L1 10 Z' fill='%23ffd9a8' stroke='%233a2012' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat}
+.sl::before{left:8px;top:8px}.sl::after{right:8px;top:8px}
+.sl h2{background:linear-gradient(#ffe98a,#f2a91c);color:#3a2012;text-shadow:0 1px 0 rgba(255,255,255,.55);padding:4px 22px;border:3px solid #3a2012;border-radius:12px;box-shadow:0 4px 0 #3a2012;font-size:clamp(20px,4.4vw,38px)}
+.big{color:#fff3d0;text-shadow:0 5px 0 #3a2012,0 0 26px rgba(255,200,80,.6)}
+.stamp{background:rgba(0,0,0,.28);border-radius:8px;box-shadow:0 0 0 2px rgba(0,0,0,.25),0 0 18px currentColor;display:inline-flex;align-items:center;gap:10px}
+.stamp::before{content:"";width:1.1em;height:1.1em;flex:none;background:var(--ic) center/contain no-repeat}
+.stamp.ok{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%2358d6a4' stroke='%23123' stroke-width='1.5'/%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' stroke='%23123' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")}
+.stamp:not(.ok){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23ff9b86' stroke='%23123' stroke-width='1.5'/%3E%3Cpath d='M8 8l8 8M16 8l-8 8' stroke='%23123' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E")}
+.tag{border-radius:99px !important;box-shadow:0 3px 0 #3a2012;border:2px solid #3a2012 !important}
+.pol{border:4px solid #fff;box-shadow:0 12px 24px rgba(0,0,0,.6),0 0 0 3px #3a2012}
+/* ikon utama tiap slide */
+.dp-ico{width:clamp(54px,9vw,84px);height:clamp(54px,9vw,84px);flex:none;filter:drop-shadow(0 5px 0 rgba(0,0,0,.35));animation:dp-bob 2.4s ease-in-out infinite}
+.dp-ico svg{width:100%;height:100%;display:block}
+@keyframes dp-bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+.dp-spark{position:absolute;width:16px;height:16px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z' fill='%23ffe98a'/%3E%3C/svg%3E") center/contain no-repeat;animation:dp-tw 1.8s ease-in-out infinite}
+@keyframes dp-tw{0%,100%{opacity:.15;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1) rotate(90deg)}}
+/* kontrol */
+.ctl button{border:3px solid #3a2012;border-radius:12px;box-shadow:0 4px 0 #3a2012;font-weight:900;transition:transform .12s,filter .12s}
+.ctl button:hover{transform:translateY(-2px);filter:brightness(1.07)}.ctl button:active{transform:translateY(3px);box-shadow:0 1px 0 #3a2012}
+.pb{height:12px;border-radius:99px;border:2px solid #3a2012;background:rgba(0,0,0,.45)}
+.pb i{background:repeating-linear-gradient(45deg,#ffe98a 0 8px,#f2a91c 8px 16px);background-size:22px 22px;animation:dp-stripe 1s linear infinite}
+@keyframes dp-stripe{to{background-position:22px 0}}
+.ovt button.go{border:3px solid #3a2012;border-radius:12px;box-shadow:0 3px 0 #3a2012}
+@media(max-width:760px){.sl{padding:18px 12px;border-width:4px}.sl::before,.sl::after{width:18px;height:18px}.ovt{font-size:.85rem}}
+@media(max-height:480px){.dp-ico{display:none}.sl{padding:12px 14px}}
+@media(prefers-reduced-motion:reduce){.dp-ico,.dp-spark,.pb i{animation:none!important}}
+/* HP: kontrol ringkas agar semua tombol muat */
+@media(max-width:760px){.ctl{gap:6px;margin-top:6px}.ctl button{padding:7px 9px;font-size:.8rem;border-radius:10px}.ovt{padding:5px 8px;gap:6px}.ovt #pl{font-size:.8rem}.ovt #pl b{font-size:20px}.ovt button.go{padding:6px 10px;font-size:.85rem}}
+@media(max-width:760px) and (orientation:portrait){#fs{display:none}}
+/* HP mendatar: papan lebih padat */
+@media(max-height:480px){.ov{padding:6px 10px}.ovt{margin-bottom:4px;padding:3px 8px}.ovt #pl b{font-size:18px}.stage{padding:0}.sl{padding:8px 14px;gap:6px}.sl h2{font-size:clamp(16px,3.4vw,24px);padding:2px 14px}.ring{width:min(120px,30vh)}.wrapr .big{font-size:clamp(26px,8vh,44px)}.sl p{font-size:clamp(13px,2.2vw,18px)}.stamp{font-size:clamp(14px,3vw,22px)}.ctl{margin-top:4px}.ctl button{padding:5px 10px}.pb{height:8px}.tri{width:min(120px,28vh)}.pol img{max-height:36vh}.pol.file{width:150px;height:110px}}
+/* petunjuk gulir halaman tidak perlu saat presentasi (papan slide punya gulir sendiri) */
+body:has(.ov.show) .lk-hint{display:none!important}
+@media(max-width:760px){.ctl{flex-wrap:wrap;gap:4px;padding:0 4px}.ctl button{padding:6px 8px;font-size:.72rem;white-space:nowrap}}
+.dp-ico{margin-bottom:12px}
