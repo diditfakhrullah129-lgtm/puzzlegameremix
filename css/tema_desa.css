@@ -124,3 +124,8 @@ body[data-screen="menu"] #dock .dk.on .ico { animation: tj-bob 1.8s ease-in-out 
 @media (prefers-reduced-motion: reduce) {
   body[data-screen="menu"] .hub .menu-card .mc-plate, body[data-screen="menu"] .hub .menu-card .mc-ic::after, body[data-screen="menu"] #dock .dk .ico { animation: none !important; }
 }
+
+/* Menu siswa: angka urutan di ikon disembunyikan; kartu "Stasiun Saya" diberi ikon */
+body[data-screen="menu"] .hub .menu-card .alur-no { display: none !important; }
+body[data-screen="menu"] .hub .menu-card[data-go="stasiun"] { background: linear-gradient(#22b8a8, #0e7f87) !important; }
+body[data-screen="menu"] .hub .menu-card[data-go="stasiun"] .mc-plate { background-image: url(../assets/ui/ikon/rotasi.svg) !important; font-size: 0 !important; color: transparent !important; }

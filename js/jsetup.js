@@ -49,6 +49,7 @@
       unmount() { J.lastUn = Date.now(); try { inner.unmount && inner.unmount(); } catch (e) { } delete document.body.dataset.jsetup; }
     };
     function wizard() {
+      if (window.PPJelajahWizard && window.PPPyth) { window.PPJelajahWizard({ host, start }); return; }   /* wizard BARU (js/jelajah_baru.js) */
       const d = S().data, c = Object.assign({}, DEF, d.jelajahCfg || {});
       if (c.src === 'upload' && !avail(c).upload) c.src = 'auto';
       const isG = !!(PP.isTeacher && PP.isTeacher());           // guru memilih karakter guru, siswa memilih karakter siswa (aturan sama dengan Lemari Gaya)
@@ -321,7 +322,7 @@
       const nm = (window.PP && PP.nm) ? PP.nm() : '';
       let t;
       if (semua) t = 'Hebat, ' + nm + '! Urutan belajar selesai. Lanjut berlatih di Game, Kuis, dan Program Penilaian.';
-      else { const n = RUTE.indexOf(giliran); t = 'Halo, ' + nm + '! Ikuti angka 1 sampai 8. Berikutnya: ' + (n + 1) + '. ' + LANGKAH[n][1] + '.'; }
+      else { const n = RUTE.indexOf(giliran); t = 'Halo, ' + nm + '! Berikutnya: ' + LANGKAH[n][1] + '.'; }
       if (p.textContent !== t) p.textContent = t;
     }
 
