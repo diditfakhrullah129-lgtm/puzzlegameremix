@@ -260,7 +260,13 @@
     };
   }
   wrapProfile('profil', 'siswa'); wrapProfile('profil-guru', 'guru');
-  { const o = PP.screens.splash; if (o) PP.screens.splash = function () { PP.ctx.akunStage = null; return o.apply(this, arguments); }; }
+  { const o = PP.screens.splash; if (o) PP.screens.splash = function () {
+    PP.ctx.akunStage = null;
+    /* Siapa pun (siswa atau guru) yang sudah masuk lalu kembali ke tampilan awal, WAJIB masuk lagi.
+       Bila nama, kelas, dan sekolah yang diisi sama, akun lama dipakai otomatis. */
+    try { if (S.data.registered && hasSess()) { try { window.PPServer && PPServer.leave && PPServer.leave(true); } catch (e) {} try { window.PPGuru && PPGuru.setRole && PPGuru.setRole(''); window.PPGuru && PPGuru.logout && PPGuru.logout(); } catch (e) {} try { PP.ctx.isGuru = false; } catch (e) {} logout(); } } catch (e) {}
+    return o.apply(this, arguments);
+  }; }
 
   /* ---------- hapus akun ---------- */
   function queueDelete(a) {

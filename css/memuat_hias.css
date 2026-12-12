@@ -1,0 +1,17 @@
+/* Layar "Memuat petualangan…" yang lebih hidup: perahu melayang, bilah jalan, titik berkedip, kilau */
+#app > p.loading { position: relative; display: grid; justify-items: center; align-content: center; gap: 14px; min-height: 62vh; margin: 0; padding: 24px 16px;
+  font-family: 'Pixelify Sans', var(--display, inherit); font-size: clamp(1.3rem, 3.2vw, 2rem); font-weight: 800; letter-spacing: .02em; color: #fff7e0;
+  text-shadow: 0 3px 0 #7a3d12, 0 6px 14px rgba(0,0,0,.28); overflow: hidden; }
+#app > p.loading::before { content: "⛵"; font-size: clamp(3.6rem, 12vw, 6rem); line-height: 1; filter: drop-shadow(0 6px 0 rgba(60,30,0,.25)) drop-shadow(0 0 18px rgba(255,214,90,.7));
+  animation: mtBoat 2.4s ease-in-out infinite; }
+#app > p.loading::after { content: ""; width: min(60vw, 260px); height: 16px; border: 3px solid #5a3a1c; border-radius: 99px; box-shadow: 0 3px 0 #5a3a1c, inset 0 2px 0 rgba(255,255,255,.4);
+  background: repeating-linear-gradient(115deg, #ffd34d 0 14px, #ff9a3c 14px 28px) 0 0 / 56px 100%, #fff3c4; background-blend-mode: normal;
+  animation: mtBar 1s linear infinite; }
+#app > p.loading { background-image:
+  radial-gradient(circle at 18% 28%, rgba(255,255,255,.9) 0 2px, transparent 3px), radial-gradient(circle at 78% 22%, rgba(255,240,160,.95) 0 3px, transparent 4px),
+  radial-gradient(circle at 64% 70%, rgba(255,255,255,.85) 0 2px, transparent 3px), radial-gradient(circle at 30% 76%, rgba(255,230,140,.9) 0 2px, transparent 3px);
+  animation: mtTwinkle 2.8s ease-in-out infinite; }
+@keyframes mtBoat { 0%,100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-14px) rotate(5deg); } }
+@keyframes mtBar { to { background-position: 56px 0, 0 0; } }
+@keyframes mtTwinkle { 0%,100% { background-size: 100% 100%; filter: none; } 50% { filter: brightness(1.12); } }
+@media (prefers-reduced-motion: reduce) { #app > p.loading, #app > p.loading::before, #app > p.loading::after { animation: none; } }
