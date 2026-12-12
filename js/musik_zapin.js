@@ -24,6 +24,17 @@
   el.src = SRC; el.loop = true; el.preload = 'auto'; el.volume = 0;
   el.setAttribute('playsinline', '');
 
+  var KEY = 'zapin_musik_pos_v1', saved = 0;
+  try { saved = parseFloat(sessionStorage.getItem(KEY)) || 0; } catch (e) {}
+  function savePos() {
+    if (el.currentTime > 0.2) saved = el.currentTime;
+    try { sessionStorage.setItem(KEY, String(saved)); } catch (e) {}
+  }
+  function seekSaved() {                                    // lanjut dari detik terakhir, bukan dari awal
+    try { if (saved > 0.5 && (el.duration || 1e9) > saved + 1 && Math.abs(el.currentTime - saved) > 1.5) el.currentTime = saved; } catch (e) {}
+  }
+  el.addEventListener('loadedmetadata', seekSaved);
+
   var phase = 'loading', forced = null, target = 0, fx = null, dead = false;
   var t0 = Date.now();
 
@@ -89,12 +100,12 @@
     var p = detect(), want = userAllows() ? volFor(p) : 0;
     phase = p;
     if (p === 'stop') {
-      if (lastApplied !== 'stop') ramp(0, 1200, function () { el.pause(); });
+      if (lastApplied !== 'stop') { savePos(); ramp(0, 1200, function () { savePos(); el.pause(); }); }
       lastApplied = 'stop';
       return;
     }
     if (document.hidden) { el.pause(); return; }
-    if (lastApplied === 'stop' || lastApplied === null) { /* mulai baru / kembali ke pembuka */ }
+    if (lastApplied === 'stop') seekSaved();                // kembali ke pembuka: lanjut dari posisi terakhir
     tryPlay();
     if (Math.abs(want - target) > 0.001 || lastApplied !== p) { target = want; ramp(want, FADE_MS); }
     lastApplied = p;
@@ -121,6 +132,9 @@
     return true;
   }
   var pt = setInterval(function () { if (patchPPAudio() || Date.now() - t0 > 30000) clearInterval(pt); }, 200);
+
+  setInterval(function () { if (!el.paused) savePos(); }, 1000);
+  window.addEventListener('pagehide', savePos);
 
   /* loop pengecekan */
   setInterval(apply, 300);
