@@ -3,6 +3,215 @@
     ".read": false,
     ".write": false,
     "pythagoras": {
+      "lkpd_detektif": {
+        ".read": true,
+        "rekap": {
+          "$k": {
+            ".write": "$k.matches(/^k[0-9]{1,3}$/)",
+            ".validate": "newData.hasChildren(['kelompok','nilai','status'])",
+            "kelompok": {
+              ".validate": "newData.isNumber() || (newData.isString() && newData.val().length <= 4)"
+            },
+            "team": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "anggota": {
+              ".validate": "newData.isString() && newData.val().length <= 300"
+            },
+            "kartu": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "benar": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 200"
+            },
+            "total": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 200"
+            },
+            "nilai": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+            },
+            "waktu": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "status": {
+              ".validate": "newData.isString() && newData.val().length <= 60"
+            },
+            "koreksi": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "diperbarui": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "riwayat": {
+              ".validate": "newData.hasChildren() || newData.val() === null"
+            },
+            "detail": {
+              ".validate": "newData.hasChildren() || newData.val() === null"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "config": {
+          "guru": {
+            ".write": true,
+            ".validate": "newData.hasChildren(['h'])",
+            "h": {
+              ".validate": "newData.isString() && newData.val().length <= 100"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "pmeta": {
+          "$k": {
+            ".write": "$k.matches(/^k[0-9]{1,3}$/)",
+            ".validate": "newData.hasChildren(['g','team','nilai'])",
+            "g": {
+              ".validate": "newData.isNumber() || (newData.isString() && newData.val().length <= 4)"
+            },
+            "team": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "anggota": {
+              ".validate": "newData.isString() && newData.val().length <= 300"
+            },
+            "nilai": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+            }
+          }
+        },
+        "pdata": {
+          "$k": {
+            ".write": "$k.matches(/^k[0-9]{1,3}$/)",
+            ".validate": "newData.hasChildren(['g','team','t0'])",
+            "imgs": {
+              "$i": {
+                ".validate": "newData.isString() && newData.val().length <= 250000"
+              }
+            }
+          }
+        }
+      },
+      "presentasi_kelas": {
+        ".read": true,
+        "$id": {
+          ".write": "$id.matches(/^k[a-z0-9]{6,30}$/)",
+          ".validate": "newData.hasChildren(['id','type','name','mime','uploader','ts','url'])",
+          "id": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "type": {
+            ".validate": "newData.val() == 'foto' || newData.val() == 'video'"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "ket": {
+            ".validate": "newData.isString() && newData.val().length <= 1000"
+          },
+          "mime": {
+            ".validate": "newData.isString() && newData.val().length <= 100"
+          },
+          "uploader": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "kelompok": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "anggota": {
+            ".validate": "newData.isString() && newData.val().length <= 500"
+          },
+          "kelas": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "sekolah": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "ts": {
+            ".validate": "newData.isNumber()"
+          },
+          "order": {
+            ".validate": "newData.isNumber()"
+          },
+          "url": {
+            ".validate": "newData.isString() && newData.val().length <= 5000000 && (newData.val().beginsWith('data:image/') || newData.val().beginsWith('http'))"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "presentasi_cfg": {
+        ".read": true,
+        ".write": true,
+        ".validate": "newData.hasChildren() || newData.val() === null",
+        "daftar": {
+          ".validate": "newData.isString() && newData.val().length <= 3000"
+        },
+        "detik": {
+          ".validate": "newData.isNumber() && newData.val() >= 3 && newData.val() <= 120"
+        },
+        "menit": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 120"
+        },
+        "timer": {
+          ".validate": "newData.isBoolean()"
+        },
+        "otoLanjut": {
+          ".validate": "newData.isBoolean()"
+        },
+        "durasi": {
+          "$key": {
+            ".validate": "$key.matches(/^[a-z0-9_]{1,40}$/) && newData.isNumber() && newData.val() >= 1 && newData.val() <= 180"
+          }
+        },
+        "upd": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
+      "presentasi_nilai": {
+        ".read": true,
+        "$key": {
+          ".write": "$key.matches(/^[a-z0-9_]{1,40}$/)",
+          ".validate": "newData.hasChildren(['nama','total','ts'])",
+          "nama": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "k1": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+          },
+          "k2": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+          },
+          "k3": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+          },
+          "k4": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+          },
+          "total": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+          },
+          "catatan": {
+            ".validate": "newData.isString() && newData.val().length <= 1000"
+          },
+          "ts": {
+            ".validate": "newData.isNumber()"
+          },
+          "oleh": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
       "rooms": {
         "$room": {
           ".read": "$room.matches(/^[A-Z0-9]{3,10}$/)",
@@ -319,41 +528,6 @@
             "$kelas": {
               ".write": "$room.matches(/^[A-Z0-9]{3,10}$/) && $kelas.matches(/^[7-9][A-J]$/)",
               ".validate": "newData.hasChildren() || newData.val() === null"
-            }
-          }
-        }
-      },
-      "lkpd_detektif": {
-        "rekap": {
-          ".read": true,
-          "$k": {
-            ".write": true,
-            ".validate": "$k.matches(/^k[1-3]$/) && newData.hasChildren(['kelompok','team'])"
-          }
-        },
-        "config": {
-          "guru": {
-            ".read": true,
-            ".write": true,
-            ".validate": "newData.hasChild('h') && newData.child('h').isString() && newData.child('h').val().length === 64"
-          }
-        },
-        "pmeta": {
-          ".read": true,
-          "$k": {
-            ".write": true,
-            ".validate": "$k.matches(/^k[1-3]$/) && newData.hasChildren(['g','team','nilai'])"
-          }
-        },
-        "pdata": {
-          "$k": {
-            ".read": true,
-            ".write": true,
-            ".validate": "$k.matches(/^k[1-3]$/) && newData.hasChildren(['g','team','t0'])",
-            "imgs": {
-              "$i": {
-                ".validate": "newData.isString() && newData.val().length <= 250000"
-              }
             }
           }
         }
