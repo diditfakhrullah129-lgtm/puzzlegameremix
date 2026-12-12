@@ -113,7 +113,7 @@
     mirPut(a.key, a.sk, rec.role, copy, u, rec);
     if (online() && rec.d.length < 60000) { try { fetch(url('akun/' + a.key), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rec), keepalive: true }).catch(() => {}); } catch (e) {} }
   }
-  S.save = function () { const r = osave.apply(this, arguments); try { if (S.data.registered && S.data.name && S.data.sekolah) { if (!S.data._akun) ensure(); else schedule(); } } catch (e) {} return r; };
+  S.save = function () { const r = osave.apply(this, arguments); try { if (S.data.registered && S.data.name && S.data.sekolah) { if (!S.data._akun) { if (!hasSess()) setSess('pending'); ensure(); } else schedule(); } } catch (e) {} return r; };
 
   function applyData(d, rec, key, sk) {                           // pakai data akun lama (d sudah berupa objek)
     if (!d || typeof d !== 'object') return false;
