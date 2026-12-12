@@ -163,7 +163,7 @@
     if (!rec && role === 'siswa') {                                  // akun lama (dibuat sebelum kelas ikut identitas) dengan kelas yang sama
       const lk = await legacyKey(role, name, school), lr = reach ? await req('GET', 'akun/' + lk).catch(() => null) : null, ll = m[lk];
       if (lr && (lr.d || lr.e) && normKelas(lr.k) === normKelas(kelas)) { rec = lr; useKey = lk; loc = m[lk]; }
-      else if (ll && normKelas(((JSON.parse(ll.d || 'null') || {}).kelas) || '') === normKelas(kelas) && !reach) { rec = { n: ll.n, s: ll.s, d: ll.d, e: ll.e || '', u: ll.u || 0, t: Date.now() }; useKey = lk; loc = ll; }
+      else if (ll && normKelas(((JSON.parse(ll.d || 'null') || {}).kelas) || '') === normKelas(kelas)) { rec = { n: ll.n, s: ll.s, d: ll.d, e: ll.e || '', u: ll.u || 0, t: Date.now() }; useKey = lk; loc = ll; }
     }
     if (!rec && loc && (!reach || remote === null)) rec = { n: loc.n, s: loc.s, d: loc.d, e: loc.e || '', u: loc.u || 0, t: Date.now() };   // server menang bila terjangkau
     if (rec) return { key: useKey, sk, sa, rec, exact: true, reach, local: !!(mir()[useKey]) };
