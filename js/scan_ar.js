@@ -35,16 +35,18 @@
   };
   const Lib = {
     items: () => { const m = jget(LK, {}); return Object.keys(m).map(id => Object.assign({ id }, m[id])).sort((x, y) => (x.t || 0) - (y.t || 0)); },
-    merge(remote) { const m = jget(LK, {}); let ch = false; Object.keys(remote || {}).forEach(id => { const r = remote[id]; if (r && typeof r.r === 'string' && !m[id]) { m[id] = { r: r.r.slice(0, 500), n: String(r.n || labelOf(r.r)).slice(0, 60), t: +r.t || 0, s: 1 }; ch = true; } else if (r && m[id] && !m[id].s) { m[id].s = 1; ch = true; } }); const ks = Object.keys(m); if (ks.length > MAXQ) { ks.sort((a, b) => (m[a].t || 0) - (m[b].t || 0)).slice(0, ks.length - MAXQ).forEach(k => delete m[k]); } jset(LK, m); return ch; },
+    merge(remote) { const m = jget(LK, {}); let ch = false; Object.keys(m).forEach(id => { if (m[id].s && !(remote && remote[id])) { delete m[id]; ch = true; } }); Object.keys(remote || {}).forEach(id => { const r = remote[id]; if (r && typeof r.r === 'string' && !m[id]) { m[id] = { r: r.r.slice(0, 500), n: String(r.n || labelOf(r.r)).slice(0, 60), t: +r.t || 0, s: 1 }; ch = true; } else if (r && m[id] && !m[id].s) { m[id].s = 1; ch = true; } }); const ks = Object.keys(m); if (ks.length > MAXQ) { ks.sort((a, b) => (m[a].t || 0) - (m[b].t || 0)).slice(0, ks.length - MAXQ).forEach(k => delete m[k]); } jset(LK, m); return ch; },
     async pull() { if (!fbOn()) return false; try { const r = await fetch(fbUrl('qrar')); if (!r.ok) return false; return Lib.merge(await r.json()); } catch (e) { return false; } },
     async push(id) { if (!fbOn()) return; const m = jget(LK, {}), it = m[id]; if (!it || it.s) return; try { const r = await fetch(fbUrl('qrar/' + id), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ r: it.r, n: it.n, t: it.t }) }); if (r.ok || r.status === 401 || r.status === 403) { const m2 = jget(LK, {}); if (m2[id]) { m2[id].s = r.ok ? 1 : (m2[id].s || 0); jset(LK, m2); } } } catch (e) { } },
     async pushPending() { for (const it of Lib.items()) if (!it.s) await Lib.push(it.id); },
     add(raw) {                                                   // -> id kode bila baru disimpan, '' bila sudah ada / tidak valid
       raw = String(raw == null ? '' : raw).trim(); if (!raw || raw.length > 500 || builtinRaw.has(raw)) return '';
       const id = hash(raw), m = jget(LK, {}); if (m[id]) return '';
-      m[id] = { r: raw, n: labelOf(raw), t: Date.now(), s: 0 }; jset(LK, m); Lib.push(id); return id;
+      m[id] = { r: raw, n: labelOf(raw), t: Date.now(), s: 0, mine: 1 }; jset(LK, m); Lib.push(id); return id;
+    },
+    canDel: it => !!(it && ((window.PP && PP.ctx && PP.ctx.isGuru) || it.mine)),
+    async del(id) { const m = jget(LK, {}); delete m[id]; jset(LK, m); if (!fbOn()) return true; try { const r = await fetch(fbUrl('qrar/' + id), { method: 'DELETE' }); return r.ok; } catch (e) { return false; } }
     }
-  };
   window.PPAR.lib = Lib;
 
   PP.screens.scan_ar = function () {
@@ -90,8 +92,10 @@
         };
         const saved = q('#sarSaved'), cnt = q('#sarCnt');
         const tileHtml = (it, isNew) => { let svg = ''; try { svg = window.QRMake ? QRMake.svg(it.r, { size: 96 }) : ''; } catch (e) { } return '<button type="button" class="sar-tile sar-saved' + (isNew ? ' new' : '') + '" data-id="' + esc(it.id) + '"><span class="sar-qrbox">' + (svg || '<span class="sar-noqr">QR</span>') + '</span><b>' + esc(it.n) + '</b>' + (isNew ? '<i class="sar-new">Baru</i>' : '') + '</button>'; };
-        const bindSaved = () => { if (!saved) return; saved.querySelectorAll('.sar-saved').forEach(b => b.onclick = () => { const it = Lib.items().find(x => x.id === b.dataset.id); if (!it) return; document.querySelectorAll('.sar-tile.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); show(it.r); }); };
-        const renderSaved = newId => { if (!saved) return; const its = Lib.items().reverse(); if (cnt) cnt.textContent = its.length ? '(' + its.length + ')' : ''; saved.innerHTML = its.length ? its.map(it => tileHtml(it, it.id === newId)).join('') : '<p class="sar-empty">Belum ada. Pindai atau unggah kode QR, nanti tersimpan di sini.</p>'; bindSaved(); };
+        const delBtn = it => Lib.canDel(it) ? '<button type="button" class="sar-del" data-del="' + esc(it.id) + '" aria-label="Hapus kode QR ' + esc(it.n) + '" title="Hapus">🗑</button>' : '';
+        const bindSaved = () => { if (!saved) return; saved.querySelectorAll('.sar-del').forEach(d => d.onclick = e => { e.stopPropagation(); const id = d.dataset.del, it = Lib.items().find(x => x.id === id); if (!it) return; const go = async () => { await Lib.del(id); renderSaved(); const r = document.getElementById('sarRes'); if (r) r.hidden = true; try { PP.ui.toast('Kode QR dihapus.'); } catch (x) { } }; if (PP.ui && PP.ui.confirm) PP.ui.confirm('Hapus kode QR "' + it.n + '" dari daftar? Kode ini juga hilang dari akun lain.', 'Ya, hapus', go); else go(); });
+        saved.querySelectorAll('.sar-saved').forEach(b => b.onclick = () => { const it = Lib.items().find(x => x.id === b.dataset.id); if (!it) return; document.querySelectorAll('.sar-tile.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); show(it.r); }); };
+        const renderSaved = newId => { if (!saved) return; const its = Lib.items().reverse(); if (cnt) cnt.textContent = its.length ? '(' + its.length + ')' : ''; saved.innerHTML = its.length ? its.map(it => '<div class="sar-cell">' + tileHtml(it, it.id === newId) + delBtn(it) + '</div>').join('') : '<p class="sar-empty">Belum ada. Pindai atau unggah kode QR, nanti tersimpan di sini.</p>'; bindSaved(); };
         const remember = raw => { const id = Lib.add(raw); if (id) { renderSaved(id); try { PP.ui && PP.ui.toast && PP.ui.toast('Kode QR baru tersimpan.'); } catch (e) { } } };
         renderSaved(); Lib.pull().then(ch => { if (ch) renderSaved(); return Lib.pushPending(); });
         const onFound = e => { const t = e && e.detail && e.detail.text; if (t && document.body.dataset.screen === 'scan_ar') remember(t); };
