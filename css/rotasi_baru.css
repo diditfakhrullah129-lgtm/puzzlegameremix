@@ -1,0 +1,104 @@
+/* =========================================================
+   STATION ROTATION (panel guru) — pembagian ikon, ringkas.
+   File tambahan: hanya mengubah tampilan, tidak mengubah logika.
+   ========================================================= */
+/* TIDAK ada aturan di luar #rtHub: latar/pemandangan aplikasi tidak disentuh */
+#rtHub{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr);column-gap:12px;row-gap:8px;overflow:hidden!important;align-content:stretch}
+#rtHub>.ab-head{grid-column:1;grid-row:1;min-width:0}
+#rtHub>.ab-head h2{font-size:1.25rem!important}
+#rtHub>.ab-head p{font-size:.78rem!important}
+#rtHub>label.ab-f{grid-column:2;grid-row:1;display:flex!important;align-items:center;gap:8px;font-family:'Pixelify Sans',Nunito,sans-serif;font-size:.85rem;color:#6a3b1c}
+#rtHub>label.ab-f select{width:min(240px,42vw);padding:6px 8px!important;border:3px solid #3a2012!important;border-radius:10px!important;background:#fffdf3;font-weight:800}
+#rtHub>p.small,#rtHub>p.err,#rtHub>button{grid-column:1/-1}
+
+/* ---- 5 ubin pembagian ---- */
+#rtHub .ab-tabs{grid-column:1/-1;grid-row:2;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important}
+#rtHub .ab-tab{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:0!important;padding:6px 4px 5px!important;
+  font:700 .92rem 'Pixelify Sans',Nunito,sans-serif!important;color:#4a2a14!important;text-align:center;
+  background:linear-gradient(#fdeeb9,#f1d58f)!important;border:3px solid #3a2012!important;border-radius:14px!important;box-shadow:0 3px 0 #b97a3c,0 5px 8px #0003!important;
+  cursor:pointer;transition:transform .15s,box-shadow .15s;animation:rtb-in .4s both}
+#rtHub .ab-tab::before{font-size:1.5rem;line-height:1.1;filter:drop-shadow(0 2px 0 #0002);transition:transform .2s}
+#rtHub .ab-tab:hover{transform:translateY(-2px)}#rtHub .ab-tab:hover::before{transform:scale(1.18) rotate(-6deg)}
+#rtHub .ab-tab:active{transform:translateY(2px);box-shadow:0 1px 0 #b97a3c!important}
+#rtHub .ab-tab[data-tab="kel"]::before{content:"👥"}
+#rtHub .ab-tab[data-tab="sta"]::before{content:"🚉"}
+#rtHub .ab-tab[data-tab="jad"]::before{content:"⏱️"}
+#rtHub .ab-tab[data-tab="nil"]::before{content:"⭐"}
+#rtHub .ab-tab[data-tab="tpl"]::before{content:"📄"}
+#rtHub .ab-tab:nth-child(2){animation-delay:.05s}#rtHub .ab-tab:nth-child(3){animation-delay:.1s}#rtHub .ab-tab:nth-child(4){animation-delay:.15s}#rtHub .ab-tab:nth-child(5){animation-delay:.2s}
+#rtHub .ab-tab.on{background:linear-gradient(#ffe27a,#ffb92e)!important;color:#3a2012!important;transform:translateY(-2px);box-shadow:0 4px 0 #a8640f,0 0 0 3px #fff6c9,0 6px 14px #ff9d0055!important}
+#rtHub .ab-tab.on::before{animation:rtb-bob 1.6s ease-in-out infinite}
+#rtHub .ab-tab.on::after{content:"";position:absolute}
+@keyframes rtb-in{from{opacity:0;transform:translateY(8px) scale(.94)}}
+@keyframes rtb-bob{50%{transform:translateY(-3px) rotate(6deg)}}
+
+/* ---- isi ---- */
+#rtHub #rtBody{grid-column:1/-1;grid-row:3;min-height:0;overflow:auto;padding:10px 12px;border:3px solid #3a2012;border-radius:14px;background:linear-gradient(#fffaf0,#fff3d4);box-shadow:inset 0 0 0 2px #f1d58f;gap:8px!important}
+#rtBody .btn{min-height:0!important;padding:6px 12px!important;font-size:.82rem!important;border-radius:10px!important}
+#rtBody .rt-row{gap:6px!important;align-items:flex-end}
+#rtBody .rt-in{padding:5px 8px!important;font-size:.85rem}
+#rtBody .rt-note{font-size:.76rem!important;margin:2px 0!important;line-height:1.3}
+#rtBody .rt-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))!important;gap:8px!important}
+#rtBody .rt-g,#rtBody .rt-card{padding:6px 8px!important}
+#rtBody .rt-chip{min-height:30px!important;padding:3px 10px!important;font-size:.78rem}
+#rtBody .rt-card label{font-size:.72rem}#rtBody .rt-card textarea{min-height:42px}
+#rtBody .rt-tb{font-size:.78rem}#rtBody .rt-tb th,#rtBody .rt-tb td{padding:4px 6px!important}
+/* Templat: dua kolom (isian kiri, pratinjau kanan) */
+#rtBody:has(#rtOut){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-content:start;column-gap:12px}
+#rtBody:has(#rtOut)>.rt-row{grid-column:1}
+#rtBody:has(#rtOut)>.rt-pre{grid-column:2;grid-row:1/5;max-height:none;font-size:.72rem;margin:0}
+#rtBody:has(#rtOut) textarea{height:70px!important;min-height:0}
+
+@media (max-width:700px){
+  #rtHub{grid-template-columns:1fr}#rtHub>label.ab-f{grid-column:1;grid-row:2}#rtHub>label.ab-f select{width:100%;flex:1}
+  #rtHub .ab-tabs{grid-row:3}#rtHub #rtBody{grid-row:4}#rtHub{grid-template-rows:auto auto auto minmax(0,1fr)}
+  #rtHub .ab-tab{font-size:.68rem!important;padding:5px 1px!important;border-radius:11px!important}#rtHub .ab-tab::before{font-size:1.2rem}
+  #rtBody:has(#rtOut){display:flex!important}
+}
+@media (max-height:520px){#rtHub>.ab-head p{display:none}#rtHub .ab-tab::before{font-size:1.25rem}}
+@media (prefers-reduced-motion:reduce){#rtHub .ab-tab,#rtHub .ab-tab.on::before{animation:none!important}}
+#rtBody .rt-card textarea{height:38px!important;min-height:0!important}
+
+/* =================== WARNA + ANIMASI =================== */
+#rtHub{--rc:#e0953a;--rc2:#ffd25a;border-color:#3a2012;box-shadow:0 0 0 3px #fff3c4 inset,0 10px 26px #0004}
+#rtHub>.ab-head h2{background:linear-gradient(90deg,#8a3b12,#d9441e,#c2185b,#8a3b12);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:rtc-shine 5s linear infinite}
+#rtHub>.ab-head h2::before{content:"🚉 ";-webkit-text-fill-color:initial;display:inline-block;animation:rtc-roll 2.6s ease-in-out infinite}
+@keyframes rtc-shine{to{background-position:-250% 0}}
+@keyframes rtc-roll{0%,100%{transform:translateX(-2px)}50%{transform:translateX(4px)}}
+/* ubin berwarna */
+#rtHub .ab-tab{position:relative;overflow:hidden;color:#fff!important;text-shadow:0 2px 0 #0006;border-color:#3a2012!important}
+#rtHub .ab-tab[data-tab="kel"]{--c1:#6cc0ff;--c2:#2f7fd6;--sh:#1b4f93}
+#rtHub .ab-tab[data-tab="sta"]{--c1:#7be26b;--c2:#2fa23a;--sh:#176b22}
+#rtHub .ab-tab[data-tab="jad"]{--c1:#ffb066;--c2:#ee6a1f;--sh:#9a3b0a}
+#rtHub .ab-tab[data-tab="nil"]{--c1:#ffe36b;--c2:#f2a912;--sh:#a06a00}
+#rtHub .ab-tab[data-tab="tpl"]{--c1:#d6a2ff;--c2:#8a4fd8;--sh:#53278f}
+#rtHub .ab-tab{background:linear-gradient(var(--c1),var(--c2))!important;box-shadow:0 4px 0 var(--sh),0 6px 10px #0003!important;filter:saturate(.8) brightness(1.02)}
+#rtHub .ab-tab::before{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fffbe8;border:3px solid #3a2012;font-size:1.15rem!important;text-shadow:none;box-shadow:0 2px 0 #0004}
+#rtHub .ab-tab:hover{filter:none}
+#rtHub .ab-tab.on{filter:none;transform:translateY(-3px) scale(1.04);box-shadow:0 5px 0 var(--sh),0 0 0 3px #fff6c9,0 0 18px var(--c1)!important;animation:rtc-pulse 1.8s ease-in-out infinite}
+#rtHub .ab-tab.on::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#fff8,transparent);transform:skewX(-18deg);animation:rtc-sweep 2.4s ease-in-out infinite}
+#rtHub .ab-tab:not(.on)::after{content:none}
+@keyframes rtc-pulse{50%{box-shadow:0 5px 0 var(--sh),0 0 0 3px #fff6c9,0 0 26px var(--c1)}}
+@keyframes rtc-sweep{0%{left:-60%}60%,100%{left:130%}}
+/* kotak isi ikut warna ubin aktif */
+#rtHub:has(.ab-tab.on[data-tab="kel"]){--rc:#2f7fd6;--rc2:#e4f2ff}
+#rtHub:has(.ab-tab.on[data-tab="sta"]){--rc:#2fa23a;--rc2:#e6f8df}
+#rtHub:has(.ab-tab.on[data-tab="jad"]){--rc:#ee6a1f;--rc2:#ffeedd}
+#rtHub:has(.ab-tab.on[data-tab="nil"]){--rc:#d9970a;--rc2:#fff4cf}
+#rtHub:has(.ab-tab.on[data-tab="tpl"]){--rc:#8a4fd8;--rc2:#f1e6ff}
+#rtHub #rtBody{background:linear-gradient(var(--rc2),#fffaf0 40%)!important;border-color:var(--rc)!important;box-shadow:inset 0 0 0 2px #fff,0 0 0 2px #3a2012,0 4px 0 #3a2012!important;animation:rtc-in .35s both}
+@keyframes rtc-in{from{opacity:0;transform:translateY(8px)}}
+#rtBody .rt-g,#rtBody .rt-card{border-color:var(--rc)!important;background:#fff!important;box-shadow:0 3px 0 #0002;animation:rtc-in .4s both}
+#rtBody .rt-g>b:first-child,#rtBody .rt-card>b:first-child{color:var(--rc)}
+#rtBody .rt-chip{border-color:var(--rc)!important;transition:transform .12s,background .12s}#rtBody .rt-chip:hover{transform:translateY(-2px) scale(1.05);background:var(--rc2)}
+#rtBody .rt-tb thead th{background:var(--rc)!important;color:#fff!important}
+#rtBody .btn{box-shadow:0 3px 0 #0003!important;transition:transform .12s}#rtBody .btn:hover{transform:translateY(-2px)}#rtBody .btn:active{transform:translateY(2px)}
+#rtBody .btn.green{background:linear-gradient(#7be26b,#2fa23a)!important;color:#fff!important}
+#rtBody .btn.blue{background:linear-gradient(#6cc0ff,#2f7fd6)!important;color:#fff!important}
+#rtBody .btn.gold{background:linear-gradient(#ffe36b,#f2a912)!important;color:#3a2012!important}
+#rtBody [data-rt="start"]{animation:rtc-glow 1.8s ease-in-out infinite}
+@keyframes rtc-glow{50%{box-shadow:0 3px 0 #0003,0 0 14px #5fe04e}}
+@media (max-width:700px){#rtHub .ab-tab::before{width:26px;height:26px;font-size:.85rem!important}}
+@media (prefers-reduced-motion:reduce){#rtHub *{animation:none!important}}
+#rtHub .ab-tab.on{background:linear-gradient(var(--c1),var(--c2))!important;color:#fff!important}
+#rtHub>.ab-head h2::before{content:none!important}

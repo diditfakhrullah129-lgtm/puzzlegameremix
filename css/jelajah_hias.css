@@ -1,0 +1,50 @@
+/* JELAJAH DUNIA — latar persiapan yang hidup: langit, matahari berputar, awan, bukit, desa, pohon, bunga, kunang-kunang, panggung karakter.
+   Hanya tampilan; dimuat SETELAH jelajah_baru.css. */
+.js-host.jb-host{background:linear-gradient(#4aa9ee 0%,#8fd3f6 38%,#d9f2fb 58%,#a7dc7e 58.1%,#7cc65a 100%) !important}
+.jb>*{position:relative;z-index:2}
+/* matahari + sinar + awan (lapis belakang) */
+.jb::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:
+   radial-gradient(circle at 88% 20%,#fff7b0 0 3.2%,#ffe45c 3.4% 5.2%,rgba(255,228,92,.35) 5.4% 9%,transparent 9.4%),
+   url("../assets/img/cloud.svg") 12% 16%/120px no-repeat,
+   url("../assets/img/cloud.svg") 46% 9%/90px no-repeat,
+   url("../assets/img/cloud.svg") 70% 24%/140px no-repeat;
+  animation:jhSun 9s ease-in-out infinite}
+@keyframes jhSun{50%{filter:brightness(1.08) saturate(1.1)}}
+/* bukit + garis cakrawala + rumput bergelombang (lapis tengah) */
+.jb::after{content:"";position:absolute;left:0;right:0;bottom:0;height:62%;z-index:1;pointer-events:none;
+  background:
+   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 200' preserveAspectRatio='none'%3E%3Cpath d='M0 120 C150 40 300 60 450 110 S750 170 900 90 1100 40 1200 100 V200 H0Z' fill='%2394d36d'/%3E%3Cpath d='M0 150 C200 100 350 130 520 150 S900 190 1200 130 V200 H0Z' fill='%2378c455'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+/* desa di cakrawala + pagar + bunga (lapis depan, di bawah panel) */
+.jb-stage::before{content:"";position:absolute;left:0;right:0;bottom:0;height:52%;z-index:-1;pointer-events:none;
+  background:
+   url("../assets/img/new/flowers.png") 8% 96%/46px no-repeat,
+   url("../assets/img/new/flowers.png") 31% 98%/38px no-repeat,
+   url("../assets/img/new/flowers.png") 63% 97%/42px no-repeat,
+   url("../assets/img/new/flowers.png") 90% 95%/48px no-repeat,
+   url("../assets/img/tree_pink.png") 2% 88%/74px no-repeat,
+   url("../assets/img/tree_a.png") 12% 96%/84px no-repeat,
+   url("../assets/img/pine_b.png") 96% 88%/68px no-repeat,
+   url("../assets/img/tree_a.png") 86% 98%/90px no-repeat,
+   url("../assets/img/bush_a.png") 24% 99%/54px no-repeat,
+   url("../assets/img/bush_a.png") 74% 99%/50px no-repeat,
+   url("../assets/img/windmill.png") 80% 60%/100px no-repeat,
+   url("../assets/img/school.png") 20% 62%/120px no-repeat}
+.jb-stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:60px;z-index:-1;pointer-events:none;background:url("../assets/img/new/fence.png") bottom/150px auto repeat-x;opacity:.95}
+/* panggung karakter: lingkaran rumput bercahaya + cincin + kerlip */
+.jb-mid{position:relative}
+.jb-mid::before{content:"";position:absolute;left:50%;bottom:8%;width:min(280px,108%);aspect-ratio:2.6;transform:translateX(-50%);border-radius:50%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 40%,#c9f58f 0,#8fdc5b 55%,#5fb03c 72%,transparent 74%),radial-gradient(ellipse,rgba(255,236,130,.55),transparent 70%);
+  box-shadow:0 0 0 5px rgba(255,255,255,.55),0 10px 0 rgba(60,110,30,.35),0 0 30px rgba(255,236,130,.8)}
+.jb-mid::after{content:"";position:absolute;left:50%;top:6%;width:min(250px,100%);aspect-ratio:1;transform:translateX(-50%);z-index:-1;pointer-events:none;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.35) 0 6deg,transparent 6deg 18deg);-webkit-mask-image:radial-gradient(circle,transparent 30%,#000 32%,transparent 72%);mask-image:radial-gradient(circle,transparent 30%,#000 32%,transparent 72%);animation:jhSpin 40s linear infinite}
+@keyframes jhSpin{to{transform:translateX(-50%) rotate(360deg)}}
+/* kunang-kunang & kelopak melayang */
+.jb-top::before{content:"";position:absolute;inset:0;pointer-events:none}
+.jb .jh-fly{position:absolute;z-index:1;width:8px;height:8px;border-radius:50%;background:#fff6a8;box-shadow:0 0 10px 3px rgba(255,240,120,.9);pointer-events:none;animation:jhFly 7s ease-in-out infinite}
+@keyframes jhFly{0%,100%{transform:translate(0,0);opacity:.2}25%{transform:translate(18px,-26px);opacity:1}50%{transform:translate(-10px,-46px);opacity:.5}75%{transform:translate(22px,-20px);opacity:1}}
+@media (max-width:760px){.jb-stage::before{height:38%;background-size:auto,auto,auto,auto,56px,64px,52px,66px,40px,40px,0,0}.jb-mid::before{width:min(200px,100%)}}
+@media (max-height:480px){.jb-stage::after{display:none}.jb-mid::after{display:none}}
+@media (prefers-reduced-motion:reduce){.jb::before,.jb-mid::after,.jb .jh-fly{animation:none!important}}
+/* aturan lama .jb-stage di style.css (kotak langit polos berbingkai) dibuang agar latar hidup terlihat */
+.jb .jb-stage{background:none !important;border:0 !important;box-shadow:none !important;border-radius:0 !important}
