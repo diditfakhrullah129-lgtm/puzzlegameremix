@@ -357,6 +357,25 @@
             }
           }
         }
+      },
+      "qrar": {
+        ".read": true,
+        "$id": {
+          ".write": "$id.matches(/^q[a-z0-9]{6,20}$/) && !data.exists()",
+          ".validate": "newData.hasChildren(['r','n','t'])",
+          "r": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 500"
+          },
+          "n": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        }
       }
     }
   }

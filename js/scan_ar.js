@@ -18,6 +18,35 @@
   const IK = 'assets/ui/ikon/';
   window.PPAR = window.PPAR || { qr: QR, onScan: null };
 
+  /* ---------- Pustaka QR bersama: setiap kode yang berhasil dipindai/diunggah otomatis tersimpan (Firebase + salinan lokal) ---------- */
+  const LK = 'pp_qrlib_v1', MAXQ = 200;
+  const cfg = () => window.PP_FIREBASE || {};
+  const fbBase = () => String(cfg().databaseURL || '').trim().replace(/\/+$/, '');
+  const fbOn = () => /^https:\/\/[^\s/]+/.test(fbBase());
+  const fbUrl = p => fbBase() + '/' + encodeURIComponent(cfg().root || 'pythagoras') + '/' + p + '.json';
+  const jget = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+  const jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
+  const hash = str => { let out = ''; for (let k = 0; k < 2; k++) { let h = 0x811c9dc5 ^ (k * 0x9e3779b1); for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } out += (h >>> 0).toString(36); } return 'q' + out.slice(0, 14); };
+  const builtinRaw = new Set(QR.map(q => 'PPAR:' + q.id));
+  const labelOf = raw => {
+    const m = /^PPAR:([\w-]+)$/.exec(raw); if (m) return nameOf(m[1]);
+    const u = url(raw); if (u) { const seg = u.pathname.split('/').filter(Boolean).pop() || ''; const host = u.hostname.replace(/^www\./, ''); return (seg ? decodeURIComponent(seg).replace(/^-/, '').slice(0, 14) + ' · ' : '') + host.slice(0, 22); }
+    return String(raw).slice(0, 28);
+  };
+  const Lib = {
+    items: () => { const m = jget(LK, {}); return Object.keys(m).map(id => Object.assign({ id }, m[id])).sort((x, y) => (x.t || 0) - (y.t || 0)); },
+    merge(remote) { const m = jget(LK, {}); let ch = false; Object.keys(remote || {}).forEach(id => { const r = remote[id]; if (r && typeof r.r === 'string' && !m[id]) { m[id] = { r: r.r.slice(0, 500), n: String(r.n || labelOf(r.r)).slice(0, 60), t: +r.t || 0, s: 1 }; ch = true; } else if (r && m[id] && !m[id].s) { m[id].s = 1; ch = true; } }); const ks = Object.keys(m); if (ks.length > MAXQ) { ks.sort((a, b) => (m[a].t || 0) - (m[b].t || 0)).slice(0, ks.length - MAXQ).forEach(k => delete m[k]); } jset(LK, m); return ch; },
+    async pull() { if (!fbOn()) return false; try { const r = await fetch(fbUrl('qrar')); if (!r.ok) return false; return Lib.merge(await r.json()); } catch (e) { return false; } },
+    async push(id) { if (!fbOn()) return; const m = jget(LK, {}), it = m[id]; if (!it || it.s) return; try { const r = await fetch(fbUrl('qrar/' + id), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ r: it.r, n: it.n, t: it.t }) }); if (r.ok || r.status === 401 || r.status === 403) { const m2 = jget(LK, {}); if (m2[id]) { m2[id].s = r.ok ? 1 : (m2[id].s || 0); jset(LK, m2); } } } catch (e) { } },
+    async pushPending() { for (const it of Lib.items()) if (!it.s) await Lib.push(it.id); },
+    add(raw) {                                                   // -> id kode bila baru disimpan, '' bila sudah ada / tidak valid
+      raw = String(raw == null ? '' : raw).trim(); if (!raw || raw.length > 500 || builtinRaw.has(raw)) return '';
+      const id = hash(raw), m = jget(LK, {}); if (m[id]) return '';
+      m[id] = { r: raw, n: labelOf(raw), t: Date.now(), s: 0 }; jset(LK, m); Lib.push(id); return id;
+    }
+  };
+  window.PPAR.lib = Lib;
+
   PP.screens.scan_ar = function () {
     const tiles = QR.map((q, i) => '<button type="button" class="sar-tile" data-qr="' + q.id + '" style="--i:' + i + '"><span class="sar-qrbox"><img src="assets/ar/qr/' + q.id + '.png" alt="Kode QR ' + esc(q.t) + '" width="96" height="96"></span><b>' + esc(q.t) + '</b></button>').join('');
     return {
@@ -29,7 +58,8 @@
         '<button type="button" class="sar-card cam" id="sarCam"><span class="sar-ic" style="background-image:url(' + IK + 'sar_kamera.svg)"></span><span class="sar-tx"><b>Buka Kamera</b><small>Pindai kode QR langsung</small></span></button>' +
         '<label class="sar-card up" for="sarFile" role="button" tabindex="0"><span class="sar-ic" style="background-image:url(' + IK + 'sar_unggah.svg)"></span><span class="sar-tx"><b>Unggah Gambar QR</b><small>Pilih foto atau tangkapan layar</small></span></label>' +
         '<input type="file" id="sarFile" accept="image/*" hidden></div>' +
-        '<div class="sar-gal"><div class="sar-rib"><span>Kode QR Siap Pakai</span></div><div class="sar-tiles">' + tiles + '</div></div></div>' +
+        '<div class="sar-gal"><div class="sar-rib"><span>Kode QR Siap Pakai</span></div><div class="sar-tiles">' + tiles + '</div>' +
+        '<div class="sar-rib sar-rib2"><span>Kode QR Tersimpan <em id="sarCnt"></em></span></div><p class="sar-hint">Setiap kode QR yang kamu pindai atau unggah otomatis tersimpan di sini dan bisa dilihat semua akun.</p><div class="sar-tiles" id="sarSaved"></div></div></div>' +
         '<div id="sarRes" class="sar-res" hidden aria-live="polite"></div>' +
         '</div></div>',
       mount() {
@@ -54,10 +84,18 @@
             if (!window.PPScan) throw new Error('nodecoder');
             const bmp = await createImageBitmap(blob);
             const t = await PPScan.decode(bmp, 1400);
-            if (t) return show(t);
+            if (t) { show(t); remember(t); return; }
             show('Kode QR tidak ditemukan pada gambar ini.', true);
           } catch (err) { if (fallback) show(fallback); else show('Gambar tidak bisa dibaca.', true); }
         };
+        const saved = q('#sarSaved'), cnt = q('#sarCnt');
+        const tileHtml = (it, isNew) => { let svg = ''; try { svg = window.QRMake ? QRMake.svg(it.r, { size: 96 }) : ''; } catch (e) { } return '<button type="button" class="sar-tile sar-saved' + (isNew ? ' new' : '') + '" data-id="' + esc(it.id) + '"><span class="sar-qrbox">' + (svg || '<span class="sar-noqr">QR</span>') + '</span><b>' + esc(it.n) + '</b>' + (isNew ? '<i class="sar-new">Baru</i>' : '') + '</button>'; };
+        const bindSaved = () => { if (!saved) return; saved.querySelectorAll('.sar-saved').forEach(b => b.onclick = () => { const it = Lib.items().find(x => x.id === b.dataset.id); if (!it) return; document.querySelectorAll('.sar-tile.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); show(it.r); }); };
+        const renderSaved = newId => { if (!saved) return; const its = Lib.items().reverse(); if (cnt) cnt.textContent = its.length ? '(' + its.length + ')' : ''; saved.innerHTML = its.length ? its.map(it => tileHtml(it, it.id === newId)).join('') : '<p class="sar-empty">Belum ada. Pindai atau unggah kode QR, nanti tersimpan di sini.</p>'; bindSaved(); };
+        const remember = raw => { const id = Lib.add(raw); if (id) { renderSaved(id); try { PP.ui && PP.ui.toast && PP.ui.toast('Kode QR baru tersimpan.'); } catch (e) { } } };
+        renderSaved(); Lib.pull().then(ch => { if (ch) renderSaved(); return Lib.pushPending(); });
+        const onFound = e => { const t = e && e.detail && e.detail.text; if (t && document.body.dataset.screen === 'scan_ar') remember(t); };
+        window.__sarFound = onFound; window.addEventListener('pp-scan-found', onFound);
         const cam = q('#sarCam'); if (cam) cam.onclick = () => { if (window.PPScan) PPScan.open(); else show('Pemindai belum siap. Muat ulang halaman.', true); };
         const f = q('#sarFile');
         if (f) f.onchange = e => { const file = e.target.files && e.target.files[0]; e.target.value = ''; if (file) decode(file); };
@@ -68,7 +106,7 @@
           try { const r = await fetch('assets/ar/qr/' + id + '.png'); await decode(await r.blob(), 'PPAR:' + id); } catch (e) { show('PPAR:' + id); }
         });
       },
-      unmount() { }
+      unmount() { try { window.removeEventListener('pp-scan-found', window.__sarFound); } catch (e) { } }
     };
   };
 
