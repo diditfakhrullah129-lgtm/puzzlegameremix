@@ -1,0 +1,31 @@
+/* ZAPIN — perapih tampilan HP, HP mendatar & IFP. Hanya memengaruhi layar kecil / sangat besar. */
+
+/* ---------- HP tegak ---------- */
+@media (max-width: 600px) and (orientation: portrait) {
+  .sp-tag b { font-size: clamp(1.05rem, 6.2vw, 1.5rem); white-space: nowrap; }
+  .sp-tag { max-width: calc(100vw - 76px); }
+  body[data-screen=splash] .sp-mini { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; width: min(92vw, 330px) !important; }
+  body[data-screen=splash] .sp-mini .btn { min-height: 52px !important; font-size: .7rem !important; }
+  #dock { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); height: calc(var(--dock-h) + 11px + env(safe-area-inset-bottom, 0px)); }
+  #wm { font-size: 8px; bottom: 3px; }
+}
+
+/* ---------- HP mendatar: dock kiri harus muat semua 7 tombol ---------- */
+@media (max-height: 480px) and (orientation: landscape) {
+  #dock { padding: 3px !important; gap: 2px; width: 60px; height: auto !important; align-self: stretch; min-height: 0; grid-template-rows: repeat(7, minmax(0, 1fr)) !important; }
+  #dock .dk { min-height: 0; min-width: 0; height: 100%; padding: 0; overflow: hidden; font-size: .5rem; line-height: 1; justify-content: center; }
+  #dock .dk .ico { width: 22px !important; height: 18px !important; flex: none; }
+  #a11yRead { left: calc(68px + env(safe-area-inset-left, 0px)); bottom: 8px; transform: scale(.8); transform-origin: left bottom; }
+  body[data-screen=splash] #a11yRead { left: auto; }
+  #wm { left: calc(68px + env(safe-area-inset-left, 0px)); }
+}
+
+/* ---------- IFP / layar sangat besar ---------- */
+@media (min-width: 1700px) and (min-height: 900px) {
+  .hud-btn { min-width: 48px; min-height: 48px; }
+}
+
+/* IFP: perbesar seluruh antarmuka mendekati tampilan laptop (≈1366×768 efektif) */
+@media (min-width: 1700px) and (min-height: 900px) { html { zoom: 1.4; } }
+@media (min-width: 2400px) and (min-height: 1300px) { html { zoom: 1.9; } }
+@media (min-width: 3400px) and (min-height: 1900px) { html { zoom: 2.7; } }
