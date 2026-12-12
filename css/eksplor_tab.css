@@ -1,0 +1,23 @@
+/* Eksplorasi — Kode QR Objek 3D AR dibagi tab (Galeri / Cara Pakai / Catatan) + tombol dipercantik. Hanya tampilan. */
+[data-x3tab="galeri"] .x3-notes{display:none}
+[data-x3tab="cara"] .x3-p-galeri,[data-x3tab="cara"] .x3-p-cat,
+[data-x3tab="cat"] .x3-p-galeri,[data-x3tab="cat"] .x3-p-cara{display:none !important}
+[data-x3tab] .x3-notes{max-height:none;overflow:visible}
+.x3-tabs{display:flex;gap:6px;padding:4px;margin:6px 0 8px;border-radius:16px;background:rgba(58,32,18,.14);border:2px solid rgba(58,32,18,.25)}
+.x3-tabs button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 10px;border-radius:12px;border:3px solid transparent;background:transparent;color:#5a3216;font:800 .9rem Nunito,system-ui,sans-serif;cursor:pointer;transition:transform .12s,background .15s}
+.x3-tabs button i{font-style:normal;font-size:1.1em}
+.x3-tabs button:hover{background:rgba(255,255,255,.45)}
+.x3-tabs button.on{background:linear-gradient(#ffe98a,#f2a91c);border-color:#3a2012;color:#3a2012;box-shadow:0 3px 0 #3a2012;transform:translateY(-1px)}
+.x3-qbar{justify-content:space-between;margin-bottom:8px}
+.x3-up{display:inline-flex;align-items:center;gap:8px;padding:9px 18px !important;border:3px solid #3a2012 !important;border-radius:14px !important;font-weight:900 !important;box-shadow:0 4px 0 #3a2012;transition:transform .12s}
+.x3-up i{font-style:normal;display:inline-block;animation:x3Up 1.6s ease-in-out infinite}
+@keyframes x3Up{50%{transform:translateY(-3px)}}
+.x3-up:hover{transform:translateY(-2px)}.x3-up:active{transform:translateY(3px);box-shadow:0 1px 0 #3a2012}
+.x3-cnt{padding:3px 12px;border-radius:99px;background:#fff6dc;border:2px solid #3a2012;font-weight:900;color:#3a2012}
+.x3-qr{border:3px solid #3a2012 !important;border-radius:14px !important;background:linear-gradient(#fffaf0,#f7e4b4) !important;box-shadow:0 4px 0 #3a2012;transition:transform .15s}
+.x3-qr:hover{transform:translateY(-3px) rotate(-1deg)}.x3-qr:active{transform:translateY(2px)}
+.x3-note{border-width:3px !important;border-color:#3a2012 !important;box-shadow:0 3px 0 rgba(58,32,18,.5)}
+.x3-note summary{font-size:.95rem}
+.x3-empty{text-align:center;opacity:.75;margin:10px 0}
+@media (max-width:560px){.x3-tabs button{font-size:.78rem;padding:7px 4px;gap:3px}.x3-up{padding:8px 12px !important}}
+@media (prefers-reduced-motion:reduce){.x3-up i{animation:none}}
