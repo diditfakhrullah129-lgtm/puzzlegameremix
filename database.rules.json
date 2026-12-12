@@ -361,7 +361,7 @@
       "qrar": {
         ".read": true,
         "$id": {
-          ".write": "$id.matches(/^q[a-z0-9]{6,20}$/) && !data.exists()",
+          ".write": "$id.matches(/^q[a-z0-9]{6,20}$/) && (!data.exists() || !newData.exists())",
           ".validate": "newData.hasChildren(['r','n','t'])",
           "r": {
             ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 500"
