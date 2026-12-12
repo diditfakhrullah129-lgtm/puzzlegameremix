@@ -1,0 +1,9 @@
+/* Menu Utama SISWA: kolom kanan untuk video tutor panduan siswa (ukuran sama dengan panduan guru).
+   Hanya layar lebar. Kartu menu tetap besar: 5 kolom x 4 baris untuk 17 kartu. HP/potret tidak diubah. */
+@media (min-aspect-ratio: 5/4) and (min-width: 760px) and (min-height: 500px) {
+  body .wrap:has(> .hub.ps-has) { max-width: 1500px; }
+  body .hub.ps-has { grid-template-columns: minmax(200px, 250px) minmax(0, clamp(570px, 34vw, 690px)) minmax(0, 1fr) !important; }
+  body .hub.ps-has .menu-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; grid-auto-rows: clamp(78px, 17.5vh, 128px) !important; max-width: none !important; gap: 8px !important; }
+  body .hub.ps-has .menu-card b { font-size: clamp(.64rem, 2vh, .8rem) !important; }
+  body .hub.ps-has .ps-cell { display: block; grid-column: 3; grid-row: 1; align-self: center; justify-self: center; width: 100%; max-width: min(680px, 100%); }
+}

@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ZAPIN">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <title>ZAPIN — Zona Belajar Mandiri Pythagoras</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Pixelify+Sans:wght@500;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
@@ -35,6 +36,7 @@
 <link rel="stylesheet" href="css/masuk_baru.css">
 <link rel="stylesheet" href="css/tampilan_masuk_final.css">
 <link rel="stylesheet" href="css/responsif_hp_ifp.css">
+<link rel="stylesheet" href="css/panduan_siswa.css">
 <style id="menu-pro">
 /* ==========================================================================
    TAMPILAN PRO — Layar Awal (splash), Menu Utama, HUD  |  HP tegak, HP landscape, tablet
@@ -228,6 +230,7 @@
 </style>
 </head>
 <body>
+<script src="js/keamanan0.js"></script>
 <script src="js/scenery.js"></script>
 <script src="js/preload.js"></script>
 <div id="fxSprite" hidden aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -1540,6 +1543,8 @@
 <script src="js/rotasi.js"></script>
 <script src="js/denyut_guru.js"></script>
 <script src="js/panduan_guru.js"></script>
+<script src="js/denyut_siswa.js"></script>
+<script src="js/panduan_siswa.js"></script>
 <script src="js/scan_ar.js"></script>
 <script src="js/scenery_app.js"></script>
 <script src="js/charpick.js"></script>
@@ -1557,5 +1562,6 @@
 <script src="js/planning_baru.js"></script>
 <script src="js/absen_baru.js"></script>
 <script src="js/akun.js"></script>
+<script src="js/keamanan.js"></script>
 </body>
 </html>
