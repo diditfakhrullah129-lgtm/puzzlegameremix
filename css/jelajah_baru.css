@@ -134,3 +134,43 @@
   .jb[data-step="3"] .jb-nametag { display: none; } .jb[data-step="3"] .jb-hero { height: 92px; width: 72px; }
   .jb-tag { margin-top: -18px; font-size: .62rem; padding: 2px 8px; }
 }
+
+/* =========================================================
+   DI DALAM DUNIA JELAJAH — HUD dan dialog soal (hanya gaya; logika permainan tidak diubah)
+   ========================================================= */
+.xw .x-mis { padding: 7px 11px 8px; background: linear-gradient(#fff6dc, #f5dfa0); color: #3a2418; border: 3px solid #10181c; border-radius: 14px;
+  box-shadow: 0 0 0 2px #ffd23f, 0 4px 0 rgba(90,50,20,.35), 0 8px 16px rgba(0,0,0,.2); }
+.xw .x-mis small { color: #8a1f3a; letter-spacing: .05em; } .xw .x-mis b { color: #3a2418; }
+.xw .x-mis em { color: #5a3a24; }
+.xw .x-mis i, .xw .x-mis .bar { background: #3a2418; border-radius: 99px; }
+.xw .x-coin { background: linear-gradient(#8a1f3a, #5c1226); border: 3px solid #10181c; border-radius: 999px; color: #ffe27a; font-weight: 900; box-shadow: 0 0 0 2px #ffd23f, 0 4px 0 rgba(0,0,0,.3); }
+.xw .x-side button, .xw .x-side > * { border: 3px solid #10181c; border-radius: 14px; box-shadow: 0 3px 0 rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.3); transition: transform .12s; }
+.xw .x-side button:hover { transform: translateY(-2px) scale(1.05); } .xw .x-side button:active { transform: translateY(2px); }
+.xw .x-say { background: linear-gradient(#fff6dc, #f5dfa0) !important; color: #3a2418 !important; border: 3px solid #10181c !important; border-radius: 16px !important; font-weight: 800;
+  box-shadow: 0 0 0 2px #ffd23f, 0 5px 0 rgba(90,50,20,.3), 0 10px 20px rgba(0,0,0,.22) !important; animation: jbFlip .35s ease; }
+.xw .x-act { border: 4px solid #10181c; background: radial-gradient(circle at 35% 28%, #fff0a6, #f4a91c 70%) !important; color: #4a0c1c !important; font-weight: 900;
+  box-shadow: inset 0 3px 0 rgba(255,255,255,.55), inset 0 -5px 0 #b8690a, 0 5px 0 #0b1216 !important; }
+.xw .x-b { border: 4px solid #10181c; box-shadow: inset 0 3px 0 rgba(255,255,255,.35), 0 5px 0 #0b1216; }
+.xw .x-joy { filter: drop-shadow(0 3px 0 rgba(0,0,0,.25)); }
+
+/* dialog soal warga */
+.xq-card { position: relative; border: 4px solid #10181c !important; border-radius: 20px !important; padding: 12px 14px 14px !important;
+  background: linear-gradient(#fff6dc, #f5dfa0) !important; box-shadow: 0 0 0 3px #ffd23f, 0 8px 0 rgba(90,50,20,.35), 0 18px 34px rgba(0,0,0,.35) !important; animation: jbFlip .35s ease; }
+.xq-card .xq-head { padding-bottom: 6px; border-bottom: 3px dotted #d9a93f; margin-bottom: 6px; } .xq-card .xq-head b { color: #5c1226; font-weight: 900; }
+.xq-tag { display: flex; gap: 6px; flex-wrap: wrap; } .xq-tag .pill { border: 2px solid #10181c; font-weight: 900; font-size: .72rem; }
+.xq-hi { margin: 6px 0 0; display: inline-block; padding: 2px 12px; border-radius: 999px; background: #8a1f3a; color: #ffe27a !important; font-weight: 800; font-size: .78rem; }
+.xq-fig { margin: 8px auto 2px; padding: 8px; max-width: 360px; border: 3px solid #10181c; border-radius: 14px; background: #fffdf2; box-shadow: inset 0 3px 0 rgba(0,0,0,.06); }
+.xq-fig svg { width: 100%; height: auto; max-height: 22vh; display: block; }
+.xq-q { color: #3a2418 !important; font-weight: 900; }
+.xq-opts .opt { position: relative; min-height: 52px !important; padding: 6px 12px !important; border: 3px solid #10181c !important; border-radius: 14px !important; background: #fff !important; font-weight: 800; color: #3a2418;
+  box-shadow: 0 4px 0 rgba(0,0,0,.28); transition: transform .12s, background .15s; animation: jbInF .35s cubic-bezier(.2,.9,.3,1.2) both; }
+.xq-opts .opt:nth-child(2) { animation-delay: .05s; } .xq-opts .opt:nth-child(3) { animation-delay: .1s; } .xq-opts .opt:nth-child(4) { animation-delay: .15s; }
+.xq-opts .opt:hover { transform: translateY(-2px); background: #fff9e2 !important; } .xq-opts .opt:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.28); }
+.xq-opts .opt .ol { width: 34px !important; height: 34px !important; border: 3px solid #10181c !important; border-radius: 50% !important; color: #10181c; font-weight: 900; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.xq-opts .opt:nth-child(1) .ol { background: #22c4a0 !important; } .xq-opts .opt:nth-child(2) .ol { background: #ffb82e !important; }
+.xq-opts .opt:nth-child(3) .ol { background: #ee5fb8 !important; } .xq-opts .opt:nth-child(4) .ol { background: #9fdcf5 !important; }
+.xq-opts .opt.right { background: #d4f7c5 !important; border-color: #1c7a2c !important; animation: jbPop .4s; } .xq-opts .opt.right::after { content: '✓'; position: absolute; right: 12px; font-size: 1.4rem; color: #1c7a2c; font-weight: 900; }
+.xq-opts .opt.wrong { background: #ffd9d2 !important; border-color: #b3261e !important; animation: jbShake .4s; } .xq-opts .opt.wrong::after { content: '✗'; position: absolute; right: 12px; font-size: 1.4rem; color: #b3261e; font-weight: 900; }
+.xq-fb { border-radius: 14px !important; border-width: 3px !important; animation: jbFlip .35s ease; } .xq-fb b { font-size: 1.05rem; } .xq-fb.ok { background: #e1f9d4 !important; } .xq-fb.bad { background: #ffe6e0 !important; }
+.xq-fb .btn { border: 3px solid #10181c; border-radius: 14px; font-weight: 900; box-shadow: 0 4px 0 #0b1216; }
+@media (max-height: 520px) { .xq-fig { max-width: 220px; padding: 4px; } .xq-fig svg { max-height: 20vh; } .xq-opts .opt { min-height: 40px !important; padding: 3px 10px !important; } }

@@ -15,7 +15,7 @@
   const cfg = () => window.PP_FIREBASE || {};
   const base = () => String(cfg().databaseURL || '').trim().replace(/\/+$/, '');
   const online = () => /^https:\/\/[^\s/]+/.test(base()) || /^http:\/\/(localhost|127\.0\.0\.1)/.test(base());
-  const url = p => base() + '/' + encodeURIComponent(cfg().root || 'pythagoras') + '/' + p + '.json';
+  const url = p => { const i = p.indexOf('?'), path = i < 0 ? p : p.slice(0, i), qs = i < 0 ? '' : p.slice(i); return base() + '/' + encodeURIComponent(cfg().root || 'pythagoras') + '/' + path + '.json' + qs; };
   const jget = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   const jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -35,7 +35,11 @@
     try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join(''); }
     catch (e) { let out = ''; for (let k = 0; k < 8; k++) { let h = 0x811c9dc5 ^ (k * 0x9e3779b1); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } out += (h >>> 0).toString(16).padStart(8, '0'); } return out; }
   }
-  const accKey = (role, name, school) => sha(role + '|' + normSchool(school) + '|' + normName(name));
+  const normKelas = k => strip(k).replace(/kelas/g, '').replace(/[^a-z0-9]/g, '').replace(/viii/g, '8').replace(/vii/g, '7').replace(/ix/g, '9');
+  const accKey = (role, name, school, kelas) => sha(role + '|' + normSchool(school) + '|' + (role === 'guru' ? '' : normKelas(kelas) + '|') + normName(name));
+  const legacyKey = (role, name, school) => sha(role + '|' + normSchool(school) + '|' + normName(name));        // format lama (tanpa kelas)
+  const schAll = school => sha('S|' + normSchool(school));                                                      // kunci sekolah untuk catatan akses & daftar akun
+  const MODE = () => (window.PP_AKUN_MODE === 'masuk' ? 'masuk' : 'tolak');                                      // 'tolak' = pendaftaran ganda ditolak
   const schKey = (role, school) => sha('s|' + role + '|' + normSchool(school));
   function lev(a, b) {
     if (a === b) return 0; const m = a.length, n = b.length; if (!m || !n) return Math.max(m, n); let p = Array.from({ length: n + 1 }, (_, i) => i);
@@ -43,6 +47,7 @@
   }
   const roleOf = d => (PP.profileRole && PP.profileRole(d)) || ((d && d.kelas === 'Guru') ? 'guru' : 'siswa');
   const nameOf = d => (roleOf(d) === 'guru' ? (d.guruNama || d.name) : d.name) || '';
+  const kelasOf = d => (roleOf(d) === 'guru' ? '' : d.kelas || '');
 
   /* ---------- PIN opsional: data akun dienkripsi AES-GCM dengan kunci dari PIN (PBKDF2) ---------- */
   let aes = null, lastRec = null;                                 // aes = { key, salt } hanya ada di memori selama sesi
@@ -67,13 +72,13 @@
   const setSess = k => { try { sessionStorage.setItem(SESS, k); } catch (e) {} };
   const clrSess = () => { try { sessionStorage.removeItem(SESS); } catch (e) {} };
   const mir = () => jget(MIR, {});
-  function mirPut(key, sk, role, d, u, rec) { const m = mir(); m[key] = { n: d.name, s: d.sekolah, role, sk, nn: normName(nameOf(d)), u, d: rec && rec.e ? '' : JSON.stringify(d), e: rec && rec.e || '' }; jset(MIR, m); }
+  function mirPut(key, sk, role, d, u, rec) { const m = mir(); m[key] = { n: d.name, s: d.sekolah, role, sk, nn: normKelas(kelasOf(d)) + '|' + normName(nameOf(d)), u, d: rec && rec.e ? '' : JSON.stringify(d), e: rec && rec.e || '' }; jset(MIR, m); }
   const mirDel = key => { const m = mir(); delete m[key]; jset(MIR, m); };
   const purgeLocal = () => KEYS.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
   function archiveAndPurge() {                                  // simpan profil lama ke salinan lokal, lalu kosongkan agar wajib masuk
     const raws = KEYS.map(k => { try { return localStorage.getItem(k); } catch (e) { return null; } }).filter(Boolean);
     (async () => {
-      for (const raw of raws) { try { const d = JSON.parse(raw); if (d && d.registered && d.name && d.sekolah && !(d._akun && d._akun.pin)) { const role = roleOf(d), key = d._akun && d._akun.key || await accKey(role, nameOf(d), d.sekolah), sk = d._akun && d._akun.sk || await schKey(role, d.sekolah); d._akun = Object.assign({}, d._akun, { key, sk }); if (!mir()[key] || (mir()[key].u || 0) <= (d._akun.u || 0)) mirPut(key, sk, role, d, d._akun.u || Date.now()); } } catch (e) {} }
+      for (const raw of raws) { try { const d = JSON.parse(raw); if (d && d.registered && d.name && d.sekolah && !(d._akun && d._akun.pin)) { const role = roleOf(d), key = d._akun && d._akun.key || await accKey(role, nameOf(d), d.sekolah, kelasOf(d)), sk = d._akun && d._akun.sk || await schKey(role, d.sekolah); d._akun = Object.assign({}, d._akun, { key, sk }); if (!mir()[key] || (mir()[key].u || 0) <= (d._akun.u || 0)) mirPut(key, sk, role, d, d._akun.u || Date.now()); } } catch (e) {} }
       purgeLocal();
     })();
   }
@@ -100,8 +105,8 @@
         if (ru && ru > (a.base || 0)) { const rx = await req('GET', 'akun/' + a.key + '/xp'); if ((rx | 0) > rec.xp) { const full = await req('GET', 'akun/' + a.key); let pd = null; try { pd = full && (full.e ? (aes ? await decWith(full.e, aes.key) : null) : JSON.parse(full.d)); } catch (e) {} if (pd && applyData(pd, full, a.key, a.sk)) { PP.ui && PP.ui.toast('Data disinkronkan dari perangkat lain.'); return; } } }
       }
       await req('PUT', 'akun/' + a.key, rec, keep && (rec.d.length + (rec.e || '').length) < 60000);
-      await req('PUT', 'sekolah/' + a.sk + '/' + a.key, normName(nameOf(d)), keep);
-      a.base = u; a.u = u; osave.call(S);
+      await req('PUT', 'sekolah/' + a.sk + '/' + a.key, normKelas(kelasOf(d)) + '|' + normName(nameOf(d)), keep);
+      a.base = u; a.u = u; osave.call(S); rosterPut(false);
     } catch (e) { /* offline: salinan lokal sudah tersimpan, dicoba lagi saat simpan berikutnya */ }
     finally { pushing = false; }
   }
@@ -131,12 +136,12 @@
   async function ensure() {                                       // akun baru selesai mendaftar (sudah memilih karakter)
     if (ensuring) return; ensuring = true;
     try {
-      const d = S.data, role = roleOf(d), key = await accKey(role, nameOf(d), d.sekolah), sk = await schKey(role, d.sekolah); let remote = null;
+      const d = S.data, role = roleOf(d), key = await accKey(role, nameOf(d), d.sekolah, kelasOf(d)), sk = await schKey(role, d.sekolah); let remote = null;
       if (online() && !isPending(key)) { try { remote = await req('GET', 'akun/' + key); } catch (e) {} }
-      if (remote && (remote.d || remote.e)) { const st0 = PP.ctx.akunStage, r = await adopt(remote, key, sk, st0 && st0.pin); if (r === true) { PP.ui.toast('Akun lamamu ditemukan, selamat datang kembali!'); PP.go('menu'); return; } if (r === 'pin' || r === 'salah') { PP.ui.toast('Nama ini sudah dipakai akun berPIN. Masuk lewat layar Masuk.'); S.adopt(null); clrSess(); PP.go('splash'); return; } }
+      if (remote && (remote.d || remote.e)) { const st0 = PP.ctx.akunStage, r = await adopt(remote, key, sk, st0 && st0.pin); if (r === true) { PP.ui.toast('Akun lamamu ditemukan, selamat datang kembali!'); logEvent('masuk', whoOf(S.data)); PP.go('menu'); return; } if (r === 'pin' || r === 'salah') { PP.ui.toast('Nama ini sudah dipakai akun berPIN. Masuk lewat layar Masuk.'); S.adopt(null); clrSess(); PP.go('splash'); return; } }
       const st = PP.ctx.akunStage; aes = null; if (st && validPin(st.pin)) { try { aes = await newAes(st.pin, key); } catch (e) { aes = null; } } PP.ctx.akunStage = null;
       if (!S.data._akun) { S.data._akun = { key, sk, t: Date.now(), u: 0, base: 0, pin: aes ? 1 : 0 }; setSess(key); osave.call(S); }
-      await push();
+      await push(); logEvent('daftar', whoOf(S.data)); rosterPut(true);
     } finally { ensuring = false; }
   }
 
@@ -146,25 +151,49 @@
     const q = jget(DELQ, []), left = [];
     for (const it of q) {
       if (!online()) { left.push(it); continue; }
-      try { await req('DELETE', 'akun/' + it.key); await req('DELETE', 'sekolah/' + it.sk + '/' + it.key); if (it.room && it.pid) await req('DELETE', 'rooms/' + it.room + '/players/' + it.pid); } catch (e) { left.push(it); }
+      try { await req('DELETE', 'akun/' + it.key); await req('DELETE', 'sekolah/' + it.sk + '/' + it.key); if (it.sa) await req('DELETE', 'daftar/' + it.sa + '/' + it.key); if (it.room && it.pid) await req('DELETE', 'rooms/' + it.room + '/players/' + it.pid); } catch (e) { left.push(it); }
     }
     jset(DELQ, left);
   }
-  async function find(role, name, school) {
-    const key = await accKey(role, name, school), sk = await schKey(role, school);
-    if (isPending(key)) { await flushDel(); if (isPending(key)) return { key, sk, none: true }; }
+  async function find(role, name, school, kelas) {
+    const key = await accKey(role, name, school, kelas), sk = await schKey(role, school), sa = await schAll(school);
+    if (isPending(key)) { await flushDel(); if (isPending(key)) return { key, sk, sa, none: true }; }
     let remote, reach = false; if (online()) { try { remote = await req('GET', 'akun/' + key); reach = true; } catch (e) {} }
-    const m = mir(), loc = m[key]; let rec = remote && (remote.d || remote.e) ? remote : null;
-    if (!rec && loc && (!reach || remote === null)) rec = { n: loc.n, s: loc.s, d: loc.d, e: loc.e || '', u: loc.u || 0, t: Date.now() };   // server menang bila terjangkau; salinan lokal hanya saat offline atau migrasi akun lama
-    if (rec) return { key, sk, rec, exact: true, reach };
+    const m = mir(); let loc = m[key], rec = remote && (remote.d || remote.e) ? remote : null, useKey = key;
+    if (!rec && role === 'siswa') {                                  // akun lama (dibuat sebelum kelas ikut identitas) dengan kelas yang sama
+      const lk = await legacyKey(role, name, school), lr = reach ? await req('GET', 'akun/' + lk).catch(() => null) : null, ll = m[lk];
+      if (lr && (lr.d || lr.e) && normKelas(lr.k) === normKelas(kelas)) { rec = lr; useKey = lk; loc = m[lk]; }
+      else if (ll && normKelas(((JSON.parse(ll.d || 'null') || {}).kelas) || '') === normKelas(kelas) && !reach) { rec = { n: ll.n, s: ll.s, d: ll.d, e: ll.e || '', u: ll.u || 0, t: Date.now() }; useKey = lk; loc = ll; }
+    }
+    if (!rec && loc && (!reach || remote === null)) rec = { n: loc.n, s: loc.s, d: loc.d, e: loc.e || '', u: loc.u || 0, t: Date.now() };   // server menang bila terjangkau
+    if (rec) return { key: useKey, sk, sa, rec, exact: true, reach, local: !!(mir()[useKey]) };
     const names = {}; if (reach) { try { Object.assign(names, (await req('GET', 'sekolah/' + sk)) || {}); } catch (e) {} }
     Object.keys(m).forEach(k => { if (m[k].sk === sk && m[k].nn) names[k] = m[k].nn; });
-    const target = normName(name), lim = target.length >= 12 ? 2 : target.length >= 6 ? 1 : 0; let best = null;
-    for (const k of Object.keys(names)) { if (k === key || typeof names[k] !== 'string' || isPending(k)) continue; const dist = lev(target, names[k]); if (dist <= lim && (!best || dist < best.dist)) best = { k, dist }; }
-    if (best) { let r2 = null; try { if (reach) r2 = await req('GET', 'akun/' + best.k); } catch (e) {} if (!(r2 && (r2.d || r2.e)) && m[best.k]) r2 = { n: m[best.k].n, s: m[best.k].s, d: m[best.k].d, e: m[best.k].e || '', u: m[best.k].u || 0 }; if (r2 && (r2.d || r2.e)) return { key, sk, fuzzy: { key: best.k, rec: r2 }, reach }; }
-    return { key, sk, none: true, reach };
+    const target = normName(name), nk = normKelas(kelas), lim = target.length >= 12 ? 2 : target.length >= 6 ? 1 : 0; let best = null;
+    for (const k of Object.keys(names)) {
+      if (k === key || typeof names[k] !== 'string' || isPending(k)) continue;
+      const v = names[k], i = v.indexOf('|'), kk = i >= 0 ? v.slice(0, i) : '', nn = i >= 0 ? v.slice(i + 1) : v;
+      if (role === 'siswa' && kk && kk !== nk) continue;            // nama mirip hanya dalam kelas yang sama
+      const dist = lev(target, nn); if (dist <= lim && (!best || dist < best.dist)) best = { k, dist };
+    }
+    if (best) { let r2 = null; try { if (reach) r2 = await req('GET', 'akun/' + best.k); } catch (e) {} if (!(r2 && (r2.d || r2.e)) && m[best.k]) r2 = { n: m[best.k].n, s: m[best.k].s, d: m[best.k].d, e: m[best.k].e || '', u: m[best.k].u || 0 }; if (r2 && (r2.d || r2.e)) return { key, sk, sa, fuzzy: { key: best.k, rec: r2, local: !!m[best.k] }, reach }; }
+    return { key, sk, sa, none: true, reach };
   }
 
+  /* ---------- catatan akses & daftar akun (untuk guru) ---------- */
+  const LOGQ = 'pp_akun_logq_v1';
+  async function logEvent(ev, who) {
+    const sa = await schAll(who.school || ''), ent = { t: Date.now(), n: String(who.name || '').slice(0, 60), k: String(who.kelas || '').slice(0, 20), r: who.role || 'siswa', e: ev };
+    try { if (!online()) throw new Error('off'); await req('POST', 'log/' + sa, ent); } catch (e) { const q = jget(LOGQ, []); q.push({ sa, ent }); jset(LOGQ, q.slice(-60)); }
+  }
+  async function flushLogs() { const q = jget(LOGQ, []); if (!q.length || !online()) return; const left = []; for (const it of q) { try { await req('POST', 'log/' + it.sa, it.ent); } catch (e) { left.push(it); } } jset(LOGQ, left); }
+  let rosterAt = 0;
+  async function rosterPut(force) {
+    if (!canSync() || !online()) return; const now = Date.now(); if (!force && now - rosterAt < 300000) return; rosterAt = now;
+    const d = S.data, a = d._akun, sa = await schAll(d.sekolah), r = lastRec;
+    try { await req('PUT', 'daftar/' + sa + '/' + a.key, { n: String(d.name || '').slice(0, 60), k: String(kelasOf(d)).slice(0, 20), r: roleOf(d), xp: Math.max(0, Math.min(200000, d.xp | 0)), t: a.t || now, u: now, l: a.l || now, z: r ? (r.d || '').length + (r.e || '').length : JSON.stringify(d).length }); } catch (e) {}
+  }
+  const whoOf = d => ({ name: nameOf(d), kelas: kelasOf(d), role: roleOf(d), school: d.sekolah || '' });
   /* ---------- layar masuk ---------- */
   const css = document.createElement('style');
   css.textContent = '.akun .ak-ask{background:#fff3c4;border:3px solid #e0a23a;border-radius:14px;padding:10px;margin:8px 0;text-align:center}.akun .ak-net{margin-top:8px;font-size:.85rem;opacity:.85;text-align:center}.akun .ak-ok{color:#1c7a34;font-weight:800}.akun .ak-off{color:#9a5a10;font-weight:800}.pp-akdel{border:3px solid #d5442f !important}';
@@ -173,40 +202,46 @@
     const guru = role === 'guru';
     return {
       html: `<div class="wrap narrow"><div class="panel fill pad scrollbox reg akun">
-        <h2 class="h-title ak-title"><span class="ak-hi" aria-hidden="true">${guru ? '🧑‍🏫' : '🧭'}</span> Masuk Akun ${guru ? 'Guru' : 'Penjelajah'}</h2>
+        <h2 class="h-title">Masuk Akun ${guru ? 'Guru' : 'Penjelajah'}</h2>
         ${PP.guide('Isi nama dan sekolah. Huruf besar atau kecil bebas. Kalau kamu sudah pernah terdaftar, akun lamamu langsung dipakai, tanpa memilih karakter lagi.')}
         <form id="akForm" autocomplete="off" novalidate>
-          <label class="fld"><span><i class="ak-ic" aria-hidden="true">${guru ? '👨‍🏫' : '🧑‍🎓'}</i> ${guru ? 'Nama Guru' : 'Nama Lengkap'} <b class="req">*</b></span><input id="akNama" maxlength="40" placeholder="Tulis namamu" required></label>
-          <label class="fld"><span><i class="ak-ic" aria-hidden="true">🏫</i> Nama Sekolah <b class="req">*</b></span><input id="akSek" maxlength="60" placeholder="Contoh: SMP Negeri 1 Pekanbaru" required></label>
-          <label class="fld"><span><i class="ak-ic" aria-hidden="true">🔐</i> PIN Akun (4–8 Angka) <small>— kosongkan kalau tidak pakai PIN</small></span><input id="akPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Opsional. Akun baru: buat PIN agar datamu terkunci"></label>
+          <label class="fld"><span>${guru ? 'Nama guru' : 'Nama lengkap'} <b class="req">*</b></span><input id="akNama" maxlength="40" placeholder="Tulis namamu" required></label>
+          ${guru ? '' : '<label class="fld"><span>Kelas <b class="req">*</b></span><input id="akKelas" maxlength="12" placeholder="Contoh: 8A atau VIII A" required></label>'}
+          <label class="fld"><span>Nama sekolah <b class="req">*</b></span><input id="akSek" maxlength="60" placeholder="Contoh: SMP Negeri 1 Pekanbaru" required></label>
+          <label class="fld"><span>PIN akun (4–8 angka) <small>— kosongkan kalau tidak pakai PIN</small></span><input id="akPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Opsional. Akun baru: buat PIN agar datamu terkunci"></label>
           <p class="err" id="akErr" hidden></p><div class="ak-ask" id="akAsk" hidden></div>
-          <div class="row center"><button class="btn green" type="submit" id="akGo">Masuk ▶</button><button class="btn" type="button" data-go="splash">◀ Kembali</button></div>
+          <div class="row center"><button class="btn green" type="submit" id="akGo">Masuk</button><button class="btn" type="button" data-go="splash">Kembali</button></div>
           <p class="ak-net" id="akNet"></p>
         </form></div></div>`,
       mount(root) {
         const $ = s => root.querySelector(s), err = m => { const e = $('#akErr'); e.textContent = m; e.hidden = !m; };
         $('#akNet').innerHTML = online() ? '<span class="ak-ok">☁ Terhubung ke server. Akunmu tersimpan aman di sana.</span>' : '<span class="ak-off">📴 Server belum aktif. Akun disimpan di perangkat ini.</span>';
         const next = () => { const n = PP.ctx.afterProfile; PP.ctx.afterProfile = null; PP.go(n || 'menu'); };
-        const enter = async (r, key, sk) => {
+        const enter = async (r, key, sk, who) => {
           const pin = $('#akPin').value.trim(), res = await adopt(r, key, sk, pin);
-          if (res === true) { PP.ui.toast('Selamat datang kembali, ' + PP.nm() + '!'); next(); }
+          if (res === true) { PP.ui.toast('Selamat datang kembali, ' + PP.nm() + '!'); S.data._akun.l = Date.now(); logEvent('masuk', whoOf(S.data)); rosterPut(true); next(); }
           else if (res === 'pin') { err('Akun ini dilindungi PIN. Isi PIN-nya dulu.'); $('#akPin').focus(); }
-          else if (res === 'salah') { err('PIN salah, atau data akun dipalsukan. Coba lagi.'); $('#akPin').select(); }
+          else if (res === 'salah') { logEvent('pin_salah', who || {}); err('PIN salah, atau data akun dipalsukan. Coba lagi.'); $('#akPin').select(); }
           else err('Data akun rusak. Daftar baru saja.');
         };
         $('#akForm').addEventListener('submit', async e => {
-          e.preventDefault(); const nm = $('#akNama').value.trim(), sk0 = $('#akSek').value.trim();
-          if (!nm) { err('Nama belum diisi.'); $('#akNama').focus(); return; } if (!sk0) { err('Nama sekolah belum diisi.'); $('#akSek').focus(); return; }
+          e.preventDefault(); const nm = $('#akNama').value.trim(), sk0 = $('#akSek').value.trim(), kl = guru ? '' : ($('#akKelas').value.trim());
+          if (!nm) { err('Nama belum diisi.'); $('#akNama').focus(); return; } if (!guru && !kl) { err('Kelas belum diisi.'); $('#akKelas').focus(); return; } if (!sk0) { err('Nama sekolah belum diisi.'); $('#akSek').focus(); return; }
           err(''); $('#akAsk').hidden = true; const go = $('#akGo'); go.disabled = true; go.textContent = 'Memeriksa…';
-          let res; try { res = await find(role, nm, sk0); } catch (x) { res = null; }
-          go.disabled = false; go.textContent = 'Masuk ▶'; if (!res) { err('Gagal memeriksa akun. Coba lagi.'); return; }
+          let res; try { res = await find(role, nm, sk0, kl); } catch (x) { res = null; }
+          go.disabled = false; go.textContent = 'Masuk'; if (!res) { err('Gagal memeriksa akun. Coba lagi.'); return; }
           const pin0 = $('#akPin').value.trim();
-          const register = () => { if (pin0 && !validPin(pin0)) { err('PIN harus 4 sampai 8 angka.'); $('#akPin').focus(); return; } PP.ctx.akunStage = { role, name: nm, school: sk0, pin: pin0 }; PP.go(guru ? 'profil-guru' : 'profil'); };
-          if (res.exact) return enter(res.rec, res.key, res.sk);
+          const register = () => { if (pin0 && !validPin(pin0)) { err('PIN harus 4 sampai 8 angka.'); $('#akPin').focus(); return; } PP.ctx.akunStage = { role, name: nm, school: sk0, kelas: kl, pin: pin0 }; PP.go(guru ? 'profil-guru' : 'profil'); };
+          if (res.exact) {
+            if (MODE() === 'tolak' && !res.rec.e && !res.local) {        // akun sudah ada & bukan dari perangkat ini → pendaftaran ganda ditolak
+              logEvent('ditolak', { name: nm, kelas: kl, role, school: sk0 }); err('Akun dengan nama' + (guru ? '' : ' dan kelas') + ' ini sudah ada, jadi pendaftaran ganda ditolak. Kalau itu akunmu, masuk dari perangkat yang dulu dipakai, atau minta guru menghapus akun lama.'); return;
+            }
+            return enter(res.rec, res.key, res.sk, { name: nm, kelas: kl, role, school: sk0 });
+          }
           if (res.fuzzy) {
             const f = res.fuzzy, a = $('#akAsk'); a.hidden = false;
             a.innerHTML = `<p>Ada akun yang mirip: <b>${esc(f.rec.n)}</b> (${esc(f.rec.s)}). Apakah itu kamu?</p><div class="row center"><button type="button" class="btn green" id="akYes">Ya, itu aku</button><button type="button" class="btn" id="akNo">Bukan, daftar baru</button></div>`;
-            $('#akYes').onclick = () => enter(f.rec, f.key, f.sk || res.sk); $('#akNo').onclick = register; return;
+            $('#akYes').onclick = () => { if (MODE() === 'tolak' && !f.rec.e && !f.local) { logEvent('ditolak', { name: nm, kelas: kl, role, school: sk0 }); err('Akun yang mirip itu sudah ada dan hanya bisa dibuka dari perangkat yang dulu dipakai. Minta guru menghapusnya bila perlu.'); return; } enter(f.rec, f.key, f.sk || res.sk, { name: nm, kelas: kl, role, school: sk0 }); }; $('#akNo').onclick = register; return;
           }
           register();
         });
@@ -219,7 +254,7 @@
       if (!PP.registered()) {
         const st = PP.ctx.akunStage;
         if (!st || st.role !== role) return loginScreen(role);
-        S.data.name = st.name; S.data.sekolah = st.school; if (role === 'guru') S.data.guruNama = st.name;       // isi otomatis di formulir pendaftaran
+        S.data.name = st.name; S.data.sekolah = st.school; if (role === 'guru') S.data.guruNama = st.name; else if (st.kelas) S.data.kelas = st.kelas;       // isi otomatis di formulir pendaftaran
       }
       return o.apply(this, arguments);
     };
@@ -231,10 +266,11 @@
   function queueDelete(a) {
     if (!a || !a.key) return; const q = jget(DELQ, []); let room = '', pid = '';
     try { room = window.PPNet && PPNet.room() || ''; pid = window.PPNet && PPNet.id() || ''; } catch (e) {}
-    if (!q.some(x => x.key === a.key)) q.push({ key: a.key, sk: a.sk, room, pid }); jset(DELQ, q); mirDel(a.key);
+    if (!q.some(x => x.key === a.key)) q.push({ key: a.key, sk: a.sk, room, pid, sa: a.sa || '' }); jset(DELQ, q); mirDel(a.key);
   }
   async function removeAccount() {
-    const a = S.data._akun; if (a && a.key) queueDelete(a); else { try { const d = S.data, role = roleOf(d), key = await accKey(role, nameOf(d), d.sekolah), sk = await schKey(role, d.sekolah); queueDelete({ key, sk }); } catch (e) {} }
+    const who = whoOf(S.data); try { const a0 = S.data._akun; if (a0) a0.sa = await schAll(S.data.sekolah || ''); } catch (e) {} logEvent('hapus_sendiri', who);
+    const a = S.data._akun; if (a && a.key) queueDelete(a); else { try { const d = S.data, role = roleOf(d), key = await accKey(role, nameOf(d), d.sekolah, kelasOf(d)), sk = await schKey(role, d.sekolah); queueDelete({ key, sk }); } catch (e) {} }
     try { window.PPServer && PPServer.leave && PPServer.leave(true); } catch (e) {}
     clearTimeout(pushT); clrSess(); aes = null; lastRec = null; purgeLocal(); try { oreset.call(S); } catch (e) {} purgeLocal(); S.adopt(null);
     try { window.PPNet && PPNet.leave && PPNet.leave(); } catch (e) {}
@@ -273,6 +309,6 @@
   document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#exitYes')) logout(); }, true);
   window.addEventListener('pagehide', () => { flushSync(); clrSess(); purgeLocal(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(pushT); if (canSync()) push(true); } });
-  PP.akun = { find, logout, removeAccount, normName, normSchool, key: accKey };
-  if (online()) setTimeout(flushDel, 1500);
+  PP.akun = { find, logout, removeAccount, normName, normSchool, normKelas, key: accKey, req, schAll, schKey, online, url, logEvent };
+  if (online()) setTimeout(() => { flushDel(); flushLogs(); }, 1500);
 })();
