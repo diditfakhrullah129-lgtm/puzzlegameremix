@@ -376,6 +376,129 @@
             ".validate": "false"
           }
         }
+      },
+      "akun": {
+        ".read": false,
+        ".write": false,
+        "$h": {
+          ".read": true,
+          ".write": "$h.matches(/^[0-9a-f]{64}$/)",
+          ".validate": "newData.hasChildren(['n','s','role','xp','t','u','d'])",
+          "n": {
+            ".validate": "newData.isString() && newData.val().length>0 && newData.val().length<=60"
+          },
+          "s": {
+            ".validate": "newData.isString() && newData.val().length>0 && newData.val().length<=60"
+          },
+          "k": {
+            ".validate": "newData.isString() && newData.val().length<=20"
+          },
+          "role": {
+            ".validate": "newData.val()=='siswa' || newData.val()=='guru'"
+          },
+          "av": {
+            ".validate": "newData.isString() && newData.val().length<=40"
+          },
+          "xp": {
+            ".validate": "newData.isNumber() && newData.val()>=0 && newData.val()<=200000"
+          },
+          "t": {
+            ".validate": "newData.isNumber() && (!data.exists() || newData.val()==data.val())"
+          },
+          "u": {
+            ".validate": "newData.isNumber() && newData.val()<=now+600000 && (!data.exists() || newData.val()>=data.val())"
+          },
+          "d": {
+            ".validate": "newData.isString() && newData.val().length<=180000"
+          },
+          "$other": {
+            ".validate": false
+          },
+          "e": {
+            ".validate": "newData.isString() && newData.val().length<=200000"
+          }
+        }
+      },
+      "sekolah": {
+        ".read": false,
+        ".write": false,
+        "$sh": {
+          ".read": true,
+          "$h": {
+            ".write": "$sh.matches(/^[0-9a-f]{64}$/) && $h.matches(/^[0-9a-f]{64}$/)",
+            ".validate": "newData.isString() && newData.val().length<=60"
+          }
+        }
+      },
+      "log": {
+        ".read": false,
+        ".write": false,
+        "$sa": {
+          ".read": true,
+          ".indexOn": [
+            "t"
+          ],
+          "$id": {
+            ".write": "$sa.matches(/^[0-9a-f]{64}$/) && (!data.exists() || !newData.exists())",
+            ".validate": "newData.hasChildren(['t','n','r','e'])",
+            "t": {
+              ".validate": "newData.isNumber() && newData.val()<=now+600000"
+            },
+            "n": {
+              ".validate": "newData.isString() && newData.val().length<=60"
+            },
+            "k": {
+              ".validate": "newData.isString() && newData.val().length<=20"
+            },
+            "r": {
+              ".validate": "newData.val()=='siswa' || newData.val()=='guru'"
+            },
+            "e": {
+              ".validate": "newData.isString() && newData.val().length<=20"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "daftar": {
+        ".read": false,
+        ".write": false,
+        "$sa": {
+          ".read": true,
+          "$key": {
+            ".write": "$sa.matches(/^[0-9a-f]{64}$/) && $key.matches(/^[0-9a-f]{64}$/)",
+            ".validate": "newData.hasChildren(['n','r','t','u'])",
+            "n": {
+              ".validate": "newData.isString() && newData.val().length<=60"
+            },
+            "k": {
+              ".validate": "newData.isString() && newData.val().length<=20"
+            },
+            "r": {
+              ".validate": "newData.val()=='siswa' || newData.val()=='guru'"
+            },
+            "xp": {
+              ".validate": "newData.isNumber() && newData.val()>=0 && newData.val()<=200000"
+            },
+            "t": {
+              ".validate": "newData.isNumber()"
+            },
+            "u": {
+              ".validate": "newData.isNumber()"
+            },
+            "l": {
+              ".validate": "newData.isNumber()"
+            },
+            "z": {
+              ".validate": "newData.isNumber() && newData.val()>=0 && newData.val()<=400000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
       }
     }
   }
