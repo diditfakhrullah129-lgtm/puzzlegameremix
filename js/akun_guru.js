@@ -89,11 +89,14 @@
     };
   };
 
-  /* kartu "Data Akun" di Menu Utama (guru saja) */
-  function addCard() {
-    const g = document.querySelector('.menu-grid'); if (!g || g.querySelector('[data-go="akunguru"]') || !PP.isTeacher()) return;
-    const b = document.createElement('button'); b.className = 'menu-card c9'; b.dataset.go = 'akunguru'; b.style.setProperty('--i', g.children.length);
-    b.innerHTML = '<span class="mc-ic"><span class="mc-plate">' + ((PP.ICONS && (PP.ICONS.rekap || PP.ICONS.nilai)) || '') + '</span></span><b>Data Akun</b><span class="mc-d">Riwayat masuk &amp; hapus akun.</span>'; g.appendChild(b);
+  /* tombol kecil "Data Akun" di bar atas (samping judul Menu Utama), khusus guru */
+  const IC = '<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><ellipse cx="16" cy="8" rx="9" ry="3.6" fill="#ffd34d" stroke="#3b2314" stroke-width="1.8"/><path d="M7 8v7c0 2 4 3.6 9 3.6s9-1.6 9-3.6V8" fill="#f0b030" stroke="#3b2314" stroke-width="1.8"/><path d="M7 15v7c0 2 4 3.6 9 3.6s9-1.6 9-3.6v-7" fill="#e09a20" stroke="#3b2314" stroke-width="1.8"/><circle cx="24.5" cy="24.5" r="5.2" fill="#3da5ff" stroke="#3b2314" stroke-width="1.8"/><circle cx="24.5" cy="23" r="1.6" fill="#fff"/><path d="M21.6 27.4c.7-1.8 4.9-1.8 5.8 0" fill="#fff"/></svg>';
+  function sync() {
+    const hud = document.getElementById('hud'), back = document.getElementById('hudBack'); if (!hud || !back) return;
+    let b = document.getElementById('agHud');
+    if (!b) { b = document.createElement('button'); b.id = 'agHud'; b.type = 'button'; b.className = 'hud-btn nosfx'; b.dataset.go = 'akunguru'; b.title = 'Data Akun'; b.setAttribute('aria-label', 'Data Akun'); b.innerHTML = IC; b.style.cssText = 'width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;flex:none'; back.insertAdjacentElement('afterend', b); }
+    let ok = false; try { ok = document.body.dataset.screen === 'menu' && PP.isTeacher(); } catch (e) {}
+    b.hidden = !ok;
   }
-  new MutationObserver(addCard).observe(document.body, { childList: true, subtree: true }); addCard();
+  new MutationObserver(sync).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-screen'] }); sync();
 })();

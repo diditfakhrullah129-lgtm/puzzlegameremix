@@ -149,6 +149,9 @@
   function keTampilanAwal() {
     try { window.PPStore && PPStore.save(); } catch (e) { }
     try { PP.ui.close(); } catch (e) { }
+    /* Keluar = akun dikeluarkan: wajib masuk ulang (nama, kelas, sekolah, karakter).
+       Bila data yang diisi sama, akun lama dipakai otomatis (diurus akun.js). */
+    try { if (window.PP.akun && PP.akun.logout) { try { window.PPServer && PPServer.leave && PPServer.leave(true); } catch (e) { } try { window.PPGuru && PPGuru.setRole && PPGuru.setRole(''); window.PPGuru && PPGuru.logout && PPGuru.logout(); } catch (e) { } PP.akun.logout(); } } catch (e) { }
     PP.ctx.isGuru = false;
     PP.go('splash');
   }
