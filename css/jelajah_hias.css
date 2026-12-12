@@ -48,3 +48,6 @@
 @media (prefers-reduced-motion:reduce){.jb::before,.jb-mid::after,.jb .jh-fly{animation:none!important}}
 /* aturan lama .jb-stage di style.css (kotak langit polos berbingkai) dibuang agar latar hidup terlihat */
 .jb .jb-stage{background:none !important;border:0 !important;box-shadow:none !important;border-radius:0 !important}
+/* kartu "Kamu": tulisan kelas terbaca jelas (aturan lama membuatnya putih) */
+.jb .jb-panel .jb-sub{color:#7a4a22 !important;text-shadow:none !important;font-size:1rem;font-weight:800}
+.jb .jb-panel .jb-sub::before{content:"🎓 "}
