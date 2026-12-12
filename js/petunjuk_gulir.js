@@ -28,7 +28,7 @@
     b.addEventListener('click', () => { const t = b._t; if (!t) return; (t === document.scrollingElement ? window : t).scrollBy({ top: Math.max(120, (t === document.scrollingElement ? innerHeight : t.clientHeight) * .8), behavior: 'smooth' }); });
     document.body.append(f, b); return (pool[i] = { f, b });
   };
-  const dockTop = () => { const d = document.getElementById('dock'); if (!d) return innerHeight; const r = d.getBoundingClientRect(); return r.height > 0 ? Math.min(innerHeight, r.top) : innerHeight; };
+  const dockTop = () => { const d = document.getElementById('dock'); if (!d) return innerHeight; const r = d.getBoundingClientRect(); return (r.height > 0 && r.width > innerWidth * .5) ? Math.min(innerHeight, r.top) : innerHeight; };
 
   function scan() {
     const found = []; const lim = dockTop();
