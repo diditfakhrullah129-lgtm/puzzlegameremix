@@ -306,7 +306,6 @@
   PP.screens.splash = function () {
     const me = PP.me();
     const has = S.doneCount() > 0 || S.data.name;
-    const roomVal = PPNet.configured() ? (PPNet.room() || PPNet.fromUrl() || '') : '';
     return {
       html: `<div class="splash">
         <div class="sp-bg"></div>
@@ -328,14 +327,7 @@
           <h1 class="sp-logo"><span class="sr-only">ZAPIN — Zona Belajar Mandiri, Aplikasi Digital Pythagoras Interaktif berbasis Navigasi Stasiun Rotasi</span><img class="logo-img zp-emblem" src="assets/img/zapin_lambang.svg" alt="ZAPIN" draggable="false" onerror="this.onerror=null;this.src='assets/img/zapin_lambang.png'"></h1>
           <p class="sp-sub">Zona Belajar Mandiri · Aplikasi Digital Pythagoras Interaktif · Navigasi Stasiun Rotasi</p>
           <div class="speech" id="spSpeech">Selamat datang, Ananda! 👋</div>
-          ${PPNet.configured() ? `<div class="sp-room-box">
-            <label class="sp-room-label">🏫 Kode Ruang Kelas</label>
-            <div class="sp-room-row">
-              <input id="spRoomInput" class="sp-room-input" maxlength="10" value="${PP.esc(roomVal)}" placeholder="Masukkan kode dari guru" autocapitalize="characters" spellcheck="false">
-              <button class="btn green sm nosfx" id="spRoomSave">✓ Simpan</button>
-            </div>
-            <p class="sp-room-hint">Minta kode kepada gurumu. Tanpa kode, kamu masuk ke server umum.</p>
-          </div>` : ''}
+
           <div class="sp-btns">
             <button class="btn xl green pulse" data-act="start"><span class="tri">▶</span> MULAI PETUALANGAN</button>
             <div class="sp-mini">
@@ -358,20 +350,6 @@
         let k = 0; const sp = PP.$('#spSpeech', root);
         const t2 = setInterval(() => { k = (k + 1) % lines.length; sp.textContent = lines[k]; }, 3200);
         this._t = [t1, t2];
-        // Tombol simpan kode ruang
-        const roomSave = PP.$('#spRoomSave', root);
-        if (roomSave) {
-          roomSave.onclick = () => {
-            const inp = PP.$('#spRoomInput', root);
-            const rc = PPNet.normRoom(inp.value);
-            if (rc && !PPNet.validRoom(rc)) { PP.ui.toast('Kode ruangan harus 3–10 huruf/angka.', 'x'); inp.focus(); return; }
-            if (rc) { PPNet.setRoom(rc); PP.ui.toast('Kode ruang "' + rc + '" tersimpan! 🏫'); }
-            else { PPNet.setRoom(PPNet.defaultRoom()); PP.ui.toast('Masuk ke server umum.'); }
-            try { window.PPServer && PPServer.join(); } catch (x) {}
-          };
-          const inp = PP.$('#spRoomInput', root);
-          if (inp) inp.addEventListener('input', e => { e.target.value = PPNet.normRoom(e.target.value); });
-        }
         // Tombol panduan
         PP.acts['show-panduan'] = () => {
           PP.ui.modal(`<div class="panduan-modal">
@@ -412,8 +390,8 @@
               <div class="pp-guide-pane" id="gOnline">
                 <div class="pp-ginfo">📡 Cara Bermain Online Bersama:</div>
                 <div class="pp-gs"><span class="pp-gnum">1</span><div><b>Minta Kode ke Guru</b><p>Guru membuat kode ruang kelas (misal: <code>KELAS8A</code>). Minta kode tersebut kepada gurumu.</p></div></div>
-                <div class="pp-gs"><span class="pp-gnum">2</span><div><b>Masukkan Kode</b><p>Ketik kode di kotak <b>Kode Ruang Kelas</b> di halaman utama, lalu klik tombol ✓ Simpan.</p></div></div>
-                <div class="pp-gs"><span class="pp-gnum">3</span><div><b>Mulai Bermain</b><p>Klik MULAI PETUALANGAN. Kamu otomatis terhubung ke server bersama teman sekelasmu.</p></div></div>
+                <div class="pp-gs"><span class="pp-gnum">2</span><div><b>Masukkan Kode</b><p>Klik <b>MULAI PETUALANGAN</b> → pilih <b>Siswa</b> → isi data diri dan <b>Kode Ruang Kelas</b>.</p></div></div>
+                <div class="pp-gs"><span class="pp-gnum">3</span><div><b>Mulai Bermain</b><p>Setelah masuk, kamu otomatis terhubung ke server bersama teman sekelasmu.</p></div></div>
                 <div class="pp-gs"><span class="pp-gnum">4</span><div><b>Lihat Teman Online</b><p>Di splash screen, klik tombol 👥 Pemain Online untuk melihat siapa saja yang aktif di ruangmu.</p></div></div>
                 <div class="pp-gtip">🔑 <b>Untuk Guru:</b> Klik MULAI PETUALANGAN → pilih <b>Guru</b> → masukkan PIN → di profil guru klik <b>Buat kode</b> → bagikan ke siswa.</div>
               </div>

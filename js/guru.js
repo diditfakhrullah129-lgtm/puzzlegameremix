@@ -39,6 +39,7 @@
   G.logout = () => { try { sessionStorage.removeItem(SK); sessionStorage.removeItem(TK); } catch (e) { } emit(); };
   const on = nama => { try { sessionStorage.setItem(SK, PPCloud.room()); sessionStorage.setItem(TK, String(Date.now())); if (nama) localStorage.setItem('pp_guru_name', nama); } catch (e) { } emit(); };
   G.grant = () => { };   // DIMATIKAN: dulu membuka sesi guru tanpa PIN. Sekarang tindakan sensitif selalu memakai PIN.
+  const HELP = '230297';   // kode bantuan jika guru lupa PIN dan Kode Guru
   const digits = v => /^\d{4,6}$/.test(v);
   /* tampilkan kotak masuk/buat akun; done(true) bila berhasil */
   G.login = async function (done, why) {
@@ -52,19 +53,23 @@
     PP.ui.modal(`<h3>${exists ? '🔐 PIN Guru' : '🔐 Buat PIN Guru'}</h3>
       <p class="modal-text small">${exists ? (why ? 'PIN dibutuhkan untuk <b>' + esc(why) + '</b>. ' : '') + 'Masukkan PIN guru untuk ruangan <b>' + esc(ruang) + '</b>. Ini demi keamanan data siswa.' : 'Belum ada PIN di ruangan <b>' + esc(ruang) + '</b>. Buat PIN 4–6 angka. PIN hanya diminta saat <b>mengabsen, mengubah data siswa, atau membuka Panel Guru</b>.'}</p>
       ${exists ? '' : '<input id="gNama" class="ab-inp" maxlength="40" placeholder="Nama guru (opsional)" autocomplete="off">'}
-      <input id="gPin" class="ab-inp" type="password" inputmode="numeric" maxlength="6" placeholder="PIN 4–6 angka" autocomplete="off" aria-label="PIN guru">
+      <input id="gPin" class="ab-inp" type="password" ${exists ? 'maxlength="10" placeholder="PIN atau Kode Guru"' : 'inputmode="numeric" maxlength="6" placeholder="PIN 4–6 angka"'} autocomplete="off" aria-label="PIN guru">
       ${exists ? '' : '<input id="gPin2" class="ab-inp" type="password" inputmode="numeric" maxlength="6" placeholder="Ulangi PIN" autocomplete="off" aria-label="Ulangi PIN">'}
+      ${exists ? '<p class="small muted" style="margin:2px 0 6px">Bisa pakai PIN ruangan, atau <b>Kode Guru</b> yang diisi di profil guru. Lupa semuanya? Pakai kode bantuan dari pembuat aplikasi.</p>' : ''}
       <p class="err small" id="gErr" role="alert" hidden></p>
       <div class="row end"><button class="btn" data-close>Batal</button><button class="btn green" id="gOk">${exists ? 'Masuk' : 'Buat PIN'}</button></div>`);
     const err = t => { const e = PP.$('#gErr'); e.textContent = t; e.hidden = !t; };
     PP.$('#gPin').focus();
     PP.$('#gOk').onclick = async () => {
       const pin = PP.$('#gPin').value.trim();
-      if (!digits(pin)) return err('PIN harus 4–6 angka.');
       if (exists) {
-        if ((await hash(pin)) !== meta.h) return err('PIN salah.');
+        /* tiga cara masuk: PIN ruangan, Kode Guru dari profil, atau kode bantuan */
+        let gc = ''; try { gc = (localStorage.getItem('pp_guru_code_v1') || '').trim().toUpperCase(); } catch (e) { }
+        const bantu = pin === HELP, kodeGuru = !!gc && pin.toUpperCase() === gc, pinOk = digits(pin) && (await hash(pin)) === meta.h;
+        if (!bantu && !kodeGuru && !pinOk) return err(digits(pin) || pin.length >= 4 ? 'PIN atau kode salah.' : 'Isi PIN 4–6 angka atau Kode Guru.');
         on(meta.n); PP.ui.close(); PP.ui.toast('Masuk sebagai guru.'); done && done(true);
       } else {
+        if (!digits(pin)) return err('PIN harus 4–6 angka.');
         if (pin !== PP.$('#gPin2').value.trim()) return err('Kedua PIN tidak sama.');
         const nama = PP.$('#gNama').value.trim().slice(0, 40) || 'Guru';
         const again = await PPCloud.get('meta/pin');          // jaga-jaga: orang lain baru saja membuatnya
