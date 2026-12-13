@@ -339,7 +339,7 @@
         PP.ui.modal('<div style="text-align:center;padding:6px 0">' +
           '<div style="width:84px;margin:0 auto 6px">' + PP.img('owl_2', '', 'Hoo-Pytha') + '</div>' +
           '<h3 style="margin:0 0 8px">Selamat datang, ' + esc(PP.nm()) + '!</h3>' +
-          '<p class="modal-text">Ikuti kartu bernomor <b>1 sampai 8</b>. Mulai dari kartu yang <b>bersinar</b>. Setelah dibuka, sinarnya pindah ke langkah berikutnya.</p>' +
+          '<p class="modal-text">Ikuti kartu <b>berurutan</b>. Mulai dari kartu yang <b>bersinar</b>. Setelah dibuka, sinarnya pindah ke langkah berikutnya.</p>' +
           '<p class="modal-text small">Kamu tetap boleh membuka fitur lain kapan saja.</p>' +
           '<div class="row center"><button class="btn green" data-close>Siap, mulai!</button></div></div>');
       }, 600);

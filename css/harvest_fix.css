@@ -1,0 +1,10 @@
+/* Penyesuaian latar Harvest agar menyatu dengan presentasi LKPD: teks kartu jernih, tombol Peta Slide tidak menimpa bilah atas */
+.hm-stage #sl,.hm-stage #sl *{text-shadow:none!important}
+.hm-stage .hm-map{left:12px!important;top:auto!important;bottom:10px!important;padding:6px 12px!important;font-size:.85rem!important;z-index:6}
+@media(max-height:480px){.hm-stage .hm-map{padding:4px 8px!important;font-size:.75rem!important}}
+/* Layar pendek (HP landscape): foto dibuat selebar-lebarnya, langkah penjelasan disembunyikan (ketuk foto untuk layar penuh) */
+@media(max-height:520px) and (min-width:700px){
+  .hm-stage .sl:has(> .qrow) .pol img{max-height:calc(100dvh - 165px)!important;max-width:min(62vw,100%)!important}
+  .hm-stage .sl:has(> .qrow) .txt p:nth-of-type(3){display:none!important}
+  .hm-stage .sl:has(> .qrow) .pol{padding:5px 5px 2px!important}
+}
