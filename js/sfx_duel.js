@@ -58,6 +58,12 @@
     me() { voice({ f0: 260, path: [[.25, 300], [1, 170]], dur: .42, vib: [9, 6], fm: [800, 1250], vol: .45, atk: .02 });
       voice({ f0: 190, path: [[1, 130]], dur: .3, delay: .24, fm: [420, 800], vol: .4, atk: .03 }); }
   };
+  const H = { on: false, bus: null, nodes: [], tm: 0 };
+  const P2 = { horrorStop() {
+    if (!H.on) return; H.on = false; clearInterval(H.tm);
+    try { const t = now(); H.bus.gain.cancelScheduledValues(t); H.bus.gain.setValueAtTime(Math.max(.0001, H.bus.gain.value), t); H.bus.gain.exponentialRampToValueAtTime(.0001, t + .8); H.nodes.forEach(n => { try { n.stop(t + .9); } catch (e) { } }); const b = H.bus; setTimeout(() => { try { b.disconnect(); } catch (e) { } }, 1200); } catch (e) { }
+    H.nodes = [];
+  } };
   window.PPSfx = {
     hurt(k) { (P[k] || P.me)(); },
     roar(k) { const f = { wolf: P.wolfHowl, lion: P.lion, tiger: P.tiger, trex: P.trex }[k]; f && f(); },
@@ -74,6 +80,28 @@
       else if (t === 'ice') { noise({ dur: .35, f: 7000, vol: .5, type: 'highpass', atk: .003 }); [2400, 3100, 1900, 3600].forEach((f, i) => tone({ f0: f, f1: f * .6, dur: .15, vol: .15, delay: i * .03, type: 'triangle' })); tone({ f0: 100, f1: 45, dur: .3, vol: .5 }); }
       else { noise({ dur: .5, f: 6000, f2: 200, vol: .8, atk: .002, type: 'bandpass', q: .6 }); tone({ f0: 70, f1: 30, dur: .9, vol: .8 }); }
     },
+    /* musik seram saat duel: dengung rendah sumbang + detak jantung + angin + sengatan nada sumbang. Berhenti sendiri bila layar duel hilang. */
+    horrorStart() {
+      const c = ctx(); if (!c || H.on) return; H.on = true;
+      const bus = c.createGain(); bus.gain.setValueAtTime(0.0001, now()); bus.gain.exponentialRampToValueAtTime(.55, now() + 1.6); bus.connect(out); H.bus = bus; H.nodes = [];
+      const drone = (f, type, vol, lfoHz) => { const o = c.createOscillator(), g = c.createGain(), fl = c.createBiquadFilter(), l = c.createOscillator(), lg = c.createGain();
+        o.type = type; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.value = 420; g.gain.value = vol; l.frequency.value = lfoHz; lg.gain.value = vol * .6; l.connect(lg); lg.connect(g.gain);
+        o.connect(fl); fl.connect(g); g.connect(bus); o.start(); l.start(); H.nodes.push(o, l); };
+      drone(55, 'sawtooth', .16, .11); drone(58.3, 'sawtooth', .13, .17); drone(82.4, 'triangle', .1, .07); drone(77.8, 'sine', .08, .13);
+      const wn = c.createBufferSource(), wf = c.createBiquadFilter(), wg = c.createGain(), wl = c.createOscillator(), wlg = c.createGain();
+      wn.buffer = nbuf; wn.loop = true; wf.type = 'bandpass'; wf.frequency.value = 520; wf.Q.value = 6; wg.gain.value = .05; wl.frequency.value = .09; wlg.gain.value = 380; wl.connect(wlg); wlg.connect(wf.frequency);
+      wn.connect(wf); wf.connect(wg); wg.connect(bus); wn.start(); wl.start(); H.nodes.push(wn, wl);
+      let beat = 0;
+      H.tm = setInterval(() => {
+        if (!document.getElementById('duel')) return P2.horrorStop();
+        if (!ac || ac.state !== 'running') return;
+        beat++;
+        const t = now(); [0, .22].forEach((d, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(i ? 52 : 64, t + d); o.frequency.exponentialRampToValueAtTime(30, t + d + .2); env(g, t + d, .01, .22, i ? .5 : .75); o.connect(g); g.connect(bus); o.start(t + d); o.stop(t + d + .3); });
+        if (beat % 7 === 3) { const f = [466, 494, 659, 698][beat % 4]; [f, f * 1.414].forEach(ff => { const o = ac.createOscillator(), g = ac.createGain(), v = ac.createOscillator(), vg = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(ff, t); o.frequency.exponentialRampToValueAtTime(ff * .93, t + 1.4); v.frequency.value = 6; vg.gain.value = ff * .02; v.connect(vg); vg.connect(o.frequency); const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 1400; env(g, t, .5, 1.1, .05); o.connect(fl); fl.connect(g); g.connect(bus); o.start(t); v.start(t); o.stop(t + 1.7); v.stop(t + 1.7); }); }
+        if (beat % 11 === 6) noise({ dur: .9, f: 3000, f2: 700, vol: .08, type: 'bandpass', q: 3, atk: .4 });
+      }, 900);
+    },
+    horrorStop() { P2.horrorStop(); },
     unlock() { ctx(); }
   };
 })();

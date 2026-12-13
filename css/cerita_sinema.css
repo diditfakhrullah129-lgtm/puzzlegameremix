@@ -85,7 +85,7 @@
 .cs-next:active{transform:scale(.96)}
 /* HP / layar sempit */
 @media (max-width:700px){
-  .cs-board{width:min(94cqw,150cqh);top:9cqh}
+  .cs-board{width:min(86cqw,150cqh);top:9cqh}
   .cs[data-sc=kelas] .cs-didit .cs-fig,.cs[data-sc=perpus] .cs-didit .cs-fig{height:36cqh;width:calc(36cqh * .632)}.cs-owl .cs-fig{height:16cqh}
   .cs[data-sc=halaman] .cs-didit .cs-fig{height:46cqh;width:calc(46cqh * .632)}
   .cs[data-sc=kelas] .cs-didit,.cs[data-sc=perpus] .cs-didit{left:0}.cs[data-sc=kelas] .cs-owl,.cs[data-sc=perpus] .cs-owl{left:80%}

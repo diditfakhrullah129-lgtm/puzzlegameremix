@@ -209,6 +209,7 @@
           ${guru ? '' : '<label class="fld"><span>Kelas <b class="req">*</b></span><input id="akKelas" maxlength="12" placeholder="Contoh: 8A atau VIII A" required></label>'}
           <label class="fld"><span>Nama sekolah <b class="req">*</b></span><input id="akSek" maxlength="60" placeholder="Contoh: SMP Negeri 1 Pekanbaru" required></label>
           <label class="fld"><span>PIN akun (4–8 angka) <small>— kosongkan kalau tidak pakai PIN</small></span><input id="akPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Opsional. Akun baru: buat PIN agar datamu terkunci"></label>
+          ${window.PPNet && PPNet.configured() ? `<label class="fld"><span>Kode Ruang Kelas <small>— dari gurumu, kosongkan untuk server umum</small></span><input id="akRoom" maxlength="10" value="${esc(PPNet.room() !== PPNet.defaultRoom() && PPNet.room() || PPNet.fromUrl())}" placeholder="Contoh: KELAS8A" autocapitalize="characters" spellcheck="false"></label>` : ''}
           <p class="err" id="akErr" hidden></p><div class="ak-ask" id="akAsk" hidden></div>
           <div class="row center"><button class="btn green" type="submit" id="akGo">Masuk</button><button class="btn" type="button" data-go="splash">Kembali</button></div>
           <p class="ak-net" id="akNet"></p>
@@ -216,10 +217,12 @@
       mount(root) {
         const $ = s => root.querySelector(s), err = m => { const e = $('#akErr'); e.textContent = m; e.hidden = !m; };
         $('#akNet').innerHTML = online() ? '<span class="ak-ok">☁ Terhubung ke server. Akunmu tersimpan aman di sana.</span>' : '<span class="ak-off">📴 Server belum aktif. Akun disimpan di perangkat ini.</span>';
+        const rm = $('#akRoom'); if (rm) rm.addEventListener('input', e => { e.target.value = PPNet.normRoom(e.target.value); });
+        const pakaiRuang = () => { if (rm) PPNet.setRoom(PPNet.normRoom(rm.value) || PPNet.defaultRoom()); try { window.PPServer && PPServer.join(); } catch (x) { } };   // dipakai setelah masuk / sebelum mendaftar
         const next = () => { const n = PP.ctx.afterProfile; PP.ctx.afterProfile = null; PP.go(n || 'menu'); };
         const enter = async (r, key, sk, who) => {
           const pin = $('#akPin').value.trim(), res = await adopt(r, key, sk, pin);
-          if (res === true) { PP.ui.toast('Selamat datang kembali, ' + PP.nm() + '!'); S.data._akun.l = Date.now(); logEvent('masuk', whoOf(S.data)); rosterPut(true); next(); }
+          if (res === true) { PP.ui.toast('Selamat datang kembali, ' + PP.nm() + '!'); S.data._akun.l = Date.now(); pakaiRuang(); logEvent('masuk', whoOf(S.data)); rosterPut(true); next(); }
           else if (res === 'pin') { err('Akun ini dilindungi PIN. Isi PIN-nya dulu.'); $('#akPin').focus(); }
           else if (res === 'salah') { logEvent('pin_salah', who || {}); err('PIN salah, atau data akun dipalsukan. Coba lagi.'); $('#akPin').select(); }
           else err('Data akun rusak. Daftar baru saja.');
@@ -227,11 +230,12 @@
         $('#akForm').addEventListener('submit', async e => {
           e.preventDefault(); const nm = $('#akNama').value.trim(), sk0 = $('#akSek').value.trim(), kl = guru ? '' : ($('#akKelas').value.trim());
           if (!nm) { err('Nama belum diisi.'); $('#akNama').focus(); return; } if (!guru && !kl) { err('Kelas belum diisi.'); $('#akKelas').focus(); return; } if (!sk0) { err('Nama sekolah belum diisi.'); $('#akSek').focus(); return; }
+          if (rm && rm.value && !PPNet.validRoom(PPNet.normRoom(rm.value))) { err('Kode ruangan harus 3–10 huruf atau angka.'); rm.focus(); return; }
           err(''); $('#akAsk').hidden = true; const go = $('#akGo'); go.disabled = true; go.textContent = 'Memeriksa…';
           let res; try { res = await find(role, nm, sk0, kl); } catch (x) { res = null; }
           go.disabled = false; go.textContent = 'Masuk'; if (!res) { err('Gagal memeriksa akun. Coba lagi.'); return; }
           const pin0 = $('#akPin').value.trim();
-          const register = () => { if (pin0 && !validPin(pin0)) { err('PIN harus 4 sampai 8 angka.'); $('#akPin').focus(); return; } PP.ctx.akunStage = { role, name: nm, school: sk0, kelas: kl, pin: pin0 }; PP.go(guru ? 'profil-guru' : 'profil'); };
+          const register = () => { if (pin0 && !validPin(pin0)) { err('PIN harus 4 sampai 8 angka.'); $('#akPin').focus(); return; } PP.ctx.akunStage = { role, name: nm, school: sk0, kelas: kl, pin: pin0 }; pakaiRuang(); PP.go(guru ? 'profil-guru' : 'profil'); };
           if (res.exact) {
             if (MODE() === 'tolak' && !res.rec.e && !res.local) {        // akun sudah ada & bukan dari perangkat ini → pendaftaran ganda ditolak
               logEvent('ditolak', { name: nm, kelas: kl, role, school: sk0 }); err('Akun dengan nama' + (guru ? '' : ' dan kelas') + ' ini sudah ada, jadi pendaftaran ganda ditolak. Kalau itu akunmu, masuk dari perangkat yang dulu dipakai, atau minta guru menghapus akun lama.'); return;
