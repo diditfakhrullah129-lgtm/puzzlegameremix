@@ -60,7 +60,7 @@
   }
 
   PP.screens.rekap = function () {
-    let tab = 'kelas', rows = [], ab = {}, kf = '', sortK = 'k', sortD = 1, q = '', loading = false, unG = null, stop = null;
+    let tab = 'kelas', sel = new Set(), rows = [], ab = {}, kf = '', sortK = 'k', sortD = 1, q = '', loading = false, unG = null, stop = null;
     const COL = PPRapor.HEAD;
     return {
       html: `<div class="wrap"><div class="panel fill pad rk"><div class="rk-head"><span class="rk-ic"><img src="assets/lomba/ikon/ikon_rapor.png" alt="" class="px"></span><div><h2 class="h-title" style="margin:0">Rekap Nilai</h2><p class="small" style="margin:0">Semua kategori nilai dalam game, siap dicetak atau diunduh.</p></div></div>
@@ -93,14 +93,19 @@
           const src = view(), tbl = mkRows(src);
           body.innerHTML = `${tab === 'kelas' ? `<div class="ab-bar"><label class="ab-f">Kelas<select id="rkK"><option value="">Semua kelas</option>${PPAbsen.KELAS.map(k => `<option value="${k}" ${k === kf ? 'selected' : ''}>${PPAbsen.kelasLabel(k)}</option>`).join('')}</select></label><label class="ab-f">Cari nama<input id="rkQ" value="${esc(q)}" placeholder="nama siswa"></label><button class="btn sm" id="rkRef">${loading ? 'Memuat…' : 'Muat ulang'}</button></div>` : '<p class="small" style="margin:0">Ini data milikmu di perangkat ini. Kirim ke guru atau cetak untuk laporan.</p>'}
             <div class="rk-sum small">${src.length} siswa${tab === 'kelas' && !PPCloud.online() ? ' · mode lokal (Firebase belum diisi: hanya data di perangkat ini)' : ''}</div>
-            <div class="rk-scroll"><table class="rk-tbl" id="rkT"><thead><tr><th>No</th>${COL.map(c => `<th data-s="${c[0]}" class="${c[0] === sortK ? 'on' : ''}" title="Urutkan">${esc(c[1])}${c[0] === sortK ? (sortD > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead><tbody>${tbl.slice(1).map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${COL.length + 1}" class="small">Belum ada data siswa di ruangan ini.</td></tr>`}</tbody></table></div>
+            <div class="rk-scroll"><table class="rk-tbl" id="rkT"><thead><tr>${tab === 'kelas' ? '<th class="rk-ck"><input type="checkbox" id="rkAll" aria-label="Pilih semua yang tampil"></th>' : ''}<th>No</th>${COL.map(c => `<th data-s="${c[0]}" class="${c[0] === sortK ? 'on' : ''}" title="Urutkan">${esc(c[1])}${c[0] === sortK ? (sortD > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead><tbody>${tbl.slice(1).map((r, ri) => `<tr${tab === 'kelas' && sel.has(src[ri].id) ? ' class="rk-on"' : ''}>${tab === 'kelas' ? `<td class="rk-ck"><input type="checkbox" data-ck="${esc(src[ri].id)}" ${sel.has(src[ri].id) ? 'checked' : ''} aria-label="Pilih ${esc(src[ri].n)}"></td>` : ''}${r.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${COL.length + 1}" class="small">Belum ada data siswa di ruangan ini.</td></tr>`}</tbody></table></div>
             <div class="rk-act no-print"><button class="btn sm green" data-x="xlsx">Excel (.xlsx)</button><button class="btn sm blue" data-x="doc">Word (.doc)</button><button class="btn sm gold" data-x="pdf">PDF / Cetak</button><button class="btn sm" data-x="csv">CSV</button><button class="btn sm" data-x="copy">Salin tabel</button></div>
+            ${tab === 'kelas' ? `<div class="rk-mng no-print"><span class="small" id="rkSel">${sel.size ? sel.size + ' siswa dipilih' : 'Centang siswa untuk direset atau dihapus'}</span><button class="btn sm" data-rkact="reset" ${sel.size ? '' : 'disabled'}>↺ Reset nilai</button><button class="btn sm red" data-rkact="hapus" ${sel.size ? '' : 'disabled'}>🗑 Hapus siswa</button></div>` : ''}
             ${IN_VIEWER ? '<p class="small ab-note">Pratinjau di dalam artefak tidak bisa mengunduh berkas; gunakan Salin tabel lalu tempel ke Excel/Docs. Unduhan bekerja di versi yang dibuka langsung.</p>' : ''}`;
           const k = PP.$('#rkK', body); if (k) k.onchange = e => { kf = e.target.value; draw(); };
           const qq = PP.$('#rkQ', body); if (qq) qq.oninput = e => { q = e.target.value.trim().toLowerCase(); const p = e.target.selectionStart; draw(); const n = PP.$('#rkQ', body); n.focus(); try { n.setSelectionRange(p, p); } catch (x) { } };
           const rf = PP.$('#rkRef', body); if (rf) rf.onclick = load;
           PP.$$('th[data-s]', body).forEach(th => th.onclick = () => { if (sortK === th.dataset.s) sortD = -sortD; else { sortK = th.dataset.s; sortD = 1; } draw(); });
           PP.$$('[data-x]', body).forEach(b => b.onclick = () => exp(b.dataset.x, tbl));
+          const ids = src.map(r => r.id);
+          PP.$$('[data-ck]', body).forEach(c => c.onchange = () => { c.checked ? sel.add(c.dataset.ck) : sel.delete(c.dataset.ck); draw(); });
+          const all = PP.$('#rkAll', body); if (all) { all.checked = ids.length > 0 && ids.every(i => sel.has(i)); all.onchange = () => { ids.forEach(i => all.checked ? sel.add(i) : sel.delete(i)); draw(); }; }
+          PP.$$('[data-rkact]', body).forEach(b => b.onclick = () => manage(b.dataset.rkact));
         };
         const exp = (kind, tbl) => {
           const base = 'rekap_nilai_' + (tab === 'kelas' ? (kf || 'semua') : 'saya') + '_' + new Date().toISOString().slice(0, 10);
@@ -113,6 +118,29 @@
             else if (kind === 'doc') save(new Blob(['﻿' + docHtml(title(), sub(), tbl)], { type: 'application/msword' }), base + '.doc');
             else if (kind === 'pdf') printRows(title(), sub(), tbl);
           } catch (e) { console.error(e); PP.ui.toast('Ekspor gagal: ' + (e.message || e)); }
+        };
+        /* reset nilai / hapus siswa (khusus guru) */
+        const C = () => window.PPCloud, A = () => window.PP && PP.akun;
+        const gone = async r => {                         // hapus semua jejak satu siswa di server
+          const jobs = [C().del('rapor/' + r.id), C().del('lkpd/nilai/' + r.id), C().del('players/' + r.id)];
+          try { const a = A(), role = r.k === 'GURU' ? 'guru' : 'siswa', key = await a.key(role, r.n, r.sk || '', r.k), sk = await a.schKey(role, r.sk || ''), sa = await a.schAll(r.sk || '');
+            jobs.push(a.req('DELETE', 'akun/' + key), a.req('DELETE', 'sekolah/' + sk + '/' + key)); if (sa) jobs.push(a.req('DELETE', 'daftar/' + sa + '/' + key)); } catch (e) { }
+          await Promise.allSettled(jobs);
+        };
+        const manage = kind => {
+          const pick = rows.filter(r => sel.has(r.id)); if (!pick.length) return;
+          const names = pick.slice(0, 6).map(r => esc(r.n)).join(', ') + (pick.length > 6 ? ' dan ' + (pick.length - 6) + ' lainnya' : '');
+          const del = kind === 'hapus';
+          PP.ui.modal(`<h3 class="h-title">${del ? 'Hapus siswa?' : 'Reset nilai?'}</h3><p class="modal-text">${del ? 'Data dan nilai <b>' + pick.length + ' siswa</b> (' + names + ') dihapus dari server, termasuk akunnya. Tidak bisa dibatalkan.' : 'Semua nilai <b>' + pick.length + ' siswa</b> (' + names + ') dikosongkan di rekap supaya bisa dinilai ulang. Nama tetap ada.'}</p><p class="small muted">Jika perangkat siswa masih aktif, nilainya terkirim lagi saat ia membuka aplikasi.</p>${del ? '<label class="fld"><span>Ketik <b>HAPUS</b> untuk melanjutkan</span><input id="rkTxt" autocomplete="off"></label>' : ''}<div class="row end"><button class="btn" data-close>Batal</button><button class="btn ${del ? 'red' : 'green'}" id="rkOk">${del ? 'Hapus' : 'Reset'}</button></div>`);
+          const ok = PP.$('#rkOk'); if (!ok) return;
+          ok.onclick = async () => {
+            if (del && String((PP.$('#rkTxt') || {}).value || '').trim().toUpperCase() !== 'HAPUS') return PP.ui.toast('Ketik HAPUS dulu.');
+            ok.disabled = true; ok.textContent = 'Memproses…';
+            try {
+              for (const r of pick) { if (del) await gone(r); else { await Promise.allSettled([C().put('rapor/' + r.id, { n: r.n, k: r.k, sk: r.sk || '', ts: Date.now() }), C().del('lkpd/nilai/' + r.id)]); } }
+              sel.clear(); PP.ui.close(); PP.ui.toast(del ? 'Siswa dihapus.' : 'Nilai direset.'); load();
+            } catch (e) { PP.ui.close(); PP.ui.toast('Gagal: ' + (e.message || e)); }
+          };
         };
         const load = async () => {
           if (tab !== 'kelas' || !PPGuru.isGuru()) return draw(); loading = true; draw();

@@ -59,3 +59,14 @@
 @keyframes pgBob{50%{transform:translateY(-4px) rotate(-5deg)}}
 @media (prefers-reduced-motion:reduce){.x3-pgl li,.x3-pgn{animation:none;opacity:1;transform:none}.x3-pgl .pgi{animation:none}}
 @media (max-height:760px){.x3-pgl{gap:6px}.x3-pgl li{padding:6px 12px 6px 8px}.x3-pgl p{font-size:.84rem;line-height:1.3}.x3-pgl .pgi{font-size:1.4rem}.x3-pgl .pgn{width:30px;height:30px}.x3-pgn{margin-top:6px;padding:6px 10px;font-size:.8rem}}
+
+/* klik di mana saja pada kartu: gambar tidak menangkap klik (gambar 3D dibuat ulang terus-menerus) */
+.x3 .x3-card .x3-art,.x3 .x3-card .x3-art *,.x3 .x3-card>*{pointer-events:none}
+.x3 .x3-card{cursor:pointer;touch-action:manipulation}
+
+/* Rekap: pilih, reset, hapus */
+.rk-tbl .rk-ck{width:34px;text-align:center;padding:2px 4px}.rk-tbl .rk-ck input{width:18px;height:18px;accent-color:#2f9e44;cursor:pointer}
+.rk-tbl tr.rk-on td{background:#ffe9a8!important}
+.rk-mng{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:2px}
+.rk-mng .btn:disabled{opacity:.45;cursor:default}
+@media print{.rk-ck,.rk-mng{display:none!important}}
