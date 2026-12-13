@@ -284,7 +284,7 @@
         const s = a.sp, idle = a.mode === 'idle', fl = a.f < 0; let key = s.k, fr;
         if (a.kind === 'kijang') key = idle ? 'deer_idle' : a.mode === 'flee' ? 'deer_run' : 'deer'; else if (idle) key = s.k + '_idle';
         if (idle) fr = Math.floor(a.t * 4) % 8; else if (a.kind === 'kelinci') fr = Math.floor(a.t * 12) % 8; else fr = Math.floor(a.odo / s.stride * 8) % 8;
-        const sx = Math.max(0.15, Math.abs(a.f)), hop = 0, LFT = (a.kind === 'kijang' || a.kind === 'gajah') ? -1 : 1;   // gambar kijang & gajah aslinya menghadap kiri
+        const sx = Math.max(0.15, Math.abs(a.f)), hop = 0, LFT = /^(kijang|gajah|monyet|singa|harimau|kelinci)$/.test(a.kind) ? -1 : 1;   // semua sprite hewan (v_*) aslinya menghadap kiri
         shadow(a.x, a.y, s.sh); ctx.save(); ctx.translate(a.x, a.y); ctx.scale(sx * (fl ? -1 : 1) * LFT, 1); Art.draw(ctx, key, fr, 0, 0); ctx.restore();
         const dp = Math.hypot(P.x - a.x, P.y - a.y); if (dp < 80) { ctx.globalAlpha = clamp((80 - dp) / 30, 0, 1); label(s.nm, a.x, a.y - Art.size(key)[1] - 4, '#ffe9a0'); ctx.globalAlpha = 1; }
       } });

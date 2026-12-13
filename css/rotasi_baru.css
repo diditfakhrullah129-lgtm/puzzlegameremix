@@ -41,7 +41,7 @@
 #rtBody .rt-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))!important;gap:8px!important}
 #rtBody .rt-g,#rtBody .rt-card{padding:6px 8px!important}
 #rtBody .rt-chip{min-height:30px!important;padding:3px 10px!important;font-size:.78rem}
-#rtBody .rt-card label{font-size:.72rem}#rtBody .rt-card textarea{min-height:42px}
+#rtBody .rt-card label{font-size:.72rem}#rtBody .rt-card textarea{min-height:92px}
 #rtBody .rt-tb{font-size:.78rem}#rtBody .rt-tb th,#rtBody .rt-tb td{padding:4px 6px!important}
 /* Templat: dua kolom (isian kiri, pratinjau kanan) */
 #rtBody:has(#rtOut){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-content:start;column-gap:12px}
@@ -57,7 +57,7 @@
 }
 @media (max-height:520px){#rtHub>.ab-head p{display:none}#rtHub .ab-tab::before{font-size:1.25rem}}
 @media (prefers-reduced-motion:reduce){#rtHub .ab-tab,#rtHub .ab-tab.on::before{animation:none!important}}
-#rtBody .rt-card textarea{height:38px!important;min-height:0!important}
+#rtBody .rt-card textarea{height:auto!important;min-height:92px!important;resize:vertical;line-height:1.35}
 
 /* =================== WARNA + ANIMASI =================== */
 #rtHub{--rc:#e0953a;--rc2:#ffd25a;border-color:#3a2012;box-shadow:0 0 0 3px #fff3c4 inset,0 10px 26px #0004}
@@ -102,3 +102,9 @@
 @media (prefers-reduced-motion:reduce){#rtHub *{animation:none!important}}
 #rtHub .ab-tab.on{background:linear-gradient(var(--c1),var(--c2))!important;color:#fff!important}
 #rtHub>.ab-head h2::before{content:none!important}
+
+/* judul Station Rotation: warna solid supaya terbaca di atas panel krem */
+#rtHub>.ab-head h2{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;animation:none!important;color:#7a1f3d!important;-webkit-text-fill-color:#7a1f3d!important;text-shadow:0 2px 0 #ffe9b8!important}
+#rtHub>.ab-head p{color:#4a2a1d!important}
+.rt-pool{cursor:default}
+#rtBody [data-mx]{background:#fff}#rtBody [data-mx]:hover{background:#ffd9d9}
