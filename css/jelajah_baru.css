@@ -26,7 +26,7 @@
 .jb-stage > :nth-child(2) { animation-delay: .06s !important; } .jb-stage > :nth-child(3) { animation-delay: .12s !important; }
 .jb-l { grid-column: 1; grid-row: 1; } .jb-mid { grid-column: 2; grid-row: 1; } .jb-r { grid-column: 3; grid-row: 1; }
 /* panel kertas (gaya layar pilih karakter) */
-.jb-panel { position: relative; max-height: 100%; overflow: auto; border: 4px solid var(--ink); border-radius: 18px; padding: 10px 12px 14px;
+.jb-panel { position: relative; max-height: 100%; display: flex; flex-direction: column; overflow: visible; border: 4px solid var(--ink); border-radius: 18px; padding: 10px 12px 14px;
   background: linear-gradient(var(--paper), var(--paper2)); box-shadow: 0 0 0 3px var(--gold), 0 6px 0 rgba(90,50,20,.35), 0 12px 24px rgba(0,0,0,.18); }
 .jb-panel h3 { margin: 0 0 8px; text-align: center; font: 900 clamp(.95rem, 2.4vw, 1.2rem) Nunito, sans-serif; color: var(--maroon2); }
 .jb-k { position: absolute; width: 18px; height: 18px; background: radial-gradient(circle, #fffbe0 20%, #ffc83d 72%); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: jbTw 2.8s ease-in-out infinite; }
@@ -62,13 +62,13 @@
 /* pilihan bulat bergambar (seperti referensi) */
 .jb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(6px, 1.2vh, 12px); }
 .jb-sw { display: grid; justify-items: center; gap: 2px; padding: 4px 2px; border: 0; background: none; cursor: pointer; font-family: Nunito, sans-serif; color: #3a2418; }
-.jb-ring { position: relative; width: clamp(50px, 9.5vh, 72px); height: clamp(50px, 9.5vh, 72px); padding: 8px; box-sizing: border-box; border-radius: 50%; border: 4px solid var(--ink); background: radial-gradient(circle at 34% 24%, #5a7489, #34495a 55%, #22313e); box-shadow: 0 3px 0 rgba(0,0,0,.3), inset 0 2px 0 rgba(255,255,255,.28); transition: transform .15s, box-shadow .15s; }
+.jb-ring { position: relative; margin-bottom: 10px; width: clamp(46px, 8.6vh, 70px); height: clamp(46px, 8.6vh, 70px); padding: 8px; box-sizing: border-box; border-radius: 50%; border: 4px solid var(--ink); background: radial-gradient(circle at 34% 24%, #5a7489, #34495a 55%, #22313e); box-shadow: 0 3px 0 rgba(0,0,0,.3), inset 0 2px 0 rgba(255,255,255,.28); transition: transform .15s, box-shadow .15s; }
 .jb-ring svg { width: 100%; height: 100%; display: block; }
 .jb-sw:hover .jb-ring { transform: translateY(-3px) scale(1.04); }
 .jb-ck { position: absolute; right: -6px; top: -6px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: #4cc46a; color: #fff; border: 3px solid var(--ink); font-size: .8rem; transform: scale(0); transition: transform .2s cubic-bezier(.3,1.6,.5,1); }
-.jb-sw.on .jb-ring { box-shadow: 0 0 0 4px var(--gold), 0 0 0 7px var(--maroon), 0 6px 0 rgba(0,0,0,.28); transform: scale(1.06); } .jb-sw.on .jb-ck { transform: scale(1); }
+.jb-sw.on .jb-ring { box-shadow: 0 0 0 3px var(--gold), 0 0 0 6px var(--maroon), 0 5px 0 rgba(0,0,0,.28); transform: scale(1.04); } .jb-sw.on .jb-ck { transform: scale(1); }
 .jb-sw.pop .jb-ring { animation: jbPop .32s; }
-.jb-sw strong { font-size: clamp(.74rem, 1.9vh, .92rem); line-height: 1.1; text-align: center; } .jb-sw small { font-size: clamp(.62rem, 1.5vh, .74rem); font-weight: 700; opacity: .75; line-height: 1.1; text-align: center; }
+.jb-sw strong { position: relative; z-index: 1; font-size: clamp(.74rem, 1.9vh, .92rem); line-height: 1.1; text-align: center; } .jb-sw small { font-size: clamp(.62rem, 1.5vh, .74rem); font-weight: 700; opacity: .75; line-height: 1.1; text-align: center; }
 /* contoh soal */
 .jb-sampbox { width: 100%; } .jb-sampbox.flip { animation: jbFlip .45s ease; }
 .jb-sample { position: relative; padding: 10px 12px 12px; border: 4px solid var(--ink); border-radius: 16px; background: linear-gradient(#fffdf2, #fbefc6); box-shadow: 0 0 0 3px var(--gold), 0 6px 0 rgba(90,50,20,.3), 0 12px 22px rgba(0,0,0,.18); text-align: center; }
@@ -174,3 +174,25 @@
 .xq-fb { border-radius: 14px !important; border-width: 3px !important; animation: jbFlip .35s ease; } .xq-fb b { font-size: 1.05rem; } .xq-fb.ok { background: #e1f9d4 !important; } .xq-fb.bad { background: #ffe6e0 !important; }
 .xq-fb .btn { border: 3px solid #10181c; border-radius: 14px; font-weight: 900; box-shadow: 0 4px 0 #0b1216; }
 @media (max-height: 520px) { .xq-fig { max-width: 220px; padding: 4px; } .xq-fig svg { max-height: 20vh; } .xq-opts .opt { min-height: 40px !important; padding: 3px 10px !important; } }
+
+
+/* ---------- langkah pilih peta ---------- */
+.jb-mapcard { position: relative; flex: 1; min-width: 0; border: 4px solid var(--ink); border-radius: 16px; overflow: hidden; background: #6dbb52; box-shadow: 0 0 0 3px var(--gold), 0 6px 0 rgba(90,50,20,.35), 0 12px 22px rgba(0,0,0,.22); aspect-ratio: 16 / 9; }
+.jb-mapcard img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.jb-mapcard.flip { animation: jbFlip .4s ease; }
+.jb-mapname { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 8px 6px; text-align: center; color: #fff; font: 900 clamp(.8rem, 2vh, 1.05rem) Nunito, sans-serif; text-shadow: 0 2px 0 rgba(0,0,0,.6); background: linear-gradient(transparent, rgba(40,10,20,.85)); }
+.jb-mapno { color: #3a2418; font-weight: 800; background: rgba(255,246,220,.85); padding: 1px 10px; border-radius: 999px; border: 2px solid var(--ink); }
+.jb-mn { margin: 0 0 4px; text-align: center; font: 900 1.1rem Nunito, sans-serif; color: var(--maroon2); }
+.jb-md { margin: 0 0 8px; font-weight: 700; font-size: clamp(.78rem, 1.9vh, .95rem); line-height: 1.35; }
+.jb-tags { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; } .jb-tags span { padding: 3px 10px; border-radius: 999px; background: #fff; border: 2px solid var(--ink); font-weight: 800; font-size: .74rem; }
+#jbMapInfo.flip { animation: jbFlip .4s ease; }
+.jb-maps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.jb-ring-img { padding: 0 !important; overflow: visible; background: #22313e; } .jb-ring-img img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.jb-mini-img { padding: 0 !important; overflow: hidden; } .jb-mini-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@media (max-height: 620px) { .jb-sw small { display: none; } }
+@media (max-height: 460px) { .jb-md { font-size: .7rem; line-height: 1.2; margin-bottom: 4px; } .jb-tags span { font-size: .6rem; padding: 1px 6px; } .jb-mn { font-size: .85rem; } .jb-mapno { display: none; } .jb-mapname { font-size: .7rem; padding-top: 8px; } .jb-maps { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .jb-maps { grid-template-columns: repeat(5, minmax(0, 1fr)); } .jb-mapcard { max-width: 280px; margin: 0 auto; } }
+
+.jb-pbody { min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; padding: 4px 6px 2px; margin: 0 -6px; }
+.jb-panel h3 { flex: none; }
+@media (min-width: 701px) { .jb[data-step="3"] .jb-stage { grid-template-columns: minmax(0, 1fr) minmax(240px, 1.7fr) minmax(0, 1fr); } .jb[data-step="3"] .jb-stagebox { gap: 10px; } }

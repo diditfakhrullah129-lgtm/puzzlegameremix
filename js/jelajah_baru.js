@@ -25,6 +25,16 @@
   };
   const LV = [['all', 'Campur', IC.lvAll, 'semua tingkat'], ['Mudah', 'Mudah', IC.star(1, '#4cc46a'), 'pemanasan'], ['Sedang', 'Sedang', IC.star(2, '#ffb82e'), 'mulai menantang'], ['Sulit', 'Sulit', IC.star(3, '#ef4b55'), 'untuk jagoan']];
   const MT = [['all', 'Semua Materi', IC.all, 'campur semuanya'], ['kenal', 'Kenali Sisi', IC.kenal, 'alas · tegak · miring'], ['rumus', 'Rumus', IC.rumus, 'a² + b² = c²'], ['cerita', 'Soal Cerita', IC.cerita, 'tangga, jalan, perahu']];
+  /* ---------- peta (dunia) yang bisa dipilih; angka = indeks dunia di js/explore.js ---------- */
+  const MAPS = [
+    { w: 0, id: 'desa', n: 'Desa Siku-siku', s: 'Desa', d: 'Desa hijau dengan pohon sakura, jalan tanah, dan warga yang ramah. Cocok untuk memulai.', tg: ['🏡 Desa', '🌸 Sakura', '🐇 Kelinci'] },
+    { w: 1, id: 'hutan', n: 'Hutan Hipotenusa', s: 'Hutan', d: 'Hutan pinus dengan hewan liar, kolam, dan papan segitiga siku-siku di jalan setapak.', tg: ['🌲 Hutan', '🦁 Hewan', '📐 Segitiga'] },
+    { w: 2, id: 'kota', n: 'Kota Hipotenusa', s: 'Kota', d: 'Kota dengan rumah, jalan raya, lampu lalu lintas, dan kendaraan yang lalu-lalang.', tg: ['🏙️ Kota', '🚦 Jalan', '🚗 Mobil'] },
+    { w: 3, id: 'laut', n: 'Penjelajah Laut', s: 'Laut', d: 'Pantai dan laut luas dengan penjaga pantai. Ada jalan menuju bawah laut.', tg: ['🏖️ Pantai', '🌊 Laut', '🐠 Bawah laut'] },
+    { w: 5, id: 'nusantara', n: 'Nusantara', s: 'Nusantara', d: 'Kampung Nusantara dengan pohon buah, perahu, dan suasana budaya daerah.', tg: ['🏝️ Kampung', '⛵ Perahu', '🎎 Budaya'] }
+  ].filter(m => m.w !== 5 || (window.PP && PP.NUSA));
+  const mapOf = w => MAPS.find(m => m.w === w) || MAPS[0];
+  const mapImg = m => `assets/img/peta/peta_${m.id}.jpg`;
   const lvName = v => (LV.find(x => x[0] === v) || LV[0])[1], mtName = v => (MT.find(x => x[0] === v) || MT[0])[1];
 
   /* ---------- bangun peta soal (semua warga = soal Pythagoras) ---------- */
@@ -42,7 +52,8 @@
     const isG = !!(PP.isTeacher && PP.isTeacher());
     const list = isG ? (PP.GURU_ORDER || []) : (PP.AVORDER || []), DB = isG ? (PP.AV_GURU || {}) : (PP.AV || {});
     const old = d.jelajahCfg || {};
-    const cfg = { materi: ['all', 'kenal', 'rumus', 'cerita'].includes(old.materi) ? old.materi : 'all', lv: ['all', 'Mudah', 'Sedang', 'Sulit'].includes(old.lv) ? old.lv : 'all' };
+    const cfg = { materi: ['all', 'kenal', 'rumus', 'cerita'].includes(old.materi) ? old.materi : 'all', lv: ['all', 'Mudah', 'Sedang', 'Sulit'].includes(old.lv) ? old.lv : 'all',
+      map: MAPS.some(m => m.w === (d.explore && d.explore.w)) ? d.explore.w : (MAPS.some(m => m.w === old.map) ? old.map : 0) };
     const KEL = (window.PPAbsen && PPAbsen.KELAS) || [];
     const bio = { name: d.name && d.name !== 'Guru' ? d.name : (d.name || ''), kelas: isG ? 'Guru' : (d.kelas || ''), avatar: DB[d.avatar] ? d.avatar : list[0] };
     let step = 1, dir = 1, sample = 11;
@@ -52,12 +63,12 @@
     const bioOk = () => bio.name.trim().length >= 2 && (isG || !!bio.kelas);
     const rec = () => DB[bio.avatar] || DB[list[0]] || { name: '', idle: '' };
     const pic = (cls) => { const r = rec(); return `<img class="px ${cls || ''}" src="${PP.imgSrc(r.idle)}" alt="${esc(r.name)}" draggable="false">`; };
-    const TITLE = ['', 'Kenalan Dulu', 'Pilih Tantangan', 'Siap Berangkat!'];
-    const HINT = ['', 'Datamu tersimpan di perangkat ini dan terisi otomatis lain kali.', 'Semua soal tentang Teorema Pythagoras — pilih yang kamu mau latih.', 'Cek lagi, lalu tekan Mulai!'];
+    const TITLE = ['', 'Kenalan Dulu', 'Pilih Tantangan', 'Pilih Peta', 'Siap Berangkat!'];
+    const HINT = ['', 'Datamu tersimpan di perangkat ini dan terisi otomatis lain kali.', 'Semua soal tentang Teorema Pythagoras — pilih yang kamu mau latih.', 'Pilih dunia tempat kamu menjelajah. Peta lain bisa dikunjungi lewat portal.', 'Cek lagi, lalu tekan Mulai!'];
 
     host.classList.add('js-on', 'jb-host');
-    const dots = () => `<ol class="jb-dots" aria-label="Langkah">${['Kenalan', 'Tantangan', 'Berangkat'].map((t, i) => `<li class="${step > i + 1 ? 'done' : step === i + 1 ? 'on' : ''}"><span>${step > i + 1 ? '✓' : i + 1}</span><em>${t}</em></li>`).join('<i class="jb-line"></i>')}</ol>`;
-    const panel = (cls, title, body) => `<section class="jb-panel ${cls}"><i class="jb-k k1"></i><i class="jb-k k2"></i><i class="jb-k k3"></i><i class="jb-k k4"></i><h3>${title}</h3>${body}</section>`;
+    const dots = () => `<ol class="jb-dots" aria-label="Langkah">${['Kenalan', 'Tantangan', 'Peta', 'Berangkat'].map((t, i) => `<li class="${step > i + 1 ? 'done' : step === i + 1 ? 'on' : ''}"><span>${step > i + 1 ? '✓' : i + 1}</span><em>${t}</em></li>`).join('<i class="jb-line"></i>')}</ol>`;
+    const panel = (cls, title, body) => `<section class="jb-panel ${cls}"><i class="jb-k k1"></i><i class="jb-k k2"></i><i class="jb-k k3"></i><i class="jb-k k4"></i><h3>${title}</h3><div class="jb-pbody">${body}</div></section>`;
     const sw = (grp, val, cur, ico, name, sub) => `<button type="button" class="jb-sw ${cur === val ? 'on' : ''}" data-g="${grp}" data-v="${esc(val)}" role="radio" aria-checked="${cur === val}"><span class="jb-ring">${ico}<b class="jb-ck">✓</b></span><strong>${name}</strong><small>${sub}</small></button>`;
 
     /* ---------------- langkah 1 ---------------- */
@@ -108,15 +119,36 @@
       });
     }
 
-    /* ---------------- langkah 3 ---------------- */
+    /* ---------------- langkah 3: pilih peta ---------------- */
     function s3() {
+      const m = mapOf(cfg.map), i = MAPS.indexOf(m);
+      const left = panel('jb-l', '📖 Tentang Peta', `<div id="jbMapInfo"><h4 class="jb-mn">${esc(m.n)}</h4><p class="jb-md">${esc(m.d)}</p><div class="jb-tags">${m.tg.map(t => `<span>${t}</span>`).join('')}</div></div>`);
+      const right = panel('jb-r', '🗺️ Daftar Peta', `<div class="jb-grid jb-maps" role="radiogroup" aria-label="Peta">${MAPS.map(x => `<button type="button" class="jb-sw ${x.w === cfg.map ? 'on' : ''}" data-g="map" data-v="${x.w}" role="radio" aria-checked="${x.w === cfg.map}"><span class="jb-ring jb-ring-img"><img src="${mapImg(x)}" alt="" draggable="false"><b class="jb-ck">✓</b></span><strong>${esc(x.s)}</strong></button>`).join('')}</div>`);
+      const mid = `<section class="jb-mid"><div class="jb-stagebox"><button class="jb-ar l" id="jbMp" aria-label="Peta sebelumnya">◀</button><div class="jb-mapcard" id="jbMapCard"><img src="${mapImg(m)}" alt="${esc(m.n)}" draggable="false"><span class="jb-mapname">${esc(m.n)}</span></div><button class="jb-ar r" id="jbMn" aria-label="Peta berikutnya">▶</button></div><small class="jb-mapno">${i + 1} dari ${MAPS.length} peta</small></section>`;
+      return left + mid + right;
+    }
+    function w3() {
+      const setMap = w => {
+        cfg.map = w; sfx('klik'); const m = mapOf(w), i = MAPS.indexOf(m);
+        host.querySelectorAll('.jb-sw[data-g="map"]').forEach(x => { const on = +x.dataset.v === w; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
+        const c = host.querySelector('#jbMapCard'); c.classList.remove('flip'); void c.offsetWidth; c.querySelector('img').src = mapImg(m); c.querySelector('img').alt = m.n; c.querySelector('.jb-mapname').textContent = m.n; c.classList.add('flip');
+        const f = host.querySelector('#jbMapInfo'); f.classList.remove('flip'); void f.offsetWidth; f.innerHTML = `<h4 class="jb-mn">${esc(m.n)}</h4><p class="jb-md">${esc(m.d)}</p><div class="jb-tags">${m.tg.map(t => `<span>${t}</span>`).join('')}</div>`; f.classList.add('flip');
+        host.querySelector('.jb-mapno').textContent = `${i + 1} dari ${MAPS.length} peta`;
+      };
+      host.querySelectorAll('.jb-sw[data-g="map"]').forEach(b => b.onclick = () => setMap(+b.dataset.v));
+      const cyc = s => { const i = MAPS.findIndex(m => m.w === cfg.map); setMap(MAPS[(i + s + MAPS.length) % MAPS.length].w); };
+      host.querySelector('#jbMp').onclick = () => cyc(-1); host.querySelector('#jbMn').onclick = () => cyc(1);
+    }
+
+    /* ---------------- langkah 4 (ringkasan) ---------------- */
+    function s4() {
       const total = PP.xIds ? PP.xIds().length : 0;
       const left = panel('jb-l', '🙋 Kamu', `<p class="jb-big">${esc(bio.name.trim())}</p><p class="jb-sub">${isG ? 'Guru' : 'Kelas ' + esc(kName(bio.kelas))}</p>`);
-      const right = panel('jb-r', '🎯 Tantangan', `<div class="jb-sum"><span class="jb-mini">${(MT.find(x => x[0] === cfg.materi) || MT[0])[2]}</span><b>${esc(mtName(cfg.materi))}</b></div><div class="jb-sum"><span class="jb-mini">${(LV.find(x => x[0] === cfg.lv) || LV[0])[2]}</span><b>Tingkat ${esc(lvName(cfg.lv))}</b></div>`);
+      const right = panel('jb-r', '🎯 Tantangan', `<div class="jb-sum"><span class="jb-mini">${(MT.find(x => x[0] === cfg.materi) || MT[0])[2]}</span><b>${esc(mtName(cfg.materi))}</b></div><div class="jb-sum"><span class="jb-mini">${(LV.find(x => x[0] === cfg.lv) || LV[0])[2]}</span><b>Tingkat ${esc(lvName(cfg.lv))}</b></div><div class="jb-sum"><span class="jb-mini jb-mini-img"><img src="${mapImg(mapOf(cfg.map))}" alt="" draggable="false"></span><b>${esc(mapOf(cfg.map).n)}</b></div>`);
       const mid = `<section class="jb-mid"><div class="jb-hero go" id="jbHero">${pic('jb-hero-img')}</div><div class="jb-nametag"><b>${esc(bio.name.trim())}</b><small>${total} warga menunggu soalmu!</small></div><button class="jb-go" id="jbGo" type="button"><span>▶</span> Mulai Petualangan</button></section>`;
       return left + mid + right;
     }
-    function w3() { host.querySelector('#jbGo').onclick = go; setTimeout(() => { const g = host.querySelector('#jbGo'); g && g.focus({ preventScroll: true }); }, 300); }
+    function w4() { host.querySelector('#jbGo').onclick = go; setTimeout(() => { const g = host.querySelector('#jbGo'); g && g.focus({ preventScroll: true }); }, 300); }
     function confetti() {
       if (reduce()) return; const box = document.createElement('div'); box.className = 'jb-conf'; const cols = ['#ffd23f', '#ee5fb8', '#22c4a0', '#9fdcf5', '#ef4b55', '#fff3d6'], sh = ['▲', '◆', '★', '●', '◣'];
       box.innerHTML = Array.from({ length: 34 }, (_, i) => `<i style="--x:${Math.round(Math.random() * 100)}%;--dx:${Math.round(Math.random() * 160 - 80)}px;--r:${Math.round(Math.random() * 720 - 360)}deg;--c:${cols[i % cols.length]};--d:${(Math.random() * .25).toFixed(2)}s;--s:${(0.8 + Math.random() * 1).toFixed(2)}rem">${sh[i % sh.length]}</i>`).join('');
@@ -124,14 +156,17 @@
     }
     function go() {
       if (!bioOk()) { step = 1; draw(); return; }
-      d.jelajahCfg = { src: 'pyth', materi: cfg.materi, lv: cfg.lv, topic: 'all', batch: 'all', n: 10 }; S().save();
+      d.jelajahCfg = { src: 'pyth', materi: cfg.materi, lv: cfg.lv, map: cfg.map, topic: 'all', batch: 'all', n: 10 };
+      d.explore = d.explore || { w: 0, pos: null, coins: 0, solved: {}, taken: {}, done: {}, owned: {}, equip: {}, seen: {} };
+      if (d.explore.w !== cfg.map) { d.explore.w = cfg.map; d.explore.pos = null; }   // mulai di peta pilihan
+      S().save();
       buildMap(cfg); sfx('mulai'); confetti();
       host.classList.add('js-iris'); setTimeout(() => { host.classList.remove('jb-host'); start(); }, reduce() ? 0 : 520);
     }
 
     /* ---------------- kerangka ---------------- */
     function draw() {
-      const body = step === 1 ? s1() : step === 2 ? s2() : s3();
+      const body = step === 1 ? s1() : step === 2 ? s2() : step === 3 ? s3() : s4();
       const quick = step === 1 && old.materi && bioOk();
       host.innerHTML = `<div class="jb" data-step="${step}" data-dir="${dir > 0 ? 'f' : 'b'}">
         <header class="jb-top"><button class="jb-home" id="jbX" aria-label="Kembali ke beranda">◀ Beranda</button><h2><span>✦</span> ${TITLE[step]} <span>✦</span></h2>${dots()}</header>
@@ -139,12 +174,12 @@
         <footer class="jb-bar"><p class="jb-hint">${HINT[step]}</p><div class="jb-btns">
           ${step > 1 ? '<button class="jb-btn ghost" id="jbBack" type="button">◀ Kembali</button>' : ''}
           ${quick ? '<button class="jb-btn ghost" id="jbQuick" type="button">⚡ Langsung mulai</button>' : ''}
-          ${step < 3 ? '<button class="jb-btn main" id="jbNextBtn" type="button">Lanjut ▶</button>' : ''}</div></footer></div>`;
+          ${step < 4 ? '<button class="jb-btn main" id="jbNextBtn" type="button">Lanjut ▶</button>' : ''}</div></footer></div>`;
       host.querySelector('#jbX').onclick = () => PP.go('menu');
       const bk = host.querySelector('#jbBack'); if (bk) bk.onclick = () => { sfx('klik'); step--; dir = -1; draw(); };
       const q = host.querySelector('#jbQuick'); if (q) q.onclick = () => { if (next1()) go(); };
       const nx = host.querySelector('#jbNextBtn'); if (nx) nx.onclick = () => { if (step === 1 && !next1()) return; sfx('klik'); step++; dir = 1; draw(); };
-      (step === 1 ? w1 : step === 2 ? w2 : w3)();
+      (step === 1 ? w1 : step === 2 ? w2 : step === 3 ? w3 : w4)();
       const n = host.querySelector('#jbN'); if (n) n.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); nx && nx.click(); } });
     }
     draw();
