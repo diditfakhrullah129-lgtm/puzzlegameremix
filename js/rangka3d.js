@@ -388,6 +388,17 @@
   .r3-go button span.ic{flex:none;font-size:1.8rem;line-height:1}.r3-go button small{display:block;font-weight:700;font-size:.78rem;opacity:.92}
   .r3-go .g1{background:linear-gradient(#4ade80,#16a34a)}.r3-go .g2{background:linear-gradient(#60a5fa,#2563eb)}.r3-go .g3{background:linear-gradient(#ffd34e,#e08a00);color:#4a2c14}.r3-go .g4{background:linear-gradient(#e9c79a,#b07a3c)}
   .r3-go button:focus-visible{outline:4px solid #2f7fd1;outline-offset:2px}
+  /* langkah dihitung: ringkas, satu baris per langkah, tanpa gulir */
+  .r3-steps{gap:5px}
+  .r3-step{padding:5px 10px;gap:8px;border-radius:10px}
+  .r3-step.on{padding-top:5px;padding-bottom:5px}
+  .r3-step .n{width:22px;height:22px;font-size:.72rem}
+  .r3-step .t{flex-direction:row;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .r3-step .t small{font-size:.7rem;flex:0 0 auto;min-width:104px}
+  .r3-step .f{font-size:clamp(.88rem,2.6vw,1.02rem);letter-spacing:0}
+  .r3-calc{gap:12px}.r3-dia{padding:6px}.r3-badge{margin-top:6px;padding:3px 6px;font-size:.8rem}
+  .r3-ctl{margin-top:6px}.r3-btn{padding:6px 12px;font-size:.88rem}
+  @media (min-width:701px){.r3-dia svg{max-height:34vh}}
   @media (prefers-reduced-motion:reduce){.r3-pane{animation:none}.r3-step,.r3-leg button,.r3-go button{transition:none}}`;
   function injectCss() {
     if (document.getElementById('r3-css')) return;

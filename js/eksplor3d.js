@@ -193,7 +193,7 @@
           const mine = it => it.b === PPNet.id();
           const paint = () => {
             cnt.textContent = list.length + ' QR';
-            g.innerHTML = list.length ? list.slice(0, limit).map(it => `<button class="x3-qr" data-id="${it.id}" aria-label="Buka QR ${esc(it.t)}"><img src="${it.i}" alt="Kode QR ${esc(it.t)}" loading="lazy"><span>${esc(it.t)}</span></button>`).join('') + (list.length > limit ? '<button class="btn sm x3-more" id="x3More">Tampilkan lebih banyak</button>' : '') : '<p class="small" style="grid-column:1/-1;text-align:center">Belum ada QR. Tekan “Unggah QR” untuk menambahkan.</p>';
+            g.innerHTML = list.length ? list.slice(0, limit).map(it => `<div class="x3-qw"><button class="x3-qr" data-id="${it.id}" aria-label="Buka QR ${esc(it.t)}"><img src="${it.i}" alt="Kode QR ${esc(it.t)}" loading="lazy"><span>${esc(it.t)}</span></button><a class="x3-dl" href="${it.i}" download="QR-${esc(String(it.t).replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') || 'kode')}.jpg" aria-label="Unduh QR ${esc(it.t)}" title="Unduh QR">⬇</a></div>`).join('') + (list.length > limit ? '<button class="btn sm x3-more" id="x3More">Tampilkan lebih banyak</button>' : '') : '<p class="small" style="grid-column:1/-1;text-align:center">Belum ada QR. Tekan “Unggah QR” untuk menambahkan.</p>';
             const m = PP.$('#x3More', g); if (m) m.onclick = () => { limit += 48; paint(); };
           };
           const sync = async () => {
@@ -236,13 +236,13 @@
         };
 
         const vHelp = () => {
-          root.innerHTML = `${head('Panduan 3D Nyata', '3d')}<div class="x3-body scrollbox"><ol class="x3-steps">
-            <li><b>Jalankan.</b> Tekan <em>Jalankan 3D Nyata</em>. Tautan terbuka di tab baru, yaitu halaman Assembler Edu.</li>
-            <li><b>Pakai HP?</b> Buka tab <em>Kode QR</em>, tekan QR yang diinginkan, lalu pindai dengan kamera HP lain atau tekan <em>Buka tautan</em>.</li>
-            <li><b>Guru</b> masuk dengan PIN di <em>Atur Tautan</em> untuk menambah dan memilih tautan aktif. Semua siswa langsung memakai tautan itu.</li>
-            <li><b>Unggah QR</b> bisa dilakukan siapa saja dan sebanyak apa pun. Yang bisa menghapus: pengunggah atau guru.</li>
-            <li>Kembali ke <em>Eksplorasi dengan Edukasi</em> untuk Geser Sisi sampai Jalur Belajar.</li></ol>
-            <p class="small ab-note">Objek 3D tampil di Assembler Edu (situs lain), bukan di dalam game. Gambar 3D di halaman ini hanya ilustrasi yang bisa kamu putar.</p></div>`;
+          root.innerHTML = `${head('Panduan 3D Nyata', '3d', 'Lima langkah singkat untuk menjalankan objek 3D.')}<div class="x3-body scrollbox x3-pg"><ol class="x3-pgl">
+            <li style="--i:0"><span class="pgn" data-c="g">1</span><span class="pgi" aria-hidden="true">🚀</span><div><b>Jalankan</b><p>Tekan <em>Jalankan 3D Nyata</em>. Tautan terbuka di tab baru, yaitu halaman Assembler Edu.</p></div></li>
+            <li style="--i:1"><span class="pgn" data-c="b">2</span><span class="pgi" aria-hidden="true">📱</span><div><b>Pakai HP?</b><p>Buka tab <em>Kode QR</em>, tekan QR yang diinginkan, lalu pindai dengan kamera HP lain atau tekan <em>Buka tautan</em>.</p></div></li>
+            <li style="--i:2"><span class="pgn" data-c="o">3</span><span class="pgi" aria-hidden="true">🔑</span><div><b>Guru atur tautan</b><p>Masuk dengan PIN di <em>Atur Tautan</em> untuk menambah dan memilih tautan aktif. Semua siswa langsung memakai tautan itu.</p></div></li>
+            <li style="--i:3"><span class="pgn" data-c="p">4</span><span class="pgi" aria-hidden="true">⬆️</span><div><b>Unggah QR</b><p>Bisa dilakukan siapa saja dan sebanyak apa pun. Yang bisa menghapus: pengunggah atau guru.</p></div></li>
+            <li style="--i:4"><span class="pgn" data-c="r">5</span><span class="pgi" aria-hidden="true">🧭</span><div><b>Lanjut belajar</b><p>Kembali ke <em>Eksplorasi dengan Edukasi</em> untuk Geser Sisi sampai Jalur Belajar.</p></div></li></ol>
+            <p class="x3-pgn"><span aria-hidden="true">💡</span> Objek 3D tampil di Assembler Edu (situs lain), bukan di dalam game. Gambar 3D di halaman ini hanya ilustrasi yang bisa kamu putar.</p></div>`;
         };
 
         function draw() {

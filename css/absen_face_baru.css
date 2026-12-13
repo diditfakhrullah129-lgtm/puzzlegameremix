@@ -56,3 +56,11 @@ body[data-screen="absen"] #abRoot:has(#fcRoot) .abx-nav{grid-column:1;grid-row:1
 
 .fc-ic{font-style:normal;font-size:1.35rem;line-height:1;filter:drop-shadow(0 2px 0 #0003)}.fc-st b{font-weight:800}
 #abRoot:has(#fcRoot) .ab-sum{align-self:start}#abRoot:has(#fcRoot) .ab-sum .pill{height:auto}
+
+/* Tanggal + Kelas SMP: selalu di dalam kotak, bertumpuk rapi di layar sempit */
+#abRoot:has(#fcRoot) .ab-bar{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;align-items:end;box-sizing:border-box;max-width:100%;overflow:hidden}
+#abRoot:has(#fcRoot) .ab-bar>*{min-width:0;max-width:100%;box-sizing:border-box}
+#abRoot:has(#fcRoot) .ab-bar .ab-f{width:100%}
+#abRoot:has(#fcRoot) .ab-bar .pp-pick{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box;display:flex}
+#abRoot:has(#fcRoot) .ab-bar .pp-pick .pp-t{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#abRoot:has(#fcRoot) .ab-bar input[type=date]{width:100%;max-width:100%;box-sizing:border-box}
