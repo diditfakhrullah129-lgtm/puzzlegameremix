@@ -320,7 +320,7 @@
         <div class="sp-deco d-b1">${PP.deco.bush()}</div><div class="sp-deco d-b2">${PP.deco.bush('#6fc94f')}</div>
         <div class="sp-deco d-f1">${PP.deco.flower()}</div><div class="sp-deco d-f2">${PP.deco.flower('#ffd34d')}</div><div class="sp-deco d-f3">${PP.deco.flower('#8ec5ff')}</div>
         <div class="sp-deco d-char d-teacher">${PP.img('guru_cewek_0', 'bob')}</div>
-        <div class="sp-deco d-char d-player">${PP.img(me.idle, 'bob b2', 'Karakter pemain')}</div>
+        <div class="sp-deco d-char d-player">${me.idle === 'boy_0' ? '<img class="bob b2 boy-svg" src="assets/img/boy_splash.svg" alt="Karakter pemain" draggable="false">' : PP.img(me.idle, 'bob b2', 'Karakter pemain')}</div>
         <div class="sparks">${Array.from({ length: 16 }, (_, i) => `<i style="left:${(i * 73) % 100}%;animation-delay:${(i * 0.27) % 4}s"></i>`).join('')}</div>
         <div class="sp-owl"><img src="assets/img/burung_hantu.svg" alt="Burung hantu pemandu" draggable="false"></div>
         <div class="sp-main">

@@ -2266,3 +2266,7 @@ h1, h2, h3, h4 { font-weight: 900; letter-spacing: 0; }
 .fc-chip { flex: none; font-size: .74rem; font-weight: 900; padding: 3px 9px; border-radius: 999px; background: #eee; border: 2px solid #bbb; }
 .fc-chip.H { background: #d6f5d6; border-color: #2f9e44; color: #1b6b2d; } .fc-chip.I, .fc-chip.S { background: #fff2cc; border-color: #f0b429; } .fc-chip.A { background: #ffdede; border-color: #e5484d; color: #a11; }
 .fc-row.H { background: rgba(80,200,90,.12); }
+.d-char .boy-svg{height:100%;width:auto;image-rendering:auto;display:block}
+/* karakter layar awal: berdiri di samping kotak kode, tidak tertutup deretan tombol */
+@media (min-width: 1000px) and (min-height: 621px) { .d-char { bottom: clamp(170px, 29vh, 260px); height: clamp(120px, 24vh, 210px); z-index: 2; } .d-teacher { left: 15%; } .d-player { right: 15%; } }
+@media (min-width: 761px) and (max-width: 999px) { .d-char { display: none; } }

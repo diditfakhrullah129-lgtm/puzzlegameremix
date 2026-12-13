@@ -26,11 +26,12 @@
   .stx-card { --c1: #3f8fe0; --c2: #1f5fa8; --cg: 110,190,255; position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 30px 14px 14px; font: inherit; color: #3b2314; cursor: pointer; border-radius: 18px; overflow: hidden;
     background: url("${CORNER}") -10px -10px / 34px no-repeat, url("${CORNER}") right -10px top -10px / 34px no-repeat, linear-gradient(#fffdf6, #fff1d2); border: 5px solid var(--c1);
     box-shadow: inset 0 0 0 3px #fff, 0 6px 0 var(--c2), 0 0 26px rgba(var(--cg), .7); transition: transform .15s, box-shadow .2s; animation: stxIn .55s both; }
-  .stx-card:nth-child(1) { animation-delay: .15s; } .stx-card:nth-child(2) { --c1: #3fb760; --c2: #1d7a3a; --cg: 120,235,140; animation-delay: .3s; } .stx-card:nth-child(3) { --c1: #f08a2c; --c2: #a8501a; --cg: 255,170,80; animation-delay: .45s; }
+  .stx-card:nth-child(1) { animation-delay: .15s; } .stx-card:nth-child(2) { --c1: #3fb760; --c2: #1d7a3a; --cg: 120,235,140; animation-delay: .3s; } .stx-card:nth-child(4) { --c1: #a45be0; --c2: #6a2fa8; --cg: 200,150,255; animation-delay: .6s; } .stx-card:nth-child(5) { --c1: #e0507d; --c2: #9c2f55; --cg: 255,150,180; animation-delay: .75s; }
+  .stx-card:nth-child(3) { --c1: #f08a2c; --c2: #a8501a; --cg: 255,170,80; animation-delay: .45s; }
   .stx-card:hover, .stx-card:focus-visible { transform: translateY(-5px) scale(1.015); outline: 0; box-shadow: inset 0 0 0 3px #fff, 0 9px 0 var(--c2), 0 0 38px rgba(var(--cg), 1); }
   .stx-card:active { transform: translateY(1px); }
   .stx-card:after { content: ''; position: absolute; top: 0; bottom: 0; width: 60px; left: -100px; background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); transform: skewX(-18deg); animation: stxSweep 6s ease-in-out infinite; }
-  .stx-card:nth-child(2):after { animation-delay: 2s; } .stx-card:nth-child(3):after { animation-delay: 4s; }
+  .stx-card:nth-child(2):after { animation-delay: 2s; } .stx-card:nth-child(3):after { animation-delay: 4s; } .stx-card:nth-child(4) .stx-ico { animation-delay: 1.5s; } .stx-tag { overflow-wrap: anywhere; }
   .stx-no { z-index: 1; position: absolute; top: 0; left: 50%; transform: translateX(-50%); min-width: 150px; padding: 4px 18px 5px; color: #fff; font-weight: 900; letter-spacing: .5px; background: linear-gradient(var(--c1), var(--c2)); border-radius: 0 0 14px 14px; border: 3px solid rgba(0,0,0,.35); border-top: 0; text-shadow: 0 2px 0 rgba(0,0,0,.35); }
   .stx-ico { position: relative; width: 84px; height: 84px; display: grid; place-items: center; font-size: 3rem; border-radius: 50%; margin-top: 12px; background: radial-gradient(circle at 35% 30%, #fff, rgba(var(--cg), .45)); border: 4px solid var(--c1); box-shadow: 0 0 0 3px #fff, 0 0 22px rgba(var(--cg), .95); animation: stxBob 2.8s ease-in-out infinite; }
   .stx-card:nth-child(2) .stx-ico { animation-delay: .5s; } .stx-card:nth-child(3) .stx-ico { animation-delay: 1s; }
@@ -81,15 +82,32 @@
       <div class="stx-bot"><div class="stx-mas"><img src="assets/img/${esc(me.idle)}.png" alt=""><div class="stx-say" id="stxSay" aria-live="polite"><span>${MSG[0]}</span></div></div>
         <button type="button" class="stx-cta" data-go="${guru ? 'rotasi' : 'stasiun'}">${guru ? 'Buka Station Rotation' : 'Stasiun Saya'} <b>➜</b></button></div>
     </div></div>`;
-    let t = 0, i = 0;
+    let t = 0, i = 0, un = null, alive = true;
+    const trim = (x, n) => { x = String(x || ''); return x.length > n ? x.slice(0, n - 1) + '…' : x; };
+    const dynCard = (s, idx) => {
+      const L = window.PP && PP.rotasiLive, m = L ? L.meta(s) : { ic: '📌', jenis: '', rute: '', ruteNama: '' };
+      const go = m.rute || (guru ? 'rotasi' : 'stasiun'), txt = m.rute ? 'Buka stasiun ' + (idx + 1) : (guru ? 'Atur di Station Rotation' : 'Lihat tugas');
+      const chips = [m.ic + ' ' + m.jenis].concat(m.ruteNama ? ['➜ ' + m.ruteNama] : []).filter(c => c.trim().length > 1);
+      return `<button type="button" class="stx-card" data-go="${esc(go)}"><span class="stx-no">STASIUN ${idx + 1}</span><span class="stx-ico">${m.ic}</span><span class="stx-t">${esc(s.n || 'Stasiun ' + (idx + 1))}</span><span class="stx-tag">${esc(trim(s.t, 120))}</span><span class="stx-chips">${chips.map(c => `<span class="stx-chip">${esc(c)}</span>`).join('')}</span><span class="stx-go">${txt} <b>➜</b></span></button>`;
+    };
+    const paint = root => {
+      return data => {
+        if (!alive || !data || !data.st || !data.st.length) return;
+        const g = root.querySelector('.stx-grid'), p = root.querySelector('.stx-path'); if (!g) return;
+        const sig = JSON.stringify(data.st); if (g.dataset.sig === sig) return; g.dataset.sig = sig;
+        g.innerHTML = data.st.map(dynCard).join('');
+        if (p) p.innerHTML = data.st.map((_, n) => (n ? '<span class="stx-l"><i></i></span>' : '') + '<span class="stx-n">' + (n + 1) + '</span>').join('');
+      };
+    };
     return {
       html,
       mount(root) {
         if (base && base.mount) base.mount.apply(this, arguments);
+        try { const L = PP.rotasiLive, pt = paint(root); if (L) { L.get().then(pt).catch(() => { }); un = L.watch(pt); } } catch (e) { }
         const say = root.querySelector('#stxSay'); if (!say) return;
         t = setInterval(() => { i = (i + 1) % MSG.length; say.innerHTML = '<span>' + MSG[i] + '</span>'; }, 4200);
       },
-      unmount() { clearInterval(t); if (base && base.unmount) base.unmount.apply(this, arguments); }
+      unmount() { alive = false; try { un && un(); } catch (e) { } clearInterval(t); if (base && base.unmount) base.unmount.apply(this, arguments); }
     };
   };
 })();
