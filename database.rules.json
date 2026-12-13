@@ -327,6 +327,28 @@
                   }
                 }
               }
+            },
+            "face": {
+              "$kelas": {
+                "$id": {
+                  ".validate": "newData.val() === null || (newData.hasChildren(['n','d']) && newData.child('n').isString() && newData.child('n').val().length <= 80)",
+                  "n": {
+                    ".validate": "newData.isString() && newData.val().length <= 80"
+                  },
+                  "th": {
+                    ".validate": "newData.isString() && newData.val().length <= 30000"
+                  },
+                  "t": {
+                    ".validate": "newData.isNumber()"
+                  },
+                  "d": {
+                    ".validate": "newData.hasChildren()"
+                  },
+                  "$other": {
+                    ".validate": false
+                  }
+                }
+              }
             }
           },
           "rapor": {
