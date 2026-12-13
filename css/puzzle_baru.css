@@ -123,3 +123,4 @@
 @media (max-aspect-ratio: 1/1) { .x3-edu-host .exh-body:has(.ex-wrap) { overflow: auto; display: block; } .x3-edu-host .ex-wrap #exFig { height: 34vh; } }
 .x3-edu-host .exh-body:has(.pz-host) .sh-badge, .x3-edu-host .exh-body:has(.pz-host) .sh-fade, .x3-edu-host .pz-host .sh-badge, .x3-edu-host .pz-host .sh-fade { display: none !important; }
 body:has(.x3-edu-host .pz-host) .sh-badge, body:has(.x3-edu-host .pz-host) .sh-fade { display: none !important; }
+@media (min-aspect-ratio: 1/1) { .x3-edu-host .pz-host .pz-btns { gap: 4px; } .x3-edu-host .pz-host .pz-btns .btn { flex: 1 1 auto; padding: 2px 6px; min-height: 28px; } .x3-edu-host .pz-host .pz-top { gap: 4px; } }
