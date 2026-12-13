@@ -1,0 +1,41 @@
+/* LKPD Detektif presentasi: slide KARTU dibagi 2 area — foto BESAR (bingkai mengikuti ukuran foto) di kiri,
+   keterangan dalam panel-panel di kanan. Dimuat SETELAH lkpd_presentasi.css. */
+.pol{width:fit-content;animation:pb-in .5s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes pb-in{from{opacity:0;transform:scale(.92) rotate(-2deg)}to{opacity:1;transform:none}}
+.pol img{border-radius:3px!important}
+.pol span{text-align:center;font-size:clamp(13px,1.6vw,17px)}
+@media (min-width:700px){
+  .sl:has(> .qrow){max-width:min(1180px,97vw)!important;display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:clamp(16px,2.4vw,30px);row-gap:6px;align-content:safe center;align-items:start;justify-items:stretch;text-align:left}
+  .sl:has(> .qrow)::before,.sl:has(> .qrow)::after{display:none}
+  .sl:has(> .qrow)>.qrow{display:contents}
+  .sl:has(> .qrow) .pol{grid-column:1;grid-row:1/4;align-self:center;justify-self:center;max-width:none;padding:8px 8px 4px!important}
+  .sl:has(> .qrow) .pol img{max-width:min(54vw,100%)!important;max-height:calc(100vh - 190px)!important;max-height:calc(100dvh - 190px)!important;width:auto;height:auto;object-fit:contain}
+  .sl:has(> .qrow) .pol>span{display:none}
+  .sl:has(> .qrow)>.tag{grid-column:2;grid-row:1;justify-self:start}
+  .sl:has(> .qrow)>h2{grid-column:2;grid-row:2;text-align:left;font-size:clamp(18px,2.6vw,30px)!important;margin:0!important}
+  .sl:has(> .qrow) .txt{grid-column:2;grid-row:3;max-width:none!important;display:grid;gap:8px;align-content:start;min-width:0;text-align:left}
+  .sl:has(> .qrow) .txt .stamp{justify-self:start;margin:0!important;animation:pb-stamp .5s .25s cubic-bezier(.3,1.6,.5,1) both}
+  .sl:has(> .qrow) .txt p{margin:0!important;padding:7px 12px;background:#fff;border:3px solid #3a2012;border-radius:12px;box-shadow:0 3px 0 #3a2012;font-size:clamp(14px,1.55vw,19px)!important;line-height:1.35!important;color:#3a2012!important;text-align:left!important;animation:pb-in .4s both}
+  .sl:has(> .qrow) .txt p:nth-of-type(1){background:#e6f6df;animation-delay:.1s}
+  .sl:has(> .qrow) .txt p:nth-of-type(2){background:#e3efff;animation-delay:.2s}
+  .sl:has(> .qrow) .txt p:nth-of-type(3){background:#fff3cc;animation-delay:.3s}
+  .sl:has(> .qrow) .txt p:nth-of-type(1)::before{content:"📝 "}
+  .sl:has(> .qrow) .txt p:nth-of-type(2)::before{content:"🗝️ "}
+  .sl:has(> .qrow) .txt p:nth-of-type(3)::before{content:"📖 "}
+}
+@keyframes pb-stamp{from{opacity:0;transform:scale(2.2) rotate(-14deg)}to{opacity:1;transform:rotate(-3deg)}}
+@media (max-width:699px){
+  .pol img{max-height:46vh!important;max-width:100%}
+}
+@media (max-height:520px) and (min-width:700px){
+  .sl:has(> .qrow) .pol img{max-height:calc(100dvh - 178px)!important}
+  .sl:has(> .qrow) .txt p{font-size:clamp(12px,1.4vw,15px)!important;padding:4px 9px}
+  .sl:has(> .qrow){row-gap:3px}
+}
+@media (prefers-reduced-motion:reduce){.pol,.txt p,.txt .stamp{animation:none!important}}
+.pol img{cursor:zoom-in}
+.pol:has(img)::after{content:"🔍";position:absolute;right:6px;top:6px;width:24px;height:24px;display:grid;place-items:center;font-size:13px;background:#ffe36a;border:2px solid #3a2012;border-radius:50%;opacity:.9;pointer-events:none}
+.pol{position:relative}
+.lkz{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:rgba(20,10,4,.92);animation:pb-in .25s both;cursor:zoom-out}
+.lkz img{max-width:96vw;max-height:94vh;max-height:94dvh;border:4px solid #fff4cf;border-radius:8px;box-shadow:0 0 0 4px #3a2012,0 20px 60px #000}
+.lkz button{position:absolute;right:14px;top:14px;width:42px;height:42px;border-radius:50%;border:3px solid #3a2012;background:#ffe36a;font:800 18px sans-serif;cursor:pointer}
