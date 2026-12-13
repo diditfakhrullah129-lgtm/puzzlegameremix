@@ -176,17 +176,24 @@
     const close = () => { cancelAnimationFrame(raf); if (bg) bg.stop(); ov.remove(); doc.removeEventListener('keydown', esc); };
     const esc = e => { if (e.key === 'Escape') close(); }; doc.addEventListener('keydown', esc);
     ov.querySelector('[data-a="rnd"]').addEventListener('click', () => { cfg = { s: Math.floor(Math.random() * 6), hc: Math.floor(Math.random() * 6), ec: Math.floor(Math.random() * 6), sk: 1 + Math.floor(Math.random() * 4) }; save(cfg); fill(); });
-    ov.querySelector('[data-a="ok"]').addEventListener('click', () => { save(cfg); const png = portrait(cfg, 128); close(); try { opt.onDone && opt.onDone(cfg, png); } catch (e) { } doc.dispatchEvent(new CustomEvent('pp:char', { detail: { cfg, png } })); });
+    ov.querySelector('[data-a="ok"]').addEventListener('click', () => { save(cfg); const png = portrait(cfg, 128); try { localStorage.setItem('pp_char_png_v1', png); } catch (e) { } close(); try { applyPng(); } catch (e) { } try { opt.onDone && opt.onDone(cfg, png); } catch (e) { } doc.dispatchEvent(new CustomEvent('pp:char', { detail: { cfg, png } })); });
   }
   api.open = open;
 
+  /* potret hanya dipasang di avatar pemain (#hudPlayer), tidak menyentuh ikon HUD lain; dipasang ulang tiap HUD diperbarui */
+  function applyPng() {
+    let png = null; try { png = localStorage.getItem('pp_char_png_v1'); } catch (e) { } if (!png) return;
+    doc.querySelectorAll('#hudPlayer .hud-av img').forEach(i => { if (i.src !== png) i.src = png; });
+  }
+  const hp = () => doc.getElementById('hudPlayer');
+  new MutationObserver(() => { const h = hp(); if (h && !h.__kk) { h.__kk = 1; new MutationObserver(applyPng).observe(h, { childList: true, subtree: true }); applyPng(); } }).observe(doc.documentElement, { childList: true, subtree: true });
   /* ---------- pasang otomatis di layar profil siswa ---------- */
   function attachBtn() {
     const label = Array.from(doc.querySelectorAll('label,h3,h4,p,div,span')).find(e => e.children.length <= 1 && /^Pilih karakter(?!\s+guru)/i.test((e.textContent || '').trim()));
     if (!label || label.nextElementSibling && label.nextElementSibling.classList.contains('pp-kk-open')) return;
     const grid = label.nextElementSibling; if (!grid || doc.querySelector('.pp-kk-open')) return;
     const b = doc.createElement('button'); b.type = 'button'; b.className = 'pp-kk-open'; b.textContent = '🎨 Buat karakter sendiri';
-    b.addEventListener('click', () => open({ onDone: (cfg, png) => { doc.querySelectorAll('#hud img,#av img,[class*="hud"] img[class*="av"],img.hud-av').forEach(i => { i.src = png; }); } }));
+    b.addEventListener('click', () => open({ onDone: (cfg, png) => { try { localStorage.setItem('pp_char_png_v1', png); } catch (e) { } applyPng(); } }));
     grid.parentNode.insertBefore(b, grid.nextSibling);
   }
   new MutationObserver(() => attachBtn()).observe(doc.documentElement, { childList: true, subtree: true }); attachBtn();

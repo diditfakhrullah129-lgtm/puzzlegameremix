@@ -658,7 +658,7 @@
           '<span class="ppp-chip ppp-a" style="--i:1">' + (IKON[label] || '🖼️') + ' MATERI ' + s.no + ' · ' + label + '</span>' +
           '<h2 class="ppp-h ppp-a" style="--i:2">' + esc(judul) + '</h2>' +
           '<div class="ppp-bar ppp-a" style="--i:3"></div>' +
-          (it.ket ? '<p class="ppp-p ppp-a" style="--i:4">' + esc(it.ket) + '</p>' : '') +
+          (it.ket ? '<p class="ppp-p ppp-a" style="--i:4">' + esc(it.ket) + '</p>' : '<p class="ppp-p ppp-a ppp-kosong" style="--i:4">Belum ada keterangan untuk materi ini.</p>') +
           '<div class="ppp-who ppp-a" style="--i:5"><div class="ppp-av">' + esc(inisial(it.uploader || s.g.nama)) + '</div><div><b>' + esc(it.uploader || s.g.nama) + '</b><small>' + esc(siapa) + '</small></div></div>' +
           '</div></div></div>';
       }
