@@ -1,0 +1,58 @@
+/* Absen Face Scan: 2 panel (kiri kamera/pengaturan, kanan daftar siswa), tab berikon, tanpa gulir halaman. Hanya aktif di layar Face Scan. */
+body[data-screen="absen"] #abRoot:has(#fcRoot){display:grid!important;grid-template-columns:1fr auto;grid-template-rows:auto minmax(0,1fr);gap:6px 10px;padding:8px 10px!important;overflow:hidden!important;align-content:stretch}
+body[data-screen="absen"] #abRoot:has(#fcRoot) .ab-head{display:none}
+body[data-screen="absen"] #abRoot:has(#fcRoot) .gr-bar{grid-column:2;grid-row:1;margin:0;display:flex;gap:6px;align-items:center}
+body[data-screen="absen"] #abRoot:has(#fcRoot) .abx-nav{grid-column:1;grid-row:1;margin:0}
+/* badan: 2 kolom; wadah perantara dilebur supaya anak-anaknya bisa ditaruh di grid */
+#abRoot:has(#fcRoot) .ab-body{grid-column:1/-1;grid-row:2;display:grid!important;grid-template-columns:minmax(210px,250px) minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto;gap:6px 10px;min-height:0;height:100%;overflow:auto}
+#abRoot:has(#fcRoot) #fcRoot,#abRoot:has(#fcRoot) #fcRoot>div,#abRoot:has(#fcRoot) .fc,#abRoot:has(#fcRoot) #fcBody{display:contents}
+#abRoot:has(#fcRoot) #fcRoot>p{display:none}            /* catatan "Face Scan mengisi absen HARI INI" (sudah ada di panel) */
+#abRoot:has(#fcRoot) .ab-body>.ab-bar{grid-column:1;grid-row:1;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:linear-gradient(#fdeeb9,#f6e0a3);border:3px solid #3a2012;border-radius:12px;padding:5px 7px;box-shadow:0 3px 0 #3a2012}
+#abRoot:has(#fcRoot) .ab-bar .ab-f{font-size:.7rem;min-width:0}
+#abRoot:has(#fcRoot) .ab-bar .ab-f input,#abRoot:has(#fcRoot) .ab-bar .ab-f select{width:100%;min-width:0;padding:3px;font-size:.76rem}
+/* tab berikon */
+#abRoot:has(#fcRoot) .fc-sub{grid-column:1;grid-row:2;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#abRoot:has(#fcRoot) .fc-st{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 2px 5px;font-size:.72rem;line-height:1.1;border:3px solid #3a2012;border-radius:12px;background:linear-gradient(#e9dcff,#cdb6ff);color:#3a2012;box-shadow:0 3px 0 #3a2012;transition:transform .15s,filter .15s}
+#abRoot:has(#fcRoot) .fc-st[data-sub="daftar"]{background:linear-gradient(#c9f2e6,#8fdcc4)}
+#abRoot:has(#fcRoot) .fc-st:hover{transform:translateY(-2px);filter:brightness(1.05)}
+#abRoot:has(#fcRoot) .fc-st.on{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.4);background:linear-gradient(#b98bff,#6a3ad6);animation:fcpulse 1.8s ease-in-out infinite}
+#abRoot:has(#fcRoot) .fc-st[data-sub="daftar"].on{background:linear-gradient(#35c9a2,#0f8f78)}
+#abRoot:has(#fcRoot) .fc-st.on::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:fcshine 2.6s ease-in-out infinite}
+@keyframes fcpulse{0%,100%{box-shadow:0 3px 0 #3a2012,0 0 0 0 #fff8}50%{box-shadow:0 3px 0 #3a2012,0 0 0 5px #fff0}}
+@keyframes fcshine{0%{left:-60%}60%,100%{left:130%}}
+#abRoot:has(#fcRoot) .fc-msg{grid-column:1;grid-row:3;font-size:.7rem;padding:3px 7px;line-height:1.2}
+#abRoot:has(#fcRoot) .fc-msg[hidden]{display:none}
+/* kiri: kamera */
+#abRoot:has(#fcRoot) .fc-stage{grid-column:1;grid-row:4;max-width:min(100%,176px)!important;width:100%;margin:0 auto;align-self:start}
+#abRoot:has(#fcRoot) .fc-ctl{grid-column:1;grid-row:5;align-self:start;display:grid!important;grid-template-columns:1fr 1fr;gap:5px;margin:0}
+#abRoot:has(#fcRoot) .fc-ctl .btn{padding:4px;font-size:.74rem;white-space:normal;line-height:1.1}
+#abRoot:has(#fcRoot) .fc-ctl #fcStart{grid-column:1/-1}
+/* kanan: selesai, ringkasan, daftar */
+#abRoot:has(#fcRoot) #fcBody>.row.center:not(.fc-ctl){grid-column:2;grid-row:1;margin:0;justify-content:stretch}
+#abRoot:has(#fcRoot) #fcFinish{width:100%;padding:5px;font-size:.8rem;white-space:normal;line-height:1.1}
+#abRoot:has(#fcRoot) .ab-sum{grid-column:2;grid-row:2;display:grid!important;grid-template-columns:repeat(5,1fr);gap:5px;margin:0}
+#abRoot:has(#fcRoot) .ab-sum .pill{justify-content:center;text-align:center;font-weight:800;padding:3px 2px;font-size:.74rem;border-width:2px;white-space:nowrap}
+#abRoot:has(#fcRoot) .fc-list{grid-column:2;grid-row:3/6;max-height:none;min-height:0;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:5px;align-content:start;padding-right:3px}
+#abRoot:has(#fcRoot) .fc-row{border:2px solid #d8c18a;border-radius:10px;background:#fffaf0;padding:3px 5px;transition:transform .15s,background .15s;animation:fcin .3s ease both}
+#abRoot:has(#fcRoot) .fc-row:hover{transform:translateX(2px);background:#fff3cf}
+@keyframes fcin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#abRoot:has(#fcRoot) .fc-th{width:32px;height:32px}
+#abRoot:has(#fcRoot) .fc-nm{font-size:.8rem;line-height:1.15}.fc-nm small{font-size:.66rem}
+#abRoot:has(#fcRoot) .fc-acts .btn{padding:2px 6px;font-size:.9rem}
+/* daftar wajah: tip + unggah banyak di kiri */
+#abRoot:has(#fcRoot) .fc-tip{grid-column:1;grid-row:4;font-size:.72rem;padding:5px 7px;line-height:1.25;margin:0}
+#abRoot:has(#fcRoot) #fcBody>.row:not(.center){grid-column:1;grid-row:5;align-self:start;margin:0}
+#abRoot:has(#fcRoot) #fcBody>.row:not(.center) .btn{width:100%;padding:6px;font-size:.82rem;background:linear-gradient(#5cb4ff,#2a62d8);color:#fff}
+#abRoot:has(#fcRoot) #fcBody>p.small{grid-column:2;grid-row:1/3;margin:0;font-size:.72rem;align-self:center;line-height:1.25}
+#abRoot:has(#fcRoot) .fc-priv{grid-column:2;grid-row:6;margin:0;font-size:.62rem;line-height:1.2;opacity:.8}
+.fc-load{grid-column:1/-1;grid-row:1/-1;text-align:center;font-weight:800;padding:20px;animation:fcpulse 1.4s infinite}
+/* HP */
+@media (max-width:760px){
+  #abRoot:has(#fcRoot) .ab-body{display:flex!important;flex-direction:column;overflow:auto}
+  #abRoot:has(#fcRoot) #fcRoot,#abRoot:has(#fcRoot) #fcRoot>div,#abRoot:has(#fcRoot) .fc,#abRoot:has(#fcRoot) #fcBody{display:flex;flex-direction:column;gap:6px}
+  #abRoot:has(#fcRoot) .fc-list{max-height:38vh;grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){#abRoot:has(#fcRoot) .fc-st.on,#abRoot:has(#fcRoot) .fc-st.on::after,.fc-row{animation:none!important}}
+
+.fc-ic{font-style:normal;font-size:1.35rem;line-height:1;filter:drop-shadow(0 2px 0 #0003)}.fc-st b{font-weight:800}
+#abRoot:has(#fcRoot) .ab-sum{align-self:start}#abRoot:has(#fcRoot) .ab-sum .pill{height:auto}
