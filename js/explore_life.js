@@ -65,6 +65,9 @@
     if (cut >= 1) {                                          // burung hantu: melayang
       bob = Math.abs(s) * 2.6 * amp + Math.sin(t * 2 + x * 0.05) * 0.7 * (1 - amp);
       ctx.translate(0, -bob); ctx.rotate(s * 0.055 * amp); ctx.drawImage(i, -w / 2, -h, w, h);
+    } else if (window.PPChibi && PPChibi.has(spr)) {         // guru vektor: langkah sungguhan (kaki bergantian, lengan mengayun)
+      bob = 0; const walk = amp > 0.2; if (!walk) ctx.scale(1, 1 + Math.sin(t * 2.2) * 0.012);
+      PPChibi.draw(ctx, spr, h, (ph / (2 * Math.PI)) * 0.85, walk ? Math.min(1, amp) : 0);
     } else if (amp > 0.2) {                                  // berjalan: kaki bergerak, badan utuh
       const fr = walkFrames(spr, i), k = ((Math.floor(ph / (2 * Math.PI) * NF) % NF) + NF) % NF, c = fr[k];
       bob = 0; ctx.rotate(s * 0.018 * amp);
