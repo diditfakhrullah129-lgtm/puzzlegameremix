@@ -122,7 +122,7 @@
       const r = baseMenu.apply(null, arguments);
       try {
         const t = document.createElement('template'); t.innerHTML = r.html; const g = t.content.querySelector('.menu-grid');
-        if (g && !g.querySelector('.evl-tile')) g.insertAdjacentHTML('afterbegin', '<button class="menu-card evl-tile" data-go="jelajah" style="--i:0"><span class="mc-ic"><span class="mc-plate" style="font-size:2.2rem">🌍</span></span><b>Jelajah Dunia</b><span class="mc-d">Evaluasi berwaktu: jawab soal dan kalahkan musuh.</span></button>');
+        if (g && !g.querySelector('.evl-tile')) g.insertAdjacentHTML('afterbegin', '<button class="menu-card evl-tile" data-go="jelajah" style="--i:0"><span class="mc-ic"><span class="mc-plate" style="font-size:2.2rem">'+((window.PP&&PP.ICONS&&PP.ICONS.jelajah_dunia)||'🌍')+'</span></span><b>Jelajah Dunia</b><span class="mc-d">Evaluasi berwaktu: jawab soal dan kalahkan musuh.</span></button>');
         r.html = t.innerHTML;
       } catch (e) { console.warn('[evaluasi]', e); }
       return r;

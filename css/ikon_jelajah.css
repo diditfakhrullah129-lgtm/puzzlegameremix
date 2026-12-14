@@ -1,0 +1,4 @@
+/* Kartu menu "Jelajah Dunia": ikon bola dunia (tema desa memakai gambar latar, bukan SVG inline). */
+body[data-screen="menu"] .hub .menu-card.evl-tile { background: linear-gradient(#34c79a, #0f6b53) !important; }
+body[data-screen="menu"] .hub .menu-card.evl-tile .mc-plate { background-image: url(../assets/ui/ikon/jelajah_dunia.svg) !important; }
+.menu-card.evl-tile .mc-plate svg { filter: drop-shadow(0 2px 0 rgba(0,0,0,.25)); }
