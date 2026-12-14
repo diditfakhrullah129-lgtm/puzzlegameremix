@@ -1,0 +1,14 @@
+/* Anti-kedip untuk layar presentasi di IFP / perangkat GPU lemah.
+   Mematikan efek berat (blur besar, backdrop-filter, animasi tanpa henti, sinar putar raksasa).
+   Tampilan tetap sama, hanya tidak bergerak terus-menerus. Dimuat paling akhir. */
+/* Presentasi LKPD */
+.ov::before{animation:none!important;-webkit-mask-image:none!important;mask-image:none!important;opacity:.6}
+.ov #pl::before,.ov .pdots i.on,.ov .pb i,.ov .dp-ico,.ov .dp-spark{animation:none!important}
+.ov,.ov *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* Presentasi kelas */
+#ppp,#ppp *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#ppp .ppp-orb,#ppp .ppp-sym,#ppp .ppp-dots{animation:none!important}
+#ppp .ppp-orb{filter:none!important;opacity:.3!important;-webkit-mask-image:radial-gradient(circle,#000 0,transparent 68%);mask-image:radial-gradient(circle,#000 0,transparent 68%)}
+#ppp .ppp-blur{filter:brightness(.5) saturate(1.3)!important;opacity:.4!important}
+#ppp .ppp-stage,#ppp .ppp-sl{will-change:auto!important}
+#ppp .ppp-chips span,#ppp .ppp-card,#ppp .ppp-info{box-shadow:none}
