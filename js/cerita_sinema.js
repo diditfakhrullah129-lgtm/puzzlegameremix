@@ -48,7 +48,7 @@
       ['kelas', 'o', 'Ayo cek beberapa segitiga!', null, null, 'Lihat materi']]
   };
   function script(id) {
-    if (INTRO[id]) return INTRO[id].map((x, k, a) => ({ sc: x[0], who: x[1] === 'd' ? 'didit' : 'owl', say: x[2], b: x[3] || undefined, keep: !x[3] && x[1] === 'o' && !!k, pose: x[4] || undefined, btn: x[5], last: k === a.length - 1 }));
+    if (INTRO[id]) return INTRO[id].map((x, k, a) => ({ sc: x[0], who: x[1] === 'd' ? 'didit' : 'owl', say: x[2], b: x[3] || undefined, keep: !x[3] && !!k, pose: x[4] || undefined, btn: x[5], last: k === a.length - 1 }));
     const st = PP.CERITA[id].steps, B = [];
     const D = (sc, say, o) => B.push(Object.assign({ sc, who: 'didit', say }, o || {}));
     const H = (sc, say, o) => B.push(Object.assign({ sc, who: 'owl', say }, o || {}));
@@ -147,7 +147,7 @@
       setScene(b.sc, instant || i === 0, go);
     }
     const finish = () => { stop(); txt.textContent = B[i].say; };
-    nextB.onclick = () => { if (busy) return; if (typing) { finish(); return; } if (B[i].last) { const nb = document.getElementById('bkNext'); if (nb && !nb.disabled) nb.click(); else render(0); return; } render(i + 1); };
+    nextB.onclick = () => { if (busy) return; if (typing) { finish(); return; } if (B[i].last && el._end) { el._end(); return; } if (B[i].last) { const nb = document.getElementById('bkNext'); if (nb && !nb.disabled) nb.click(); else render(0); return; } render(i + 1); };
     prevB.onclick = () => { if (busy) return; render(i - 1); };
     $('[data-cs=skip]').onclick = finish;
     txt.onclick = () => { if (typing) finish(); };
@@ -165,6 +165,8 @@
     const sid = 'i' + id;
     return Object.assign({}, p, { body: html0(sid) + '<h4 class="cs-brk" hidden></h4>' + p.body, mount(root) { if (p.mount) p.mount(root); mount(root, sid); } });
   };
+  /* alat untuk adegan lain (mis. Panduan): PP.csKit.add(id, ketukan) lalu html(id) dan mount(root, id, onEnd) */
+  PP.csKit = { add: (id, beats) => { INTRO[id] = beats; }, html: html0, mount: (root, id, end) => { const e = root.querySelector('.cs[data-sid="' + id + '"]'); if (e) e._end = end; mount(root, id); } };
   const oH = PP.storyHTML, oM = PP.storyMount;
   PP.storyHTML = id => IDS[id] ? html0(id) : oH(id);
   PP.storyMount = (root, id) => IDS[id] ? mount(root, id) : oM(root, id);

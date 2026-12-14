@@ -1,7 +1,7 @@
-/* DUEL SIHIR — lawan hewan liar. Pilih sihir → jawab soal Pythagoras (15 detik): benar = serangan kena, salah/waktu habis = gagal. */
+/* DUEL SIHIR — lawan hewan liar. Pilih sihir → jawab soal Pythagoras (tanpa batas waktu): benar = serangan kena, salah = gagal. */
 (function () {
   const ENEMY = { rabbit: ['Kelinci', 60, 'rabbit'], deer: ['Rusa', 100, 'deer'], wolf: ['Serigala', 130, 'wolf'], tiger: ['Harimau', 150, 'tiger'], lion: ['Singa', 160, 'lion'], trex: ['Dinosaurus', 210, 'trex'] };
-  const SPELL = [{ ic: '🔥', n: 'Api', t: 'fire', lv: 1, d: 20 }, { ic: '❄️', n: 'Es', t: 'ice', lv: 2, d: 28 }, { ic: '⚡', n: 'Petir', t: 'bolt', lv: 3, d: 38 }];
+  const SPELL = [{ ic: '🔥', n: 'Api', t: 'fire', lv: 1, d: 45 }, { ic: '❄️', n: 'Es', t: 'ice', lv: 2, d: 65 }, { ic: '⚡', n: 'Petir', t: 'bolt', lv: 3, d: 90 }];
   const TR = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [9, 12, 15], [6, 8, 10], [12, 16, 20], [9, 40, 41]];
   const rnd = a => a[Math.floor(Math.random() * a.length)];
   function opts(ans) { const s = new Set([ans]); while (s.size < 4) { const v = ans + rnd([-3, -2, -1, 1, 2, 3, 5, -5]); if (v > 0) s.add(v); } return [...s].sort(() => Math.random() - .5); }
@@ -69,11 +69,11 @@
     const $ = s => el.querySelector(s), M = t => { $('#dm').textContent = t; };
     const bars = () => { $('#dh1').style.width = Math.max(0, hp) + '%'; $('#dh2').style.width = Math.max(0, eh / E[1] * 100) + '%'; };
     const shake = s => { const n = $(s); n.classList.remove('hit'); void n.offsetWidth; n.classList.add('hit'); };
-    const end = win => { $('#dp').innerHTML = ''; setTimeout(() => { clearTimeout(tm); el.remove(); o.done && o.done(win); }, 1500); };
+    const end = win => { try { PPSfx.horrorStop(); } catch (x) { } $('#dp').innerHTML = ''; setTimeout(() => { clearTimeout(tm); el.remove(); o.done && o.done(win); }, 1500); };
     const friendly = !!o.peaceful;
     function menu() {
       if (friendly) { $('#dp').innerHTML = ''; return tanya({ ic: '🌿', n: 'Soal', lv: 2, d: 0 }); }
-      busy = false; bars(); M('Pilih sihir, lalu jawab soalnya dalam 15 detik!');
+      busy = false; bars(); M('Pilih sihir, lalu jawab soalnya!');
       $('#dp').innerHTML = '<div class="row">' + SPELL.map((s, i) => `<button data-s="${i}">${s.ic} ${s.n}<br><small>${'★'.repeat(s.lv)} · ${s.d} dmg</small></button>`).join('') + '<button data-x="1" style="background:#a33">Kabur</button></div>';
     }
     const TAU = Math.PI * 2, wait = ms => new Promise(r => setTimeout(r, ms));
@@ -210,6 +210,7 @@
     }
     async function result(ok, s) {
       clearTimeout(tm); $('#dp').innerHTML = '';
+      try { window.PPEvl && PPEvl.jawab(ok); } catch (x) { }
       if (friendly) { M(ok ? 'Benar! ' + E[0] + ' jadi temanmu 🌿 +' + (o.reward || 5) + ' koin' : 'Belum tepat. Coba lagi nanti ya.'); return end(ok); }
       if (!ok) { M('Jawaban salah — sihirmu meleset! 💨'); await cast(s, null, true); return enemyTurn(); }
       M('Benar! ' + s.ic + ' ' + s.n + ' melesat ke ' + E[0] + '!');
@@ -225,17 +226,16 @@
       const bn = document.createElement('div'); bn.className = 'bn'; bn.innerHTML = '<b>⚔️ PERTARUNGAN! ⚔️</b><small>' + E[0] + ' menghadang jalanmu</small>'; ar.appendChild(bn); setTimeout(() => bn.remove(), 1700);
       await Promise.all([anim(me, [{ transform: 'translateX(-70vw)' }, { transform: 'translateX(0)' }], { duration: 750, easing: 'cubic-bezier(.2,.9,.25,1)' }), anim(en, [{ transform: 'translateX(70vw)' }, { transform: 'translateX(0)' }], { duration: 750, easing: 'cubic-bezier(.2,.9,.25,1)' })]);
       st.m = 'attack'; st.k = 0; tween('attack', 700).then(() => { st.m = 'idle'; });
-      PPSfx.roar(o.kind); arenaShake(1.6); await wait(1100);
+      try { PPSfx.horrorStart(); } catch (x) { } PPSfx.roar(o.kind); arenaShake(1.6); await wait(1100);
     }
     function tanya(s) {
       busy = true; const q = soal(s.lv); if (window.__PPTEST) window.__PPTEST.ans = q.ans;
-      $('#dp').innerHTML = `<div class="qt">${q.t}</div><div class="tm"><i></i></div><div class="op">${q.o.map(v => `<button data-a="${v}">${v}</button>`).join('')}</div>`;
+      $('#dp').innerHTML = `<div class="qt">${q.t}</div><div class="op">${q.o.map(v => `<button data-a="${v}">${v}</button>`).join('')}</div>`;
       M(s.ic + ' ' + s.n + ': jawab dengan benar agar mengenai!');
-      tm = setTimeout(() => { if (busy === true) { busy = 'x'; M('Waktu habis!'); result(false, s); } }, 15000);
       $('#dp').onclick = e => { const b = e.target.closest('[data-a]'); if (!b || busy !== true) return; busy = 'x'; $('#dp').onclick = null; result(+b.dataset.a === q.ans, s); };
     }
     el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || busy) return;
-      if (b.dataset.s != null) tanya(SPELL[b.dataset.s]); else if (b.dataset.x) { clearTimeout(tm); el.remove(); o.done && o.done(null); } });
+      if (b.dataset.s != null) tanya(SPELL[b.dataset.s]); else if (b.dataset.x) { clearTimeout(tm); try { PPSfx.horrorStop(); } catch (x) { } el.remove(); o.done && o.done(null); } });
     if (friendly) el.querySelectorAll('.hp').forEach(h => h.style.display = 'none');
     M(friendly ? E[0] + ' ini jinak. Jawab soal untuk berteman!' : 'Seekor ' + E[0] + ' liar menyerang!'); bars(); intro().then(menu);
   } };

@@ -64,6 +64,7 @@
     o.skor = d.skor && typeof d.skor === 'object' ? d.skor : {};
     o.puz = d.puz && typeof d.puz === 'object' ? d.puz : {};
     o.tj = String(d.tj || ''); o.tp = String(d.tp || o.tp);
+    if (d.evl && typeof d.evl === 'object' && +d.evl.t > 0) o.evl = { t: +d.evl.t, m: Math.max(3, Math.min(30, +d.evl.m || 10)) };   // pemicu Evaluasi Jelajah Dunia
     return o;
   };
   /* waktu & giliran */
@@ -205,6 +206,10 @@
         <button class="btn green" data-rt="start">▶ Mulai</button><button class="btn" data-rt="pause">⏸ Jeda</button><button class="btn blue" data-rt="next">⏭ Rotasi berikutnya</button><button class="btn" data-rt="reset">↺ Ulang</button></div>
         <div class="rt-g"><b id="rtJs"></b> · <b id="rtJt" style="font-size:1.4rem"></b></div>
         <div class="rt-row"><button class="btn gold" data-rt="layar">🖥️ Buka layar kelas (IFP)</button></div>
+        <div class="rt-g" style="margin:8px 0"><b>🎤 Presentasi lalu 🌍 Evaluasi Jelajah Dunia</b>
+          <p class="small" style="margin:4px 0 6px">Setelah <b>satu kelompok selesai presentasi</b>, ketuk tombol di bawah. Seluruh siswa mendapat pengingat berdenyut menuju Jelajah Dunia, dan evaluasinya berjalan sesuai waktu yang dipilih.${d.evl ? ' <b style="color:#1c7a3a">Evaluasi sedang dibuka (' + d.evl.m + ' menit).</b>' : ''}</p>
+          <div class="rt-row"><label class="ab-f">Waktu evaluasi (menit)<select class="rt-in" id="rtEvm" style="width:110px">${[5, 8, 10, 12, 15, 20].map(m => `<option value="${m}" ${(d.evl ? d.evl.m : 10) === m ? 'selected' : ''}>${m} menit</option>`).join('')}</select></label>
+          <button class="btn green" data-rt="evl">✅ Kelompok sudah presentasi, buka Evaluasi</button>${d.evl ? '<button class="btn" data-rt="evx">⏹ Tutup evaluasi</button>' : ''}</div></div>
         ${d.g.length ? `<div class="rt-scroll"><table class="rt-tb"><thead><tr><th>Kelompok</th>${rounds.map(r => `<th>Rotasi ${r + 1}</th>`).join('')}</tr></thead><tbody>${d.g.map((g, gi) => `<tr><th>${esc(g.n)}</th>${rounds.map(r => { const s = stOf(d, gi, r); return `<td>${esc(s.i)} · ${esc(s.n)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>` : '<p class="err">Bagi kelompok dulu di tab Kelompok.</p>'}`;
     };
     const avg = gid => { const v = d.st.map(s => (d.skor[gid] || {})[s.i]).filter(x => x !== undefined && x !== '' && isFinite(x)).map(Number); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : '-'; };
@@ -289,6 +294,8 @@
           if (a === 'login') needGuru(draw);
           else if (a === 'reload') load();
           else if (a === 'man') { if (!d.g.length) { const n = Math.max(2, Math.min(12, +(($('#rtGn') || {}).value) || d.st.length)); d.g = Array.from({ length: n }, (_, i) => ({ i: 'g' + (i + 1), n: 'Kelompok ' + (i + 1), m: [] })); saveSoon(); } man = true; loadPool(); }
+          else if (a === 'evl') { const m = Math.max(3, Math.min(30, +(($('#rtEvm') || {}).value) || 10)); d.evl = { t: Date.now(), m }; C().put('rotasi/' + k + '/evl', d.evl); PP.ui.toast('Evaluasi dibuka. Siswa akan diingatkan ke Jelajah Dunia.'); draw(); }
+          else if (a === 'evx') { delete d.evl; C().put('rotasi/' + k + '/evl', null); PP.ui.toast('Evaluasi ditutup.'); draw(); }
           else if (a === 'manback') { man = false; draw(); }
           else if (a === 'manreload') loadPool();
           else if (a === 'mgadd') { if (d.g.length >= 12) return PP.ui.toast('Maksimal 12 kelompok.'); let n = d.g.length + 1; while (d.g.some(g => g.i === 'g' + n)) n++; d.g.push({ i: 'g' + n, n: 'Kelompok ' + (d.g.length + 1), m: [] }); saveSoon(); draw(); }
@@ -927,11 +934,16 @@
      (tombol memakai ukuran sendiri, tidak bergantung pada gaya baris menu utama)
      ===================================================== */
   /* dipakai layar Stasiun Pembelajaran: daftar stasiun terbaru dari guru + pantau perubahan */
+  let liveDoc = null, liveK = '';
+  const keep = (k, d) => { liveK = k; liveDoc = d; return d; };
   PP.rotasiLive = {
     kelas: () => pickKelas(),
+    /* status ringkas untuk pengingat: rotasi selesai? evaluasi dibuka? */
+    status: () => { const d = liveDoc; if (!d) return null; const x = state(d); return { k: liveK, started: x.started, done: !!(x.started && x.done), runKey: liveK + ':' + (d.run.a || 0), evl: d.evl || null }; },
+    prime: async () => { const k = pickKelas(); if (!k) return null; const d = await ensure(k); keep(k, d || null); return PP.rotasiLive.status(); },
     meta: s => ({ ic: IKON[s.j] || '📌', jenis: JENIS[s.j] || '', rute: (s.r && PP.screens[s.r]) ? s.r : '', ruteNama: s.r ? rLabel(s.r) : '' }),
     get: async () => { const k = pickKelas(); if (!k) return null; const d = await ensure(k); return d ? { k, st: d.st.map(x => Object.assign({}, x)) } : { k, st: DEF_ST.map(x => Object.assign({}, x)) }; },
-    watch: cb => { const k = pickKelas(); if (!k) return () => { }; return C().watch('rotasi/' + k, v => { const d = v ? norm(v) : null; cb({ k, st: (d ? d.st : DEF_ST).map(x => Object.assign({}, x)) }); }, 3000); }
+    watch: cb => { const k = pickKelas(); if (!k) return () => { }; return C().watch('rotasi/' + k, v => { const d = v ? norm(v) : null; keep(k, d); cb({ k, st: (d ? d.st : DEF_ST).map(x => Object.assign({}, x)) }); }, 3000); }
   };
 
   PP.screens.stasiun_hub = function () {
