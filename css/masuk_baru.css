@@ -130,3 +130,18 @@ body:is([data-screen="profil"],[data-screen="profil-guru"]) #app { background: u
 .mk-board .avs.mk-hide, .mk-board form .avs.mk-hide { display: none !important; }
 @media (max-width: 860px), (max-aspect-ratio: 1/1) { .mk-stage { overflow: hidden auto; } }
 .reg fieldset.avs.mk-hide:not(:has(.zz)), .reg #pfGForm fieldset.avs.mk-hide, .reg #pfForm fieldset.avs.mk-hide { display: none !important; }
+
+/* ---- HP (layar sempit): kartu karakter tidak boleh berdesakan ---- */
+.pp-kk-open.pp-kk-out { display: block; width: 100%; margin: 8px 0 0; box-sizing: border-box; text-align: center; }
+@media (max-width: 560px) {
+  .mk-ch { flex-wrap: wrap; gap: 10px 12px; padding: 10px 12px; }
+  .mk-cth { width: 64px; height: 64px; }
+  .mk-ctx { flex: 1 1 140px; min-width: 120px; }
+  .mk-cbtn { flex: 1 1 100%; width: 100%; padding: 10px 14px; }
+  .mk-cnm { font-size: 1.05rem; overflow-wrap: anywhere; }
+}
+@media (max-width: 560px) {
+  body[data-screen="profil"] .cp-card, body[data-screen="profil-guru"] .cp-card { flex-wrap: wrap; gap: 8px 12px; }
+  body[data-screen="profil"] .cp-card .cp-open, body[data-screen="profil-guru"] .cp-card .cp-open { flex: 1 1 100%; width: 100%; white-space: normal; text-align: center; }
+  body[data-screen="profil"] .cp-card-txt, body[data-screen="profil-guru"] .cp-card-txt { flex: 1 1 120px; }
+}

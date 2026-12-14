@@ -194,7 +194,9 @@
     const grid = label.nextElementSibling; if (!grid || doc.querySelector('.pp-kk-open')) return;
     const b = doc.createElement('button'); b.type = 'button'; b.className = 'pp-kk-open'; b.textContent = '🎨 Buat karakter sendiri';
     b.addEventListener('click', () => open({ onDone: (cfg, png) => { try { localStorage.setItem('pp_char_png_v1', png); } catch (e) { } applyPng(); } }));
-    grid.parentNode.insertBefore(b, grid.nextSibling);
+    const hostCard = label.closest && label.closest('.mk-ch, .cp-card');            // layar Masuk baru: tombol ditaruh di bawah kartu karakter, bukan di dalam kolom teks
+    if (hostCard && hostCard.parentNode) { b.classList.add('pp-kk-out'); hostCard.parentNode.insertBefore(b, hostCard.nextSibling); }
+    else grid.parentNode.insertBefore(b, grid.nextSibling);
   }
   new MutationObserver(() => attachBtn()).observe(doc.documentElement, { childList: true, subtree: true }); attachBtn();
 })(typeof window !== 'undefined' ? window : this);
