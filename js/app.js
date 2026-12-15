@@ -1138,8 +1138,12 @@ Sisi miring segitiga 10, alas 6, tinggi?|8|7|6|9|A|8²+6²=100=10²</pre>
     const msg = (e.message || '').toLowerCase();
     if (!msg || msg === 'script error' || msg.includes('network') || msg.includes('fetch') || msg.includes('load') || msg.includes('cors') || msg.includes('failed') || msg.includes('abort') || msg.includes('timeout')) return;
     // Throttle: hanya tampilkan max 1x per 15 detik
-    const n = Date.now(); if (n - _errT < 15000) return; _errT = n;
     console.warn('[PP error]', e.message, e.filename, e.lineno);
+    // Catat untuk diagnosis (20 terakhir). Toast hanya bila error berulang (>=3x dalam 60 dtk) → benar-benar ada yang rusak.
+    const n = Date.now();
+    try { const L = JSON.parse(localStorage.getItem('pp_errlog') || '[]'); L.push({ t: n, m: String(e.message).slice(0, 160), f: String(e.filename || '').split('/').pop(), l: e.lineno }); localStorage.setItem('pp_errlog', JSON.stringify(L.slice(-20))); } catch (_) { }
+    window._errN = (window._errN || []).filter(t => n - t < 60000); window._errN.push(n);
+    if (window._errN.length < 3 || n - _errT < 15000) return; _errT = n;
     PP.ui.toast('Terjadi kesalahan kecil. Coba lagi.', 'x');
   } catch (_) {} }, true);
   // Tangkap juga unhandledrejection (Promise gagal) agar tidak muncul sebagai error

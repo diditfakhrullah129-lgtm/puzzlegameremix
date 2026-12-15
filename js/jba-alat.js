@@ -34,7 +34,7 @@ img.ic{width:100%;height:100%;object-fit:contain;display:block;pointer-events:no
 .dock .b{width:46px;height:46px;border-radius:12px;background:#fff3cf;border:2px solid #3a2418;padding:3px;box-shadow:0 2px 0 #3a2418}
 .dock .b:active{transform:translateY(2px);box-shadow:none}
 .dock .g{width:46px;height:18px;cursor:grab;opacity:.9}
-@media (max-height:480px){.dock{gap:3px;padding:3px;border-radius:12px}.dock .b{width:32px;height:32px;border-radius:9px;padding:2px}.dock .g{width:32px;height:14px}}
+@media (max-height:480px){.dock{gap:3px;padding:3px;border-radius:12px}.dock .b{width:32px;height:32px;border-radius:9px;padding:2px}.dock .g{width:32px;height:14px}}@media (max-height:360px){.dock .b{width:28px;height:28px;border-radius:8px}.dock .g{width:28px;height:10px}}
 /* overlay */
 .ov{position:fixed;inset:0;display:none;pointer-events:auto;background:#1e140acc;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));overscroll-behavior:contain;touch-action:none}
 .ov.buka{display:block}
