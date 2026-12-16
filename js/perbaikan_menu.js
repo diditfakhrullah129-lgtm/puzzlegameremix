@@ -9,7 +9,7 @@
       Perbaikan: sebelum login, layar Capaian dibuka sebagai jendela penuh (tanpa pindah rute).
       Setelah login, tetap lewat rute biasa.
    2. SCAN QR di Menu Utama dipindah ke urutan PERTAMA (tidak perlu gulir ke bawah),
-      dan kartu menu di HP tegak dibuat sedikit lebih pendek supaya lebih banyak kartu terlihat tanpa gulir.
+      dan kartu menu dibuat sedikit lebih pendek (HP tegak dan layar lebar) supaya lebih banyak kartu terlihat tanpa gulir.
    ========================================================= */
 (function () {
   'use strict';
@@ -72,7 +72,7 @@
   })();
   try {
     const st = document.createElement('style'); st.id = 'pp-menu-ringkas2';
-    st.textContent = '@media (max-width:599px) and (max-aspect-ratio:1/1){.menu-card{aspect-ratio:1/.84 !important}.menu-grid{gap:6px !important}}';
+    st.textContent = '@media (max-width:599px) and (max-aspect-ratio:1/1){.menu-card{aspect-ratio:1/.84 !important}.menu-grid{gap:6px !important}}@media (min-aspect-ratio:1/1){.menu-card{aspect-ratio:1/.88 !important}}';
     document.head.appendChild(st);
   } catch (e) { }
 })();
