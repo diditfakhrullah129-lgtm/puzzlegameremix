@@ -168,7 +168,6 @@
             <button class="btn purple" data-mh="kuis">📝 Kuis Interaktif</button>
             <button class="btn gold" data-mh="games">🎯 Game & Tantangan</button>
             <button class="btn" data-mh="jelajah">🗺 Jelajah Dunia</button>
-            <button class="btn" data-mh="lkpd">📋 LKPD Proyek</button>
           </div>
         </div>
 
