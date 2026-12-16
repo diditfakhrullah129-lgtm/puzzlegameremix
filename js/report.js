@@ -258,15 +258,18 @@
     const gr = ['A', 'B', 'C', 'D'].map(k => { const g = d.games[k]; return `<tr><td>${GN[k]}</td><td>${g ? g.best : '-'}</td><td>${g ? PP.stars(g.stars) : '-'}</td><td>${g ? g.correct : 0}</td><td>${g ? g.wrong : 0}</td></tr>`; }).join('');
     const tbl = (head, body) => `<div class="tbl-wrap"><table class="tbl"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
     const panes = {
-      'Ringkasan': `<p class="pill big">Predikat: ${pr.t}</p><p>${pr.d}</p>
-        <p class="small muted">Nilai akhir = 40% kuis + 40% rata-rata skor game + 20% progres misi.</p>
-        <h3 class="h-sub">Progres Petualangan (${done}/6)</h3><div class="bar"><i style="width:${done / 6 * 100}%"></i></div>
-        ${tbl(['Pos', 'Status', 'Bintang'], PP.POS.map(p => `<tr><td>${p.id}. ${p.name}</td><td>${S.missionDone(p.id) ? 'Selesai' : S.missionUnlocked(p.id) ? 'Terbuka' : 'Terkunci'}</td><td>${S.missionDone(p.id) ? PP.stars(d.missions[p.id].stars) : '-'}</td></tr>`).join(''))}`,
-      'Game & Kuis': `<h3 class="h-sub">Skor Game</h3>${tbl(['Game', 'Terbaik', 'Bintang', 'Benar', 'Salah'], gr)}
-        <h3 class="h-sub">Kuis Interaktif</h3>
-        ${q ? `<div class="tbl-wrap"><table class="tbl"><tbody><tr><td>Nilai terbaik</td><td><b>${q.score}</b> (${S.predikat(q.score).t})</td></tr><tr><td>Benar / Salah / Kosong</td><td>${q.correct} / ${q.wrong} / ${q.blank}</td></tr><tr><td>Jumlah percobaan</td><td>${d.quiz.attempts}</td></tr></tbody></table></div>` : '<p class="muted">Kuis belum dikerjakan. <button class="btn sm green" data-go="kuis">Kerjakan Kuis</button></p>'}`,
-      'Lencana': `<h3 class="h-sub">Lencana (${Object.keys(d.badges).length}/${PP.BADGES.length})</h3>
-        <div class="badges">${PP.BADGES.map(b => `<div class="badge ${d.badges[b.id] ? 'got' : ''}" title="${b.desc}">${PP.img(b.icon)}<b>${b.name}</b><span>${b.desc}</span></div>`).join('')}</div>`,
+      'Ringkasan': `<div class="nl-g nl-g4">
+        <section class="nl-c c1"><h4>🏅 Predikat</h4><p class="pill big">${pr.t}</p><p class="nl-d">${pr.d}</p><p class="nl-s">Nilai akhir = 40% kuis + 40% rata-rata skor game + 20% progres misi.</p></section>
+        <section class="nl-c c2"><h4>🗺 Progres Petualangan <b>${done}/6</b></h4><div class="bar"><i style="width:${done / 6 * 100}%"></i></div>
+          <div class="nl-pos">${PP.POS.map(p => { const dn = S.missionDone(p.id), un = S.missionUnlocked(p.id); return `<div class="nl-p ${dn ? 'dn' : un ? 'op' : 'lk'}"><i>${dn ? '✓' : un ? p.id : '🔒'}</i><span>${p.name}</span><em>${dn ? PP.stars(d.missions[p.id].stars) : un ? 'Terbuka' : 'Terkunci'}</em></div>`; }).join('')}</div></section>
+        <section class="nl-c c3"><h4>🎮 Skor Game</h4><div class="nl-gm">${['A', 'B', 'C', 'D'].map(k => { const g = d.games[k]; return `<div><span>${GN[k].split(' · ')[0]}<small> · ${GN[k].split(' · ').slice(1).join(' · ')}</small></span><div class="bar sm"><i style="width:${g ? Math.min(100, g.best) : 0}%"></i></div><b>${g ? g.best : '-'}</b></div>`; }).join('')}</div></section>
+        <section class="nl-c c4"><h4>📝 Kuis Interaktif</h4>${q ? `<div class="nl-q"><div class="nl-big"><b>${q.score}</b><span>${S.predikat(q.score).t}</span></div><div class="nl-qs"><span>✔ Benar <b>${q.correct}</b></span><span>✖ Salah <b>${q.wrong}</b></span><span>○ Kosong <b>${q.blank}</b></span><span>↻ Percobaan <b>${d.quiz.attempts}</b></span></div></div>` : '<p class="muted nl-d">Kuis belum dikerjakan.</p><button class="btn sm green" data-go="kuis">Kerjakan Kuis</button>'}</section>
+      </div>`,
+      'Game & Kuis': `<div class="nl-g nl-g2"><section class="nl-c"><h4>🎮 Skor Game</h4>${tbl(['Game', 'Terbaik', 'Bintang', 'Benar', 'Salah'], gr)}</section>
+        <section class="nl-c"><h4>📝 Kuis Interaktif</h4>
+        ${q ? `<div class="tbl-wrap"><table class="tbl"><tbody><tr><td>Nilai terbaik</td><td><b>${q.score}</b> (${S.predikat(q.score).t})</td></tr><tr><td>Benar / Salah / Kosong</td><td>${q.correct} / ${q.wrong} / ${q.blank}</td></tr><tr><td>Jumlah percobaan</td><td>${d.quiz.attempts}</td></tr></tbody></table></div>` : '<p class="muted">Kuis belum dikerjakan.</p><button class="btn sm green" data-go="kuis">Kerjakan Kuis</button>'}</section></div>`,
+      'Lencana': `<h4 class="nl-h">🎖 Lencana <b>${Object.keys(d.badges).length}/${PP.BADGES.length}</b></h4>
+        <div class="badges nl-badges">${PP.BADGES.map(b => `<div class="badge ${d.badges[b.id] ? 'got' : ''}" title="${b.desc}">${PP.img(b.icon)}<b>${b.name}</b><span>${b.desc}</span></div>`).join('')}</div>`,
       'Refleksi': d.reflection ? `<h3 class="h-sub">Refleksi</h3>${d.reflection.mood && MOOD(d.reflection.mood.k) ? `<div class="rp-mood">${PP.moodFace(d.reflection.mood.k, 'still')}<div><b>Perasaan belajar: ${MOOD(d.reflection.mood.k).n}</b><span class="small muted">Dipilih ${moodTime(d.reflection.mood.t)}</span></div></div>` : '<p class="small muted">Perasaan belajar belum dipilih.</p>'}<ol class="small">${RQ.map((x, i) => `<li><b>${x}</b><br>${PP.esc((d.reflection.a || [])[i]) || '-'}</li>`).join('')}</ol>` : '<p class="muted">Refleksi belum diisi. <button class="btn sm green" data-go="refleksi">Isi Refleksi</button></p>'
     };
     const names = Object.keys(panes);
