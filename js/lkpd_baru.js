@@ -47,8 +47,26 @@
     const gd = [...s1.children].find(c => c.tagName === 'DETAILS' && !c.classList.contains('lk-det'));
     if (gd) { gd.classList.add('lk-guru'); row2.appendChild(gd); }
     grid.after(row2);
+    /* panduan langkah: nama kelompok -> anggota -> mulai misi */
+    const gd2 = el('div', 'lk-guide');
+    gd2.innerHTML = '<div class="lk-gs" data-k="1"><b>1</b><span>Isi <em>nama kelompok</em></span></div><i>›</i><div class="lk-gs" data-k="2"><b>2</b><span>Isi <em>nama anggota</em> (min. 2)</span></div><i>›</i><div class="lk-gs" data-k="3"><b>3</b><span>Tekan <em>Mulai misi</em></span></div><p class="lk-gm" aria-live="polite"></p>';
+    s1.insertBefore(gd2, grid);
+    s1.addEventListener('input', guideUpd); s1.addEventListener('change', guideUpd);
     /* tombol berurutan muncul bergantian */
     [...grid.children, ...row2.children].forEach((c, i) => c.style.setProperty('--i', i));
+  }
+
+  function guideUpd() {
+    const s1 = $('s1'), g = s1 && s1.querySelector('.lk-guide'); if (!g) return;
+    const tn = $('tn'), mem = $('mem'), start = $('start');
+    const d1 = !!(tn && tn.value.trim()), nm = mem ? [...mem.querySelectorAll('input')].filter(i => i.value.trim()).length : 0, d2 = nm >= 2, all3 = d1 && d2;
+    const cur = !d1 ? 1 : !d2 ? 2 : 3;
+    g.querySelectorAll('.lk-gs').forEach(e => { const k = +e.dataset.k; e.classList.toggle('done', k === 1 ? d1 : k === 2 ? d2 : false); e.classList.toggle('now', k === cur); });
+    const m = g.querySelector('.lk-gm'), msg = !d1 ? 'Mulai dari sini: ketik nama kelompokmu di kotak "Nama kelompok".' : !d2 ? 'Bagus! Sekarang tulis nama anggota kelompok (minimal 2 orang).' : 'Semua sudah terisi. Tekan tombol hijau "Mulai misi" ya!';
+    if (m && m.textContent !== msg) m.textContent = msg;
+    s1.querySelectorAll('.lk-pan').forEach(p => p.classList.remove('lk-need'));
+    const tp = s1.querySelector('.lk-pan.p' + cur); if (tp) tp.classList.add('lk-need');
+    if (start) start.classList.toggle('lk-glow', all3);
   }
 
   /* ---------- layar misi: bungkus jawaban jadi 2 kolom ---------- */
@@ -87,7 +105,7 @@
   const cekGulir = () => { const e = se(); hint.hidden = !(e.scrollHeight - innerHeight > 28 && e.scrollTop + innerHeight < e.scrollHeight - 18); };
   addEventListener('scroll', cekGulir, { passive: true }); addEventListener('resize', cekGulir);
 
-  const all = () => { try { bangunDaftar(); bangunSoal(); watch(); cekGulir(); } catch (e) { } };
+  const all = () => { try { bangunDaftar(); guideUpd(); bangunSoal(); watch(); cekGulir(); } catch (e) { } };
   new MutationObserver(() => setTimeout(all, 30)).observe(wrap, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
   setInterval(all, 900); all();
   /* mode tampil di dalam game: subjudul disembunyikan di layar misi */
