@@ -9,7 +9,7 @@
     teks: 'Peserta didik dapat menjelaskan dan menggunakan Teorema Pythagoras untuk menyelesaikan masalah yang berkaitan dengan segitiga siku-siku, termasuk dalam konteks nyata dan bangun datar.'
   };
   const DEV = {
-    nama: 'Didit Fakhrullah, S.Pd.', sekolah: 'SMPIT Ibnu Qoyyim Pekanbaru', bidang: 'Guru Matematika SMP',
+    nama: 'Didit Fakhrullah, S.Pd.', sekolah: 'SMPIT Ibnu Qoyyim Pekanbaru', bidang: 'Guru Matematika SMP', nuptk: '4555775676130232',
     karya: 'ZAPIN — Zona Belajar Mandiri · Aplikasi Digital Pythagoras Interaktif berbasis Navigasi Stasiun Rotasi',
     materi: 'Teorema Pythagoras · Kelas VIII / Fase D', model: 'Station Rotation (3 stasiun) · Game-Based Learning · kooperatif & tutor sebaya',
     tahun: '2026',
@@ -39,7 +39,7 @@
   function esk(ev) { if (ev.key === 'Escape') tutup(); }
   PP.profilPengembang = function () {
     tutup();
-    const baris = [['Nama pengembang', DEV.nama], ['Satuan pendidikan', DEV.sekolah], ['Bidang', DEV.bidang], ['Karya', DEV.karya], ['Materi / fase', DEV.materi], ['Model pembelajaran', DEV.model], ['Tahun pembuatan', DEV.tahun], ['Alamat aplikasi', location.origin + location.pathname]];
+    const baris = [['Nama pengembang', DEV.nama], ['NUPTK', DEV.nuptk], ['Satuan pendidikan', DEV.sekolah], ['Bidang', DEV.bidang], ['Karya', DEV.karya], ['Materi / fase', DEV.materi], ['Model pembelajaran', DEV.model], ['Tahun pembuatan', DEV.tahun], ['Alamat aplikasi', location.origin + location.pathname]];
     const d = document.createElement('div'); d.id = 'zdv'; d.className = 'zdv'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Profil pengembang');
     d.innerHTML = '<div class="zdv-box"><button class="zdv-x" type="button" aria-label="Tutup">✕</button>' +
       '<div class="zdv-top"><img src="assets/img/zapin_lambang.png" alt="" draggable="false"><div><div class="zdv-k">Profil Pengembang</div><h2>' + esc(DEV.nama) + '</h2><p>' + esc(DEV.sekolah) + '</p></div></div>' +
