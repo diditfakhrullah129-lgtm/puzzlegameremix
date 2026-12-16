@@ -48,14 +48,22 @@
   /* 2) Profil Pengembang */
   function tutup() { const e = document.getElementById('zdv'); if (e) { e.remove(); document.removeEventListener('keydown', esk); } }
   function esk(ev) { if (ev.key === 'Escape') tutup(); }
+  const KRD = [
+    ['🤖', 'Aset oleh AI', 'Video, gambar, dan sebagian audio dibuat dengan bantuan AI: ChatGPT, Claude, dan ElevenLabs.'],
+    ['🎶', 'Soundtrack pembuka', 'Terinspirasi lagu Melayu “Zapin Hati Melayang” karya Hari Putra.'],
+    ['🎮', 'Backsound game', 'Menggunakan mp3 “Harvest Moon BGM”.'],
+    ['✨', 'Dibantu Claude', 'Pengembangan aplikasi dibantu Claude (Anthropic).'],
+    ['🐙', 'Hosting GitHub', 'Aplikasi diakses lewat platform GitHub Pages.'],
+    ['🔥', 'Online · Firebase', 'Mode server dan data real-time dibantu Firebase.'],
+    ['🎬', 'Video animasi', 'Animasi dan video YouTube dibuat dengan AI lalu disematkan (embed) ke aplikasi.']
+  ];
   PP.profilPengembang = function () {
     tutup();
-    const baris = [['Nama pengembang', DEV.nama], ['NUPTK', DEV.nuptk], ['Satuan pendidikan', DEV.sekolah], ['Bidang', DEV.bidang], ['Karya', DEV.karya], ['Materi / fase', DEV.materi], ['Model pembelajaran', DEV.model], ['Tahun pembuatan', DEV.tahun], ['Alamat aplikasi', location.origin + location.pathname]];
     const d = document.createElement('div'); d.id = 'zdv'; d.className = 'zdv'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Profil pengembang');
-    d.innerHTML = '<div class="zdv-box"><button class="zdv-x" type="button" aria-label="Tutup">✕</button>' +
-      '<div class="zdv-top"><img src="assets/img/zapin_lambang.png" alt="" draggable="false"><div><div class="zdv-k">Profil Pengembang</div><h2>' + esc(DEV.nama) + '</h2><p>' + esc(DEV.sekolah) + '</p></div></div>' +
-      '<div class="zdv-bio"><h3>Biografi</h3>' + DEV.bio.map(t => '<p>' + esc(t) + '</p>').join('') + '</div><dl class="zdv-dl">' + baris.map(b => '<div><dt>' + esc(b[0]) + '</dt><dd>' + esc(b[1]) + '</dd></div>').join('') + '</dl>' +
-      '<p class="zdv-ori">✅ <b>Pernyataan orisinalitas.</b> ' + esc(DEV.orisinal) + '</p>' +
+    d.innerHTML = '<div class="zdv-box"><button class="zdv-x" type="button" aria-label="Tutup">✕</button><i class="zdv-bg" aria-hidden="true"></i>' +
+      '<div class="zdv-top"><img src="assets/img/zapin_lambang.png" alt="" draggable="false"><div class="zdv-id"><div class="zdv-k">Profil Pengembang</div><h2>' + esc(DEV.nama) + '</h2>' +
+      '<div class="zdv-tags"><span>📐 Mengajar: Teorema Pythagoras · Kelas VIII</span><span>🎓 Mata pelajaran: Matematika</span><span>🏫 ' + esc(DEV.sekolah) + '</span></div></div></div>' +
+      '<div class="zdv-h">Di balik ZAPIN</div><div class="zdv-grid">' + KRD.map((k, i) => '<div class="zdv-c" style="--i:' + i + '"><span class="zdv-e" aria-hidden="true">' + k[0] + '</span><div><b>' + esc(k[1]) + '</b><small>' + esc(k[2]) + '</small></div></div>').join('') + '</div>' +
       '<div class="zdv-ft"><button class="btn green" type="button" id="zdvOk">Tutup</button></div></div>';
     d.addEventListener('click', e => { if (e.target === d || e.target.closest('.zdv-x') || e.target.id === 'zdvOk') tutup(); });
     document.addEventListener('keydown', esk); document.body.appendChild(d);
