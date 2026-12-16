@@ -34,3 +34,30 @@
 .sp-mini .btn.zp-dev { min-width: 0; }
 .sp-mini .btn.zp-dev .zt { display: block; white-space: normal; text-align: left; line-height: 1.05; overflow-wrap: anywhere; font-size: clamp(.58rem, 1.55vh, .78rem); min-width: 0; }
 @media (max-width: 460px) { .sp-mini .btn.zp-dev .zt { font-size: .62rem; text-align: center; } }
+
+/* ===== Profil Pengembang v2: satu layar, tanpa scroll ===== */
+.zdv-box { width: min(760px, 100%); max-height: 100%; overflow: hidden; padding: 14px 18px 12px; background: linear-gradient(160deg, #fff8e1, #ffe08a 70%, #ffc857); animation: zdvPop .45s cubic-bezier(.2, 1.3, .4, 1) both; }
+.zdv-bg { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 38%, #fff8 50%, transparent 62%); transform: translateX(-130%); animation: zdvSheen 4.2s ease-in-out 1s infinite; }
+.zdv-top { position: relative; gap: 14px; padding-right: 44px; }
+.zdv-top img { width: 72px; animation: zdvFloat 3.2s ease-in-out infinite; filter: drop-shadow(0 4px 0 rgba(74, 10, 24, .25)); }
+.zdv-k { font: 900 .7rem/1 Nunito, sans-serif; letter-spacing: 1.4px; color: #b3541a; }
+.zdv-top h2 { margin: 3px 0 6px; font: 900 clamp(1.15rem, 3.2vw, 1.6rem)/1.1 Nunito, sans-serif; color: #7a0f24; }
+.zdv-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.zdv-tags span { padding: 3px 10px; border-radius: 99px; border: 2px solid #4A0A18; background: #fff; font: 800 .74rem/1.2 Nunito, sans-serif; color: #4A0A18; }
+.zdv-tags span:nth-child(1) { background: #d9f2e0; } .zdv-tags span:nth-child(2) { background: #dbe9ff; } .zdv-tags span:nth-child(3) { background: #ffe3e8; }
+.zdv-h { position: relative; margin: 10px 0 6px; font: 900 .95rem/1 Nunito, sans-serif; color: #7a0f24; display: flex; align-items: center; gap: 8px; }
+.zdv-h::after { content: ""; flex: 1; height: 3px; border-radius: 3px; background: repeating-linear-gradient(90deg, #7a0f24 0 8px, transparent 8px 14px); opacity: .35; }
+.zdv-grid { position: relative; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.zdv-c { display: flex; gap: 8px; align-items: center; padding: 6px 9px; border: 3px solid #e9c46a; border-radius: 12px; background: #fffdf5; animation: zdvIn .5s ease both; animation-delay: calc(.12s * var(--i) + .2s); }
+.zdv-c:last-child { grid-column: 1 / -1; }
+.zdv-e { flex: none; width: 32px; height: 32px; display: grid; place-items: center; font-size: 1.2rem; border-radius: 10px; background: #ffe9a8; border: 2px solid #4A0A18; }
+.zdv-c b { display: block; font: 900 .8rem/1.15 Nunito, sans-serif; color: #7a0f24; }
+.zdv-c small { display: block; font: 700 .72rem/1.25 Nunito, sans-serif; color: #4A0A18; }
+.zdv-ft { position: relative; margin-top: 8px; }
+@keyframes zdvPop { from { transform: scale(.85) translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes zdvIn { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes zdvFloat { 50% { transform: translateY(-5px) rotate(-2deg); } }
+@keyframes zdvSheen { 60%, 100% { transform: translateX(130%); } }
+@media (max-width: 560px) { .zdv-grid { grid-template-columns: 1fr; gap: 4px; } .zdv-c { padding: 4px 8px; } .zdv-e { width: 28px; height: 28px; font-size: 1rem; } .zdv-c small { font-size: .68rem; line-height: 1.2; } .zdv-top img { width: 52px; } .zdv-tags span { font-size: .68rem; padding: 2px 8px; } .zdv-ft .btn { padding-top: 4px; padding-bottom: 4px; } }
+@media (max-height: 480px) and (orientation: landscape) { .zdv-box { padding: 6px 12px 6px; } .zdv-grid { grid-template-columns: repeat(3, 1fr); gap: 4px; } .zdv-c:last-child { grid-column: span 2; } .zdv-c { padding: 3px 6px; gap: 5px; border-width: 2px; } .zdv-e { width: 22px; height: 22px; font-size: .8rem; } .zdv-c b { font-size: .64rem; } .zdv-c small { font-size: .56rem; line-height: 1.12; } .zdv-top img { width: 36px; } .zdv-top h2 { font-size: .95rem; margin: 1px 0 3px; } .zdv-tags span { font-size: .58rem; padding: 1px 6px; } .zdv-h { margin: 4px 0 3px; font-size: .75rem; } .zdv-k { font-size: .55rem; } .zdv-ft { margin-top: 3px; } .zdv-ft .btn { font-size: .7rem; padding: 2px 14px; min-height: 0; } .zdv-x { width: 26px; height: 26px; font-size: .8rem; top: 4px; right: 4px; } }
+@media (prefers-reduced-motion: reduce) { .zdv-box, .zdv-c, .zdv-top img, .zdv-bg { animation: none !important; } }
