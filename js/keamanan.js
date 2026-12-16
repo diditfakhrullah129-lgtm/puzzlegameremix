@@ -11,7 +11,7 @@
 (function () {
   'use strict';
   if (!window.PP || !PP.go) return;
-  const OPEN = /^(splash|petunjuk|profil|profil-guru|)$/;
+ const OPEN = /^(splash|petunjuk|profil|profil-guru|capaian|)$/;
   const SESS = 'pp_sess_v1', SAFE = /^[A-Za-z0-9_-]*$/;
 
   /* 0) anti-iframe: kecuali diizinkan lewat window.PP_ALLOW_FRAME = true */
