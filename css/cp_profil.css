@@ -23,3 +23,14 @@
 .zdv-ori { margin: 6px 0 0; font: 700 .82rem/1.4 Nunito, sans-serif; }
 .zdv-ft { display: flex; justify-content: flex-end; margin-top: 10px; }
 @media (max-height: 480px) { .zdv-box { padding: 10px 14px; } .zdv-dl { grid-template-columns: 1fr 1fr; } .zdv-top img { width: 44px; } }
+
+.cp-ol { margin: 3px 0 0; padding-left: 18px; font: 700 .84rem/1.35 Nunito, system-ui, sans-serif; }
+.cp-ol li { margin: 1px 0; }
+.cp-cat { font-size: .72rem !important; font-weight: 700; opacity: .8; font-style: italic; }
+.zdv-bio h3 { margin: 10px 0 4px; font: 900 1rem/1.2 Nunito, sans-serif; color: #7a0f24; }
+.zdv-bio p { margin: 0 0 6px; font: 700 .86rem/1.45 Nunito, system-ui, sans-serif; }
+@media (max-height: 480px) and (orientation: landscape) { .cp-ol, .cp-cat { font-size: .68rem !important; line-height: 1.2; } }
+/* Tombol pink "Profil Pengembang" di layar pembuka: teks 2 baris, tidak melewati border */
+.sp-mini .btn.zp-dev { min-width: 0; }
+.sp-mini .btn.zp-dev .zt { display: block; white-space: normal; text-align: left; line-height: 1.05; overflow-wrap: anywhere; font-size: clamp(.58rem, 1.55vh, .78rem); min-width: 0; }
+@media (max-width: 460px) { .sp-mini .btn.zp-dev .zt { font-size: .62rem; text-align: center; } }

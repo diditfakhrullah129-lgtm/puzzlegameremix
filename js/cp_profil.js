@@ -5,14 +5,24 @@
   const PP = window.PP; if (!PP) return;
   /* ---------------- DATA (boleh diubah) ---------------- */
   const CP = {
-    fase: 'Fase D (Kelas VIII)', elemen: 'Pengukuran dan Geometri', mapel: 'Matematika',
-    teks: 'Peserta didik dapat menjelaskan dan menggunakan Teorema Pythagoras untuk menyelesaikan masalah yang berkaitan dengan segitiga siku-siku, termasuk dalam konteks nyata dan bangun datar.'
+    fase: 'Fase D (Kelas VIII)', elemen: 'Geometri', mapel: 'Matematika',
+    poin: [
+      'Peserta didik dapat membuktikan keabsahan Teorema Pythagoras dengan berbagai cara.',
+      'Peserta didik dapat menggunakan Teorema Pythagoras untuk menyelesaikan masalah yang berkaitan dengan segitiga siku-siku, termasuk dalam konteks nyata, bangun datar, dan jarak dua titik pada bidang koordinat.'
+    ],
+    catatan: 'Pertemuan ini menekankan pembuktian lewat puzzle dan penggunaan pada soal sederhana; bangun datar dan koordinat didalami di pertemuan berikutnya.'
   };
   const DEV = {
     nama: 'Didit Fakhrullah, S.Pd.', sekolah: 'SMPIT Ibnu Qoyyim Pekanbaru', bidang: 'Guru Matematika SMP', nuptk: '4555775676130232',
     karya: 'ZAPIN — Zona Belajar Mandiri · Aplikasi Digital Pythagoras Interaktif berbasis Navigasi Stasiun Rotasi',
     materi: 'Teorema Pythagoras · Kelas VIII / Fase D', model: 'Station Rotation (3 stasiun) · Game-Based Learning · kooperatif & tutor sebaya',
     tahun: '2026',
+    bio: [
+      'Didit Fakhrullah, S.Pd. adalah guru Matematika SMP di SMPIT Ibnu Qoyyim Pekanbaru yang mengampu Teorema Pythagoras di kelas VIII (Fase D).',
+      'Dari refleksi di kelas, pembelajaran awal Pythagoras masih banyak bertumpu pada penjelasan guru, pemberian rumus, dan latihan tertulis. Asesmen awal terhadap 15 peserta didik menunjukkan rata-rata 62,7; 10 peserta didik (66,7%) belum mencapai KKM 70.',
+      'Dari kebutuhan itu ia merancang dan membangun ZAPIN sendiri: aplikasi digital yang dipadukan dengan Station Rotation tiga stasiun (eksplorasi digital dan AR, puzzle fisik, serta Card Detektif dengan LKPD digital), dibalut nuansa budaya Melayu Riau.',
+      'Pada catatan implementasi yang terpisah, rata-rata nilai 19 peserta didik tercatat naik dari 62,42 menjadi 88,53 (+26,11 poin). Ini indikasi positif pada kelompok yang diukur, bukan bukti sebab-akibat tunggal.'
+    ],
     orisinal: 'ZAPIN dirancang, dikembangkan, dan diujicobakan sendiri oleh pengembang di atas untuk pembelajaran Matematika di kelas. Nama pengembang tertera di setiap layar sebagai tanda identitas karya.'
   };
   /* ----------------------------------------------------- */
@@ -20,7 +30,7 @@
 
   /* 1) Kartu Capaian Pembelajaran di layar Tujuan Pembelajaran */
   const cpHTML = '<div class="cp-kartu" role="note"><span class="cp-ik" aria-hidden="true">🎯</span><div><div class="cp-kick">Capaian Pembelajaran · ' + esc(CP.mapel) + ' · ' + esc(CP.fase) + '</div>' +
-    '<div class="cp-el">Elemen ' + esc(CP.elemen) + '</div><p>' + esc(CP.teks) + '</p></div></div>';
+    '<div class="cp-el">Elemen ' + esc(CP.elemen) + '</div><ol class="cp-ol">' + CP.poin.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol><p class="cp-cat">' + esc(CP.catatan) + '</p></div></div>';
   try {
     const base = PP.screens.tujuan;
     if (typeof base === 'function') {
@@ -43,15 +53,29 @@
     const d = document.createElement('div'); d.id = 'zdv'; d.className = 'zdv'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Profil pengembang');
     d.innerHTML = '<div class="zdv-box"><button class="zdv-x" type="button" aria-label="Tutup">✕</button>' +
       '<div class="zdv-top"><img src="assets/img/zapin_lambang.png" alt="" draggable="false"><div><div class="zdv-k">Profil Pengembang</div><h2>' + esc(DEV.nama) + '</h2><p>' + esc(DEV.sekolah) + '</p></div></div>' +
-      '<dl class="zdv-dl">' + baris.map(b => '<div><dt>' + esc(b[0]) + '</dt><dd>' + esc(b[1]) + '</dd></div>').join('') + '</dl>' +
+      '<div class="zdv-bio"><h3>Biografi</h3>' + DEV.bio.map(t => '<p>' + esc(t) + '</p>').join('') + '</div><dl class="zdv-dl">' + baris.map(b => '<div><dt>' + esc(b[0]) + '</dt><dd>' + esc(b[1]) + '</dd></div>').join('') + '</dl>' +
       '<p class="zdv-ori">✅ <b>Pernyataan orisinalitas.</b> ' + esc(DEV.orisinal) + '</p>' +
       '<div class="zdv-ft"><button class="btn green" type="button" id="zdvOk">Tutup</button></div></div>';
     d.addEventListener('click', e => { if (e.target === d || e.target.closest('.zdv-x') || e.target.id === 'zdvOk') tutup(); });
     document.addEventListener('keydown', esk); document.body.appendChild(d);
-    const ok = d.querySelector('#zdvOk'); if (ok) ok.focus();
+    const ok = d.querySelector('#zdvOk'); if (ok) ok.focus({ preventScroll: true });
   };
   PP.acts = PP.acts || {};
   PP.acts['zapin-dev'] = () => { try { PP.ui.close(); } catch (e) { } PP.profilPengembang(); };
+
+  /* Tombol pink "Profil" di layar pembuka → "Profil Pengembang" (profil siswa tetap lewat Masuk Siswa/Guru, avatar, dan Papan) */
+  try {
+    const baseSp = PP.screens.splash;
+    if (typeof baseSp === 'function') {
+      PP.screens.splash = function () {
+        const r = baseSp.apply(this, arguments);
+        if (r && typeof r.html === 'string') {
+          r.html = r.html.replace(/<button class="btn purple" data-go="profil">([\s\S]*?)<\/button>/, (m, inner) => '<button class="btn purple zp-dev" data-act="zapin-dev">' + (/class="zt"/.test(inner) ? inner.replace(/(<span class="zt">)Profil(<\/span>)/, '$1Profil Pengembang$2') : 'Profil Pengembang') + '</button>');
+        }
+        return r;
+      };
+    }
+  } catch (e) { }
 
   /* tombol "Profil Pengembang" di jendela Tentang ZAPIN, Lembar Identitas, dan Pengaturan */
   function pasang() {
