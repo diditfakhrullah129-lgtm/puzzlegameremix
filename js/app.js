@@ -325,6 +325,7 @@
         <div class="sp-main">
           <p class="sp-tag"><b>Zona Belajar Mandiri</b><span class="sp-jawi" lang="ms-Arab" dir="rtl">زونا بلاجر ماندیري</span><span class="sp-t2">Aplikasi Digital Pythagoras Interaktif<br>berbasis Navigasi Stasiun Rotasi</span></p>
           <h1 class="sp-logo"><span class="sr-only">ZAPIN — Zona Belajar Mandiri, Aplikasi Digital Pythagoras Interaktif berbasis Navigasi Stasiun Rotasi</span><img class="logo-img zp-emblem" src="assets/img/zapin_lambang.svg" alt="ZAPIN" draggable="false" onerror="this.onerror=null;this.src='assets/img/zapin_lambang.png'"></h1>
+          <p class="sp-kur">Teorema Pythagoras · Kurikulum Merdeka · Fase D · Kelas 8 · Bab 2</p>
           <p class="sp-sub">Zona Belajar Mandiri · Aplikasi Digital Pythagoras Interaktif · Navigasi Stasiun Rotasi</p>
           <div class="speech" id="spSpeech">Selamat datang, Ananda! 👋</div>
 
