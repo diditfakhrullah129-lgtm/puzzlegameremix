@@ -12,6 +12,7 @@
     ],
     catatan: 'Pertemuan ini menekankan pembuktian lewat puzzle dan penggunaan pada soal sederhana; bangun datar dan koordinat didalami di pertemuan berikutnya.'
   };
+  PP._cp = CP;
   const DEV = {
     nama: 'Didit Fakhrullah, S.Pd.', sekolah: 'SMPIT Ibnu Qoyyim Pekanbaru', bidang: 'Guru Matematika SMP', nuptk: '4555775676130232',
     karya: 'ZAPIN — Zona Belajar Mandiri · Aplikasi Digital Pythagoras Interaktif berbasis Navigasi Stasiun Rotasi',
@@ -71,6 +72,21 @@
         const r = baseSp.apply(this, arguments);
         if (r && typeof r.html === 'string') {
           r.html = r.html.replace(/<button class="btn purple" data-go="profil">([\s\S]*?)<\/button>/, (m, inner) => '<button class="btn purple zp-dev" data-act="zapin-dev">' + (/class="zt"/.test(inner) ? inner.replace(/(<span class="zt">)Profil(<\/span>)/, '$1Profil Pengembang$2') : 'Profil Pengembang') + '</button>');
+        }
+        return r;
+      };
+    }
+  } catch (e) { }
+
+  /* Tombol kuning "Prestasi" di layar pembuka → "Capaian Pembelajaran" (layar Prestasi/Nilai tetap lewat dock "Nilai") */
+  try {
+    const baseSp2 = PP.screens.splash;
+    if (typeof baseSp2 === 'function') {
+      const ICO = '<span class="zi"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="#fff" stroke="#10181c" stroke-width="2"/><circle cx="16" cy="16" r="8" fill="#ff5a4f"/><circle cx="16" cy="16" r="4.5" fill="#fff"/><circle cx="16" cy="16" r="2" fill="#ff5a4f"/><path d="M16 16 L27 5 M23 4 L28 4 L28 9" fill="none" stroke="#ffd23f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+      PP.screens.splash = function () {
+        const r = baseSp2.apply(this, arguments);
+        if (r && typeof r.html === 'string') {
+          r.html = r.html.replace(/<button class="btn gold" data-go="nilai">([\s\S]*?)<\/button>/, '<button class="btn gold zp-dev" data-go="capaian">' + ICO + '<span class="zt">Capaian Pembelajaran</span></button>');
         }
         return r;
       };
