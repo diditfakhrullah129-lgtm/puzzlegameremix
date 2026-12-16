@@ -84,3 +84,7 @@ body .sp-main .sp-sub { display: none !important; } /* sudah ada .sp-tag di atas
 .sp-owl img { animation: owBob 1.3s ease-in-out infinite; }
 @keyframes owBob { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
 @media (prefers-reduced-motion: reduce) { .sp-owl img { animation: none; } }
+
+/* keterangan kecil di bawah logo */
+.sp-kur { display: block !important; margin: 2px auto 0; max-width: 94vw; text-align: center; font: 800 clamp(.5rem, 1.5vh, .72rem)/1.2 Nunito, system-ui, sans-serif; letter-spacing: .3px; color: #fff; text-shadow: 0 1px 0 #4A0A18, 0 0 6px rgba(0,0,0,.55); text-wrap: balance; }
+@media (max-width: 420px) { .sp-kur { font-size: .54rem; } }
