@@ -196,3 +196,10 @@
 .jb-pbody { min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; padding: 4px 6px 2px; margin: 0 -6px; }
 .jb-panel h3 { flex: none; }
 @media (min-width: 701px) { .jb[data-step="3"] .jb-stage { grid-template-columns: minmax(0, 1fr) minmax(240px, 1.7fr) minmax(0, 1fr); } .jb[data-step="3"] .jb-stagebox { gap: 10px; } }
+
+/* tombol Mulai Petualangan: turun dari karakter + berdenyut */
+.jb-mid:has(.jb-go) { gap: 8px; }
+.jb-mid .jb-hero { margin-bottom: 6px; }
+.jb-mid .jb-go { margin-top: 18px; animation: jbGoPulse 1.25s ease-in-out infinite; position: relative; z-index: 2; }
+@keyframes jbGoPulse { 0%,100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,210,63,.75), 0 5px 0 rgba(0,0,0,.3); } 50% { transform: scale(1.07); box-shadow: 0 0 0 14px rgba(255,210,63,0), 0 5px 0 rgba(0,0,0,.3); } }
+@media (prefers-reduced-motion: reduce) { .jb-mid .jb-go { animation: none !important; } }

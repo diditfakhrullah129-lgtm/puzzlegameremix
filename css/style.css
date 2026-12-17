@@ -2270,3 +2270,7 @@ h1, h2, h3, h4 { font-weight: 900; letter-spacing: 0; }
 /* karakter layar awal: berdiri di samping kotak kode, tidak tertutup deretan tombol */
 @media (min-width: 1000px) and (min-height: 621px) { .d-char { bottom: clamp(170px, 29vh, 260px); height: clamp(120px, 24vh, 210px); z-index: 2; } .d-teacher { left: 15%; } .d-player { right: 15%; } }
 @media (min-width: 761px) and (max-width: 999px) { .d-char { display: none; } }
+
+/* joystik lebih besar di HP */
+@media (max-width: 700px) { .x-joy { width: clamp(150px, 40vw, 190px); left: calc(10px + env(safe-area-inset-left, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); } .x-joy i { width: 48%; height: 48%; } }
+@media (max-height: 480px) and (orientation: landscape) { .x-joy { width: clamp(124px, 36vh, 150px); } .x-act { width: 76px; } }
