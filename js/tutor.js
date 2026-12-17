@@ -128,9 +128,9 @@
       }
     }
     /* Layar kecil (HP): tak ada tempat kosong → tetap tampil di kiri-bawah, lebih kecil. Video tidak bisa diklik, jadi tidak mengganggu tombol. */
-    if (W < 900 || H < 520) {
-      const por = H > W, up = wide ? 34 : 0;
-      const w = Math.round(wide ? Math.max(150, Math.min(por ? 0.58 * W : 0.34 * W, 0.46 * H * ratio, 300)) : Math.max(120, Math.min(por ? 0.42 * W : 0.24 * W, 0.4 * H, 200))), h = w / ratio;
+    if (W < 900 || H < 520 || wide) {                     // video berukuran penuh (mis. tutor7 'Kode Ruangan') TIDAK boleh dilewati: tampil kiri-bawah walau layar ramai
+      const por = H > W, up = wide ? 34 : 0, big = W >= 900 && H >= 520;
+      const w = Math.round(wide ? Math.max(150, Math.min(por ? 0.58 * W : 0.34 * W, 0.46 * H * ratio, big ? 400 : 300)) : Math.max(120, Math.min(por ? 0.42 * W : 0.24 * W, 0.4 * H, 200))), h = w / ratio;
       box.style.setProperty('--w', w + 'px'); box.style.width = w + 'px'; box.style.aspectRatio = String(ratio); box.classList.toggle('wide', wide);
       const dk = document.querySelector('#dock'), dx = (!por && dk && dk.offsetWidth > 0 && dk.offsetWidth < 90) ? dk.offsetWidth : 0;   // HP mendatar: jangan menutupi dock kiri
       box.style.left = dx + 'px'; box.style.top = Math.max(up, Math.round(H - h)) + 'px';
