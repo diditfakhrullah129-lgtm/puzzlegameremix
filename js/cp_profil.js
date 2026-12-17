@@ -64,6 +64,8 @@
       '<div class="zdv-top"><img src="assets/img/zapin_lambang.png" alt="" draggable="false"><div class="zdv-id"><div class="zdv-k">Profil Pengembang</div><h2>' + esc(DEV.nama) + '</h2>' +
       '<div class="zdv-tags"><span>📐 Mengajar: Teorema Pythagoras · Kelas VIII</span><span>🎓 Mata pelajaran: Matematika</span><span>🏫 ' + esc(DEV.sekolah) + '</span></div></div></div>' +
       '<div class="zdv-h">Di balik ZAPIN</div><div class="zdv-grid">' + KRD.map((k, i) => '<div class="zdv-c" style="--i:' + i + '"><span class="zdv-e" aria-hidden="true">' + k[0] + '</span><div><b>' + esc(k[1]) + '</b><small>' + esc(k[2]) + '</small></div></div>').join('') + '</div>' +
+      '<div class="zdv-ins"><div class="zdv-logos"><figure><img src="assets/img/inspirasi/rumahpendidikan.png" alt="Rumah Pendidikan" draggable="false"></figure><figure><img src="assets/img/inspirasi/prodigy.png" alt="Prodigy Math" draggable="false"></figure><figure><img src="assets/img/inspirasi/geogebra.png" alt="GeoGebra" draggable="false"></figure></div>' +
+      '<p><b>Terinspirasi dari</b> platform resmi <em>Rumah Pendidikan</em>. Aplikasi Android yang dijadikan referensi: <em>Prodigy Math</em> dan <em>GeoGebra</em>. Seluruh logo adalah milik pemiliknya masing-masing.</p></div>' +
       '<div class="zdv-ft"><button class="btn green" type="button" id="zdvOk">Tutup</button></div></div>';
     d.addEventListener('click', e => { if (e.target === d || e.target.closest('.zdv-x') || e.target.id === 'zdvOk') tutup(); });
     document.addEventListener('keydown', esk); document.body.appendChild(d);
