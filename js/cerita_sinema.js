@@ -71,12 +71,52 @@
     return B;
   }
 
+
+  /* ---- gambar vektor (SVG) beranimasi: Hoot & pepohonan; menggantikan gambar tempelan ---- */
+  const OWL_SVG = `<svg class="hoot" viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hoot, burung hantu">
+    <defs><radialGradient id="hfb" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#c98a52"/><stop offset="1" stop-color="#8a5028"/></radialGradient>
+    <linearGradient id="hfw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8683a"/><stop offset="1" stop-color="#6e3d1a"/></linearGradient>
+    <radialGradient id="hfe" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffe9b8"/></radialGradient></defs>
+    <ellipse cx="60" cy="123" rx="30" ry="5" fill="#0003"/>
+    <g class="h-tail"><path d="M46 104 L40 124 L52 118 L60 126 L68 118 L80 124 L74 104Z" fill="#6e3d1a"/></g>
+    <g class="h-body"><ellipse cx="60" cy="78" rx="35" ry="40" fill="url(#hfb)" stroke="#5e3a16" stroke-width="3"/>
+      <ellipse cx="60" cy="88" rx="22" ry="28" fill="#f6dcae"/>
+      <g fill="none" stroke="#c99a5a" stroke-width="2" stroke-linecap="round"><path d="M48 76q4 4 8 0M60 76q4 4 8 0M52 90q4 4 8 0M64 90q4 4 8 0M48 102q4 4 8 0M60 102q4 4 8 0"/></g>
+      <g fill="#f0a02a" stroke="#8a5a14" stroke-width="2"><path d="M44 118l-3 6h6zM50 120l-2 6h6zM76 118l3 6h-6zM70 120l2 6h-6z"/></g>
+    </g>
+    <g class="h-wl"><path d="M28 62C14 72 12 100 26 112C36 104 40 82 36 62Z" fill="url(#hfw)" stroke="#5e3a16" stroke-width="3" stroke-linejoin="round"/><path d="M24 80q-3 12 3 22" fill="none" stroke="#4a2810" stroke-width="2" opacity=".5"/></g>
+    <g class="h-wr"><path d="M92 62C106 72 108 100 94 112C84 104 80 82 84 62Z" fill="url(#hfw)" stroke="#5e3a16" stroke-width="3" stroke-linejoin="round"/><path d="M96 80q3 12-3 22" fill="none" stroke="#4a2810" stroke-width="2" opacity=".5"/></g>
+    <g class="h-head"><path d="M30 40Q30 14 60 14Q90 14 90 40Q90 58 60 58Q30 58 30 40Z" fill="url(#hfb)" stroke="#5e3a16" stroke-width="3"/>
+      <path d="M33 22L28 8L44 17ZM87 22L92 8L76 17Z" fill="#8a5028" stroke="#5e3a16" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="46" cy="38" r="13" fill="url(#hfe)" stroke="#5e3a16" stroke-width="2.5"/><circle cx="74" cy="38" r="13" fill="url(#hfe)" stroke="#5e3a16" stroke-width="2.5"/>
+      <g class="h-eyes"><circle cx="47" cy="39" r="6.5" fill="#2a1608"/><circle cx="73" cy="39" r="6.5" fill="#2a1608"/><circle cx="49.5" cy="36.5" r="2.2" fill="#fff"/><circle cx="75.5" cy="36.5" r="2.2" fill="#fff"/></g>
+      <g class="h-lids"><rect x="32" y="24" width="28" height="26" rx="13" fill="#a8683a"/><rect x="60" y="24" width="28" height="26" rx="13" fill="#a8683a"/></g>
+      <g fill="none" stroke="#3a2012" stroke-width="2.4"><circle cx="46" cy="38" r="15.5"/><circle cx="74" cy="38" r="15.5"/><path d="M61.5 38h-3"/></g>
+      <path d="M60 44L54 53H66Z" fill="#f2a81c" stroke="#8a5a14" stroke-width="2" stroke-linejoin="round"/>
+      <g class="h-cap"><path d="M26 18L60 6L94 18L60 30Z" fill="#26324f" stroke="#141c33" stroke-width="2.5" stroke-linejoin="round"/><path d="M42 24v10Q60 42 78 34V24L60 30Z" fill="#1d2640"/><path d="M60 18L88 20V32" fill="none" stroke="#f2c230" stroke-width="2.2"/><circle cx="88" cy="34" r="3.2" fill="#f2c230"/></g>
+    </g></svg>`;
+  const TREE = (a, b, c) => `<svg class="pr pr-tree ${c}" viewBox="0 0 110 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <g class="zt-sway"><path d="M48 148Q50 110 46 80H64Q60 110 66 148Z" fill="#8a5a2b" stroke="#5e3a16" stroke-width="3" stroke-linejoin="round"/><path d="M55 112L40 94M57 100L72 84" stroke="#5e3a16" stroke-width="5" stroke-linecap="round"/>
+      <g class="zt-lv"><circle cx="30" cy="70" r="26" fill="${b}" stroke="#2f7a2a" stroke-width="3"/><circle cx="80" cy="68" r="27" fill="${b}" stroke="#2f7a2a" stroke-width="3"/><circle cx="55" cy="44" r="32" fill="${a}" stroke="#2f7a2a" stroke-width="3"/><circle cx="55" cy="76" r="28" fill="${a}" stroke="#2f7a2a" stroke-width="3"/>
+      <circle cx="44" cy="34" r="9" fill="#fff" opacity=".22"/><circle cx="68" cy="60" r="6" fill="#fff" opacity=".16"/><circle cx="24" cy="64" r="5" fill="#fff" opacity=".16"/>
+      <circle cx="38" cy="56" r="3.2" fill="#ff5a5a"/><circle cx="72" cy="40" r="3.2" fill="#ff5a5a"/><circle cx="58" cy="86" r="3.2" fill="#ff5a5a"/></g></g></svg>`;
+  const BUSH = `<svg class="pr pr-bush" viewBox="0 0 100 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g class="zt-sway2"><circle cx="26" cy="38" r="20" fill="#59b84a" stroke="#2f7a2a" stroke-width="3"/><circle cx="72" cy="38" r="22" fill="#59b84a" stroke="#2f7a2a" stroke-width="3"/><circle cx="50" cy="30" r="26" fill="#6fd05a" stroke="#2f7a2a" stroke-width="3"/><circle cx="40" cy="22" r="6" fill="#fff" opacity=".2"/><circle cx="58" cy="36" r="3" fill="#ff7aa8"/><circle cx="34" cy="40" r="3" fill="#ffd34a"/><circle cx="70" cy="28" r="3" fill="#ff7aa8"/></g></svg>`;
+
+  const SCHOOL = `<svg class="pr pr-school" viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="szw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d0"/><stop offset="1" stop-color="#f0cf8e"/></linearGradient></defs>
+    <rect x="14" y="62" width="192" height="84" rx="4" fill="url(#szw)" stroke="#8a5a2b" stroke-width="3"/>
+    <path d="M6 66L110 28L214 66Z" fill="#d2483b" stroke="#8a2a20" stroke-width="3" stroke-linejoin="round"/><path d="M30 60L110 33L190 60" fill="none" stroke="#ff8c7a" stroke-width="2" opacity=".6"/>
+    <rect x="86" y="6" width="48" height="50" rx="3" fill="url(#szw)" stroke="#8a5a2b" stroke-width="3"/><path d="M80 10L110 -4L140 10Z" fill="#d2483b" stroke="#8a2a20" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="110" cy="30" r="14" fill="#fff" stroke="#8a5a2b" stroke-width="3"/><path class="sz-h" d="M110 30V20" stroke="#3a2012" stroke-width="2.4" stroke-linecap="round"/><path d="M110 30L117 33" stroke="#3a2012" stroke-width="2.4" stroke-linecap="round"/>
+    <g fill="#8fd3ff" stroke="#8a5a2b" stroke-width="2.5"><rect x="26" y="78" width="26" height="28" rx="2"/><rect x="64" y="78" width="26" height="28" rx="2"/><rect x="130" y="78" width="26" height="28" rx="2"/><rect x="168" y="78" width="26" height="28" rx="2"/></g>
+    <g stroke="#8a5a2b" stroke-width="2"><path d="M39 78v28M26 92h26M77 78v28M64 92h26M143 78v28M130 92h26M181 78v28M168 92h26"/></g>
+    <rect x="96" y="96" width="28" height="50" rx="3" fill="#a8683a" stroke="#5e3a16" stroke-width="3"/><circle cx="118" cy="122" r="2.2" fill="#ffd34a"/>
+    <rect x="8" y="142" width="204" height="6" rx="3" fill="#b9a678" stroke="#8a5a2b" stroke-width="2"/></svg>`;
   const DIDIT = () => (PP.Rafi && PP.Rafi.body) ? PP.Rafi.body() : '';
   const DHEAD = () => (PP.Rafi && PP.Rafi.head) ? PP.Rafi.head() : '';
   const bg = {
     halaman: `<i class="sk"></i><i class="sun"></i><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><i class="hl h1"></i><i class="hl h2"></i>
-      <img class="pr pr-school" src="assets/img/school.png" alt=""><img class="pr pr-tree t1" src="assets/img/tree_a.png" alt=""><img class="pr pr-tree t2" src="assets/img/tree_b.png" alt="">
-      <i class="gr"></i><i class="pth"></i><img class="pr pr-fence" src="assets/img/new/fence.png" alt=""><img class="pr pr-fl" src="assets/img/new/flowers.png" alt=""><img class="pr pr-bush" src="assets/img/bush_a.png" alt="">`,
+      ${SCHOOL}${TREE("#5cc24a","#47a63a","t1")}${TREE("#74d35a","#55b848","t2")}
+      <i class="gr"></i><i class="pth"></i><img class="pr pr-fence" src="assets/img/new/fence.png" alt=""><img class="pr pr-fl" src="assets/img/new/flowers.png" alt="">${BUSH}`,
     kelas: `<i class="wall"></i><i class="wain"></i><i class="win"><b></b></i><i class="clock"></i><i class="shelf"></i><i class="flr"></i><i class="rug"></i><img class="pr pr-plant" src="assets/img/new/bush_b.png" alt="">`,
     perpus: `<i class="wall"></i><i class="books"></i><i class="glow"></i><i class="flr"></i><i class="rug"></i><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i>`
   };
@@ -86,7 +126,7 @@
       <div class="cs-bg"></div>
       <div class="cs-board"><div class="cs-bd" aria-live="polite"></div><i class="cs-chalk"></i></div>
       <div class="cs-char cs-didit"><span class="cs-tag">Didit</span><div class="cs-fig pose-wave">${DIDIT()}</div></div>
-      <div class="cs-char cs-owl"><span class="cs-tag">${OWL.name}</span><img class="cs-fig" src="${OWL.img}" alt="Hoot, burung hantu"></div>
+      <div class="cs-char cs-owl"><span class="cs-tag">${OWL.name}</span><div class="cs-fig">${OWL_SVG}</div></div>
       <div class="cs-chap"><span></span></div>
       <div class="cs-fade"></div>
     </div>
@@ -126,7 +166,7 @@
         didit.classList.toggle('on', b.who === 'didit'); owl.classList.toggle('on', b.who === 'owl');
         fig.className = 'cs-fig pose-' + (b.pose || 'idle');
         nm.textContent = b.who === 'didit' ? 'Didit Fakhrullah' : 'Hoot si Burung Hantu';
-        por.innerHTML = b.who === 'didit' ? DHEAD() : '<img src="' + OWL.img + '" alt="">';
+        por.innerHTML = b.who === 'didit' ? DHEAD() : OWL_SVG;
         if (b.b) { lastB = b.b; const svg = typeof b.b === 'function' ? b.b() : b.b; bd.classList.remove('swap'); void bd.offsetWidth; bd.innerHTML = svg; bd.classList.add('swap'); }
         else if (!b.keep) { bd.innerHTML = ''; }
         el.classList.toggle('has-board', b.sc !== 'halaman' && !!bd.innerHTML);

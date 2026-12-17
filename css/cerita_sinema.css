@@ -97,3 +97,45 @@
 @media (max-height:700px){.cs-por{display:none}.cs-dlg{grid-template-columns:1fr}.cs-count{display:none}.cs{gap:6px}}
 .book-card:has(.slide-pg:not([hidden]) .cs) .bk-head{display:none}
 .book-card:has(.slide-pg:not([hidden]) .cs) .bk-foot{display:none}
+
+/* ===== Hoot & pohon vektor beranimasi ===== */
+.cs-owl .cs-fig{height:24cqh;width:calc(24cqh * .92);animation:csFloat 2.2s ease-in-out infinite}
+.cs-owl .hoot{display:block;width:100%;height:100%;overflow:visible}
+.hoot .h-head{transform-origin:60px 58px;animation:hHead 4s ease-in-out infinite}
+.hoot .h-wl{transform-origin:34px 66px;animation:hWl 3.2s ease-in-out infinite}.hoot .h-wr{transform-origin:86px 66px;animation:hWr 3.2s ease-in-out infinite}
+.hoot .h-lids{transform-box:fill-box;transform-origin:50% 0;animation:hBlink 4.6s infinite}
+.hoot .h-eyes{animation:hLook 6s ease-in-out infinite}
+.hoot .h-tail{transform-origin:60px 104px;animation:hTail 2.2s ease-in-out infinite}
+.cs-owl.talk .hoot .h-wl{animation:hWlT .35s ease-in-out infinite}.cs-owl.talk .hoot .h-wr{animation:hWrT .35s ease-in-out infinite}
+@keyframes hHead{0%,100%{transform:rotate(0)}30%{transform:rotate(-4deg)}65%{transform:rotate(4deg)}}
+@keyframes hWl{0%,100%{transform:rotate(0)}50%{transform:rotate(7deg)}}@keyframes hWr{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
+@keyframes hWlT{50%{transform:rotate(-22deg)}}@keyframes hWrT{50%{transform:rotate(22deg)}}
+@keyframes hBlink{0%,92%,100%{transform:scaleY(0)}95%,97%{transform:scaleY(1)}}
+@keyframes hLook{0%,100%{transform:translateX(0)}35%{transform:translateX(-2px)}70%{transform:translateX(2px)}}
+@keyframes hTail{50%{transform:rotate(5deg)}}
+.cs-por-in .hoot{width:100%;height:100%}
+.bg-halaman .pr-tree{width:auto}.bg-halaman svg.pr{filter:drop-shadow(0 3px 2px #0003)}
+.zt-sway{transform-box:view-box;transform-origin:55px 148px;animation:ztSway 5s ease-in-out infinite alternate}.bg-halaman .t2 .zt-sway{animation-duration:6.4s;animation-delay:-2s}
+.zt-sway2{transform-box:view-box;transform-origin:50px 60px;animation:ztSway 3.6s ease-in-out infinite alternate}
+.zt-lv{transform-box:view-box;transform-origin:55px 70px;animation:ztLv 3.4s ease-in-out infinite alternate}
+@keyframes ztSway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}@keyframes ztLv{from{transform:scale(1)}to{transform:scale(1.035,.985)}}
+/* HP potret: ukuran memakai lebar panggung supaya tidak saling menimpa */
+@media (max-width:700px) and (max-aspect-ratio:1/1){
+  .cs-owl .cs-fig{height:auto;width:20cqw}
+  .cs[data-sc=halaman] .pr-school{left:-3cqw;bottom:24cqh;height:auto;width:50cqw}
+  .cs[data-sc=halaman] .t1{right:-5cqw;bottom:22cqh;height:auto;width:36cqw}
+  .cs[data-sc=halaman] .t2{display:none}
+  .cs[data-sc=halaman] .pr-fence{right:34cqw;bottom:14cqh;height:auto;width:26cqw}
+  .cs[data-sc=halaman] .pr-bush{right:-2cqw;bottom:9cqh;height:auto;width:24cqw}
+  .cs[data-sc=halaman] .pr-fl{left:2cqw;bottom:3cqh;height:auto;width:20cqw}
+  .cs[data-sc=halaman] .cs-didit{left:6cqw;bottom:7cqh}
+  .cs[data-sc=halaman] .cs-didit .cs-fig{height:40cqh;width:calc(40cqh * .632)}
+  .cs[data-sc=halaman] .cs-owl{left:auto;right:6cqw;bottom:50cqh}
+  .cs[data-sc=kelas] .cs-owl,.cs[data-sc=perpus] .cs-owl{left:auto;right:3cqw;bottom:5cqh}
+  .cs-board{width:88cqw;left:50%;transform:translate(-50%,-130%)}.cs.has-board .cs-board{transform:translate(-50%,0)}
+  .cs-tag{font-size:10px;padding:0 7px}
+}
+
+.sz-h{transform-box:view-box;transform-origin:110px 30px;animation:szH 24s linear infinite}@keyframes szH{to{transform:rotate(360deg)}}
+.bg-halaman svg.pr-school{width:auto}
+@media (max-width:700px) and (max-aspect-ratio:1/1){.cs-owl .cs-fig{width:24cqw}}
