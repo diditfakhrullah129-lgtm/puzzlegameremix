@@ -20,7 +20,7 @@
   const WIDE = { 3: 1, 4: 1, 7: 1, 8: 1 }, RATIO_WIDE = 960 / 544;   // video berukuran penuh: karakter + papan info
   const src = n => BASE + 'tutor' + n + '.webm';
   const played = {};
-  let box, vid, cur = null, queue = [], gen = 0, needUnmute = false, alphaChecked = false, alphaOk = true, curN = 1, deb = 0, last = null;
+  let box, vid, cur = null, queue = [], gen = 0, needUnmute = false, alphaChecked = false, alphaOk = true, curN = 1, deb = 0, last = null, retried = 0;
 
   /* Ukuran kecil & menyesuaikan layar: lebar kotak 190–360px (maks 26% lebar / 46% tinggi layar).
      Karakter di dalam video ada di tengah-kiri bingkai, jadi kotak digeser sedikit ke kiri agar karakter menempel di tepi.
@@ -37,20 +37,38 @@
   @keyframes ppSnd{50%{transform:translateY(-3px)}}
   @media print{#ppTutor{display:none!important}}`;
 
+  /* Elemen <video> BARU untuk setiap klip: di banyak HP Android, mengganti src dan ukuran video (640x360 → 960x544) pada elemen yang sama
+     membuat decoder gagal diam-diam, sehingga klip berukuran penuh (tutor7) terlewati. Elemen baru = decoder baru. */
+  function mkVid() {
+    const v = document.createElement('video');
+    v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.disablePictureInPicture = true;
+    v.addEventListener('ended', () => { if (v === vid) next(); });
+    v.addEventListener('error', () => {
+      if (v !== vid) return;
+      try { console.warn('PPTutor: video gagal dimuat →', v.currentSrc || v.src); } catch (e) { }
+      if (retried !== curN && curN) { retried = curN; swapVid(); vid.src = src(curN) + '?r=1'; play(); return; }   // coba sekali lagi dengan elemen baru
+      next();
+    });
+    v.addEventListener('playing', () => { if (v !== vid) return; duck(!vid.muted); if (!alphaChecked) { alphaChecked = true; setTimeout(testAlpha, 300); } setTimeout(prefetch, 1200); });
+    v.addEventListener('pause', () => { if (v === vid) duck(false); });
+    return v;
+  }
+  function swapVid() {
+    const old = vid, nv = mkVid(); nv.muted = old ? old.muted : false;
+    if (old && old.parentNode) old.parentNode.replaceChild(nv, old); else box.insertBefore(nv, box.firstChild);
+    vid = nv;
+    if (old) { try { old.pause(); old.removeAttribute('src'); old.load(); } catch (e) { } }
+  }
+
   function build() {
     if (box) return;
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     box = document.createElement('div'); box.id = 'ppTutor'; box.setAttribute('aria-hidden', 'true');
-    vid = document.createElement('video');
-    vid.playsInline = true; vid.setAttribute('playsinline', ''); vid.preload = 'auto'; vid.disablePictureInPicture = true;
+    vid = mkVid();
     const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Lewati ✕'; b.setAttribute('aria-label', 'Lewati video tutor');
     b.onclick = () => stop();
     const sn = document.createElement('span'); sn.className = 'snd'; sn.textContent = '🔊 Ketuk layar untuk suara';
     box.append(vid, b, sn); document.body.appendChild(box);
-    vid.addEventListener('ended', next);
-    vid.addEventListener('error', () => { try { console.warn('PPTutor: video gagal dimuat →', vid.currentSrc || vid.src); } catch (e) { } next(); });
-    vid.addEventListener('playing', () => { duck(!vid.muted); if (!alphaChecked) { alphaChecked = true; setTimeout(testAlpha, 300); } setTimeout(prefetch, 1200); });
-    vid.addEventListener('pause', () => duck(false));
     document.addEventListener('visibilitychange', () => { if (document.hidden) vid.pause(); else if (box.classList.contains('on')) vid.play().catch(() => { }); });
     /* Peramban melarang suara otomatis sebelum pengguna menyentuh layar. Kalau klip pembuka tadi terpaksa diputar TANPA suara,
        maka pada sentuhan pertama klip diulang dari awal dengan suara, supaya penjelasan guru tetap terdengar. */
@@ -175,7 +193,7 @@
     while (queue.length) {
       const n = queue.shift();
       if (!place(n)) continue;                       // tidak muat di layar ini → lewati, lanjut video berikutnya
-      curN = n; vid.src = src(n); box.classList.add('on'); play(); return;
+      retried = 0; curN = n; swapVid(); vid.src = src(n); box.classList.add('on'); play(); return;
     }
     stop();
   }
