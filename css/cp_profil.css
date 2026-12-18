@@ -73,3 +73,8 @@
 @media (max-width: 560px) { .zdv-logos figure { width: 36px; height: 36px; border-radius: 9px; } .zdv-ins { padding: 4px 8px; gap: 7px; } .zdv-ins p { font-size: .64rem; line-height: 1.22; } }
 @media (max-height: 480px) and (orientation: landscape) { .zdv-ins { margin-top: 3px; padding: 2px 6px; gap: 6px; border-width: 2px; } .zdv-logos figure { width: 26px; height: 26px; border-radius: 7px; border-width: 1.5px; } .zdv-ins p { font-size: .54rem; line-height: 1.15; } }
 @media (prefers-reduced-motion: reduce) { .zdv-ins, .zdv-logos figure { animation: none !important; } }
+
+/* 9 kartu "Di balik ZAPIN": tetap satu layar tanpa gulir */
+@media (max-width: 560px) { .zdv-grid { grid-template-columns: 1fr 1fr; gap: 4px; } .zdv-c { padding: 3px 6px; gap: 5px; border-width: 2px; } .zdv-e { width: 22px; height: 22px; border-radius: 7px; border-width: 1.5px; } .zdv-e svg { width: 17px; height: 17px; } .zdv-c b { font-size: .66rem; line-height: 1.1; } .zdv-c small { font-size: .56rem; line-height: 1.15; } .zdv-box { padding: 10px 10px 8px; } .zdv-h { margin: 4px 0 3px; } .zdv-ins { margin-top: 4px; } }
+@media (max-height: 480px) and (orientation: landscape) { .zdv-grid { grid-template-columns: repeat(4, 1fr); } .zdv-c:last-child { grid-column: span 2; } .zdv-c b { font-size: .58rem; } .zdv-c small { font-size: .5rem; line-height: 1.1; } .zdv-e svg { width: 15px; height: 15px; } }
+.zdv-e svg { display: block; }
