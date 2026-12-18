@@ -121,8 +121,20 @@
 
   /* ---------- selesai → tombol Mulai ---------- */
   let entered = false;
+  /* aplikasi dianggap siap bila semua skrip sudah jalan dan layar pertama sudah tergambar */
+  const appUp = () => D.readyState === 'complete' && !D.querySelector('#app > .loading') && !!D.querySelector('#app > *');
+  function whenApp(fn) {
+    const t0 = Date.now();
+    (function chk() { if (appUp() || Date.now() - t0 > 25000) fn(); else setTimeout(chk, 80); })();
+  }
+  let skipWait = false;
   function enter() {
-    if (entered) return; entered = true;
+    if (entered) return;
+    if (!appUp()) {                      // jangan buka layar kosong: tunggu aplikasi selesai dimuat
+      if (skipWait) return; skipWait = true; { clearInterval(msgTimer); say('Menyiapkan petualangan…'); }
+      whenApp(() => { skipWait = false; enter(); }); return;
+    }
+    entered = true;
     clearInterval(msgTimer); finished = true; target = 100;
     try { window.PPAudio && PPAudio.unlock && PPAudio.unlock(); } catch (e) { }   // ketukan ini membuka kunci suara
     ov.classList.add('pl-out');
@@ -177,7 +189,7 @@
     const t0 = Date.now(), MINMS = 1200;
     let list = null;
     try { const r = await fetch('pp-assets.json', { cache: 'no-store' }); if (r.ok) list = await r.json(); } catch (e) { }
-    if (!list) { await new Promise(ok => setTimeout(ok, 600)); ready(); return; }      // tanpa daftar: langsung siap
+    if (!list) { await new Promise(ok => setTimeout(ok, 600)); whenApp(ready); return; }      // tanpa daftar: langsung siap
 
     const all = (list.assets || []).concat(list.bgm || []);
     const isA = p =>
@@ -193,6 +205,7 @@
     let got = 0;
     await runQueue(A, 4, n => { got += n; target = Math.min(99, got / total * 100); });
     const wait = MINMS - (Date.now() - t0); if (wait > 0) await new Promise(ok => setTimeout(ok, wait));
-    ready();
-  })().catch(() => ready());
+    if (!appUp()) { { clearInterval(msgTimer); say('Menyiapkan petualangan…'); } target = 99; }
+    whenApp(ready);
+  })().catch(() => whenApp(ready));
 })();
