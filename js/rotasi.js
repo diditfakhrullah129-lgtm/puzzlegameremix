@@ -79,7 +79,7 @@
   const act = {
     start: d => { d.run = { on: true, s: Date.now(), a: d.run.a }; },
     pause: d => { d.run = { on: false, s: 0, a: elapsed(d) }; },
-    reset: d => { d.run = { on: false, s: 0, a: 0 }; },
+    reset: d => { d.run = { on: false, s: 0, a: 0 }; Object.keys(warned2).forEach(q => delete warned2[q]); },
     next: d => { const x = state(d); d.run = { on: d.run.on, s: d.run.on ? Date.now() : 0, a: Math.min((x.rd + 1) * durMs(d), x.S * durMs(d)) }; },
     prev: d => { const x = state(d); d.run = { on: d.run.on, s: d.run.on ? Date.now() : 0, a: Math.max(0, (x.rd - 1) * durMs(d)) }; }
   };
@@ -98,6 +98,19 @@
     return Object.keys(ros).filter(id => ros[id] && typeof ros[id].n === 'string').map(id => ({ n: ros[id].n, o: +ros[id].o || 0 })).sort((a, b) => a.o - b.o || a.n.localeCompare(b.n)).map(x => x.n);
   };
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+
+  /* stasiun kembar (nama atau tujuan sama) membuat rotasi tampak mengulang di tempat yang sama */
+  const dupSt = d => { const o = []; d.st.forEach((a, i) => d.st.forEach((b, j) => { if (j > i && ((a.n || '').trim().toLowerCase() === (b.n || '').trim().toLowerCase() || (a.r && a.r === b.r && /puzzle_stasiun|misi_mandiri|lkpd_detektif/.test(a.r)))) o.push(a.i + ' dan ' + b.i); })); return o; };
+  const dupNote = d => { const x = dupSt(d); return x.length ? `<p class="err" style="margin:6px 0">⚠ Stasiun ${x.join(', ')} memakai nama/tujuan yang sama, jadi di jadwal tampak mengulang tempat yang sama. Ubah nama atau tujuan salah satunya, lalu tekan Simpan.</p>` : ''; };
+  /* peringatan sisa 2 menit: bunyi bel + suara, sekali per rotasi */
+  const warned2 = {};
+  const warn2 = (key, d, x, cb) => {
+    if (!d || !x.started || x.done || !d.run.on || x.left > 120000 || x.left <= 0 || durMs(d) <= 150000) return;
+    const id = key + '|' + x.rd; if (warned2[id]) return; warned2[id] = 1;
+    beep(4);
+    try { if (window.speechSynthesis && !(window.PPAudio && PPAudio.set && PPAudio.set.master === false)) { const u = new SpeechSynthesisUtterance('Perhatian. Waktu rotasi tersisa dua menit.'); u.lang = 'id-ID'; u.rate = 0.95; setTimeout(() => speechSynthesis.speak(u), 900); } } catch (e) { }
+    try { cb && cb(); } catch (e) { }
+  };
 
   /* bel sederhana (tanpa berkas audio) */
   let ac = null;
@@ -194,15 +207,16 @@
         ${un.length ? `<div class="rt-g"><b>Belum dapat kelompok (${un.length})</b><div class="rt-chips">${un.map((n, i) => `<button class="rt-chip" data-un="${i}">${esc(n)}</button>`).join('')}</div></div>` : ''}</div>`;
     };
     const tabSta = () => `<div class="rt-row"><label class="ab-f">Jumlah stasiun<select class="rt-in" id="rtSc" style="width:100px">${[2, 3, 4, 5].map(n => `<option ${n === d.st.length ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
-      <p class="rt-note">Idealnya jumlah kelompok sama dengan jumlah stasiun${d.g.length && d.g.length !== d.st.length ? ' (sekarang ' + d.g.length + ' kelompok, ' + d.st.length + ' stasiun)' : ''}. Satu stasiun online, satu dipimpin guru, satu kolaborasi.</p>
+      ${dupNote(d)}<p class="rt-note">Idealnya jumlah kelompok sama dengan jumlah stasiun${d.g.length && d.g.length !== d.st.length ? ' (sekarang ' + d.g.length + ' kelompok, ' + d.st.length + ' stasiun)' : ''}. Satu stasiun online, satu dipimpin guru, satu kolaborasi.</p>
       <div class="rt-grid">${d.st.map((s, i) => `<div class="rt-card"><b>Stasiun ${esc(s.i)}</b>
         <label>Nama</label><input data-f="st|${i}|n" maxlength="40" value="${esc(s.n)}">
         <label>Jenis</label><select data-f="st|${i}|j">${Object.keys(JENIS).map(j => `<option value="${j}" ${j === s.j ? 'selected' : ''}>${IKON[j]} ${JENIS[j]}</option>`).join('')}</select>
         <label>Tugas siswa</label><textarea data-f="st|${i}|t" maxlength="200">${esc(s.t)}</textarea>
-        <label>Tombol langsung ke</label><select data-f="st|${i}|r">${RUTE.map(r => `<option value="${r[0]}" ${r[0] === s.r ? 'selected' : ''}>${r[1]}</option>`).join('')}</select>${s.j === 'o' && s.r !== 'misi_mandiri' ? `<button class="btn gold sm" style="margin:8px 8px 0 0" data-rt="msset" data-i="${i}">📖 Jadikan stasiun 1 (video, scan AR, materi)</button>` : ''}${s.r !== 'puzzle_stasiun' ? `<button class="btn gold sm" style="margin-top:8px" data-rt="pzset" data-i="${i}">🧩 Jadikan stasiun puzzle fisik</button>` : ''}</div>`).join('')}</div>`;
+        <label>Tombol langsung ke</label><select data-f="st|${i}|r">${RUTE.map(r => `<option value="${r[0]}" ${r[0] === s.r ? 'selected' : ''}>${r[1]}</option>`).join('')}</select>${s.j === 'o' && s.r !== 'misi_mandiri' ? `<button class="btn gold sm" style="margin:8px 8px 0 0" data-rt="msset" data-i="${i}">📖 Jadikan stasiun 1 (video, scan AR, materi)</button>` : ''}${s.r !== 'puzzle_stasiun' ? `<button class="btn gold sm" style="margin-top:8px" data-rt="pzset" data-i="${i}">🧩 Jadikan stasiun puzzle fisik</button>` : ''}</div>`).join('')}</div>
+      <div class="rt-row" style="margin-top:12px;position:sticky;bottom:0;padding:8px 0;background:linear-gradient(transparent,#e8f7e4 40%)"><button class="btn green" data-rt="svst" style="font-size:1.05rem;padding:10px 22px">💾 Simpan &amp; terapkan ke Jadwal</button><span class="small" id="rtSvMsg"></span></div>`;
     const tabJad = () => {
       const rounds = d.st.map((_, i) => i);
-      return `<div class="rt-row"><label class="ab-f">Lama tiap rotasi (menit)<input class="rt-in" type="number" id="rtDur" min="5" max="60" value="${d.dur}" style="width:110px"></label>
+      return dupNote(d) + `<div class="rt-row"><label class="ab-f">Lama tiap rotasi (menit)<input class="rt-in" type="number" id="rtDur" min="5" max="60" value="${d.dur}" style="width:110px"></label>
         <button class="btn green" data-rt="start">▶ Mulai</button><button class="btn" data-rt="pause">⏸ Jeda</button><button class="btn blue" data-rt="next">⏭ Rotasi berikutnya</button><button class="btn" data-rt="reset">↺ Ulang</button></div>
         <div class="rt-g"><b id="rtJs"></b> · <b id="rtJt" style="font-size:1.4rem"></b></div>
         <div class="rt-row"><button class="btn gold" data-rt="layar">🖥️ Buka layar kelas (IFP)</button></div>
@@ -210,7 +224,7 @@
           <p class="small" style="margin:4px 0 6px">Setelah <b>satu kelompok selesai presentasi</b>, ketuk tombol di bawah. Seluruh siswa mendapat pengingat berdenyut menuju Jelajah Dunia, dan evaluasinya berjalan sesuai waktu yang dipilih.${d.evl ? ' <b style="color:#1c7a3a">Evaluasi sedang dibuka (' + d.evl.m + ' menit).</b>' : ''}</p>
           <div class="rt-row"><label class="ab-f">Waktu evaluasi (menit)<select class="rt-in" id="rtEvm" style="width:110px">${[5, 8, 10, 12, 15, 20].map(m => `<option value="${m}" ${(d.evl ? d.evl.m : 10) === m ? 'selected' : ''}>${m} menit</option>`).join('')}</select></label>
           <button class="btn green" data-rt="evl">✅ Kelompok sudah presentasi, buka Evaluasi</button>${d.evl ? '<button class="btn" data-rt="evx">⏹ Tutup evaluasi</button>' : ''}</div></div>
-        ${d.g.length ? `<div class="rt-scroll"><table class="rt-tb"><thead><tr><th>Kelompok</th>${rounds.map(r => `<th>Rotasi ${r + 1}</th>`).join('')}</tr></thead><tbody>${d.g.map((g, gi) => `<tr><th>${esc(g.n)}</th>${rounds.map(r => { const s = stOf(d, gi, r); return `<td>${esc(s.i)} · ${esc(s.n)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>` : '<p class="err">Bagi kelompok dulu di tab Kelompok.</p>'}`;
+        ${d.g.length ? `<div class="rt-scroll"><table class="rt-tb"><thead><tr><th>Kelompok</th>${rounds.map(r => `<th>Rotasi ${r + 1}</th>`).join('')}</tr></thead><tbody>${d.g.map((g, gi) => `<tr><th>${esc(g.n)}</th>${rounds.map(r => { const s = stOf(d, gi, r); return `<td>${IKON[s.j] || ''} <b>${esc(s.i)}</b> · ${esc(s.n)}<br><span class="small">${esc(JENIS[s.j] || '')}${s.t ? ' · ' + esc(String(s.t).slice(0, 48)) + (String(s.t).length > 48 ? '…' : '') : ''}</span></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>` : '<p class="err">Bagi kelompok dulu di tab Kelompok.</p>'}`;
     };
     const avg = gid => { const v = d.st.map(s => (d.skor[gid] || {})[s.i]).filter(x => x !== undefined && x !== '' && isFinite(x)).map(Number); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : '-'; };
     const tabNil = () => d.g.length ? `<p class="rt-note">Isi nilai 0 sampai 100 untuk tiap kelompok di tiap stasiun (hasil LKPD, pengamatan di stasiun guru, dan seterusnya). Rata-ratanya muncul di Rekap Nilai, kolom Nilai Stasiun.${d.st.some(s => s.r === 'puzzle_stasiun') ? ' Nilai stasiun Puzzle terisi otomatis dari ceklis siswa (boleh diubah di sini).' : ''}${d.st.some(s => s.r === 'lkpd_detektif') ? ' Nilai stasiun LKPD Detektif terisi otomatis dari halaman LKPD Detektif.' : ''}${d.st.some(s => s.r === 'misi_mandiri') ? ' Nilai stasiun Misi Mandiri terisi otomatis dari video, scan AR, materi, dan bonus siswa.' : ''}</p>
@@ -252,7 +266,7 @@
     const body = () => tab === 'kel' ? tabKel() : tab === 'sta' ? tabSta() : tab === 'jad' ? tabJad() : tab === 'nil' ? tabNil() : tabTpl();
     const tickUI = () => {
       const js = $('#rtJs'), jt = $('#rtJt'); if (!js || !d) return; const x = state(d);
-      js.textContent = !x.started ? 'Belum dimulai' : x.done ? 'Selesai' : (d.run.on ? 'Berjalan' : 'Dijeda') + ' · Rotasi ' + (x.rd + 1) + ' dari ' + x.S; jt.textContent = fmt(x.left);
+      js.textContent = !x.started ? 'Belum dimulai' : x.done ? 'Selesai' : (d.run.on ? 'Berjalan' : 'Dijeda') + ' · Rotasi ' + (x.rd + 1) + ' dari ' + x.S; jt.textContent = fmt(x.left); warn2('g' + k, d, x, () => PP.ui.toast('⏰ Sisa waktu rotasi 2 menit'));
     };
     const draw = () => {
       clearInterval(tk);
@@ -301,6 +315,7 @@
           else if (a === 'mgadd') { if (d.g.length >= 12) return PP.ui.toast('Maksimal 12 kelompok.'); let n = d.g.length + 1; while (d.g.some(g => g.i === 'g' + n)) n++; d.g.push({ i: 'g' + n, n: 'Kelompok ' + (d.g.length + 1), m: [] }); saveSoon(); draw(); }
           else if (a === 'mgdel') { const g = d.g[+b.dataset.i]; if (g && (!g.m.length || confirm('Hapus ' + g.n + '? Anggotanya kembali ke daftar belum dapat kelompok.'))) { d.g.splice(+b.dataset.i, 1); saveSoon(); draw(); } }
           else if (a === 'mgclr') { if (confirm('Kosongkan semua kelompok?')) { d.g.forEach(g => { g.m = []; }); saveSoon(); draw(); } }
+          else if (a === 'svst') { clearTimeout(tmr); const m = $('#rtSvMsg'); if (m) m.textContent = 'Menyimpan…'; saveDoc().then(ok => { PP.ui.toast(ok ? 'Tersimpan. Jadwal sudah mengikuti pengaturan stasiun.' : 'Belum tersimpan, coba lagi.'); if (ok) { tab = 'jad'; draw(); } else if (m) m.textContent = 'Belum tersimpan'; }); }
           else if (a === 'auto') { if (!names.length) return PP.ui.toast('Daftar siswa kosong.'); auto($('#rtGn').value); }
           else if (act[a]) { if (!d.g.length && a === 'start') return PP.ui.toast('Bagi kelompok dulu.'); beep(1); act[a](d); pushRun(k, d); tickUI(); }
           else if (a === 'msset') { const i = +b.dataset.i; if (d.st[i]) { Object.assign(d.st[i], { n: 'Video, Scan AR, Materi', j: 'o', t: 'Tonton video animasi, scan AR puzzle yang sudah disediakan, lalu pelajari materi pembelajaran.', r: 'misi_mandiri' }); saveSoon(); draw(); PP.ui.toast('Stasiun ' + d.st[i].i + ' sekarang video, scan AR, dan materi.'); } }
@@ -357,6 +372,7 @@
       tB.style.width = (x.started ? Math.min(100, x.e / (x.S * durMs(d)) * 100) : 0) + '%';
       const key = x.started ? (x.done ? 'done' : x.rd) : -1;
       if (key !== last) { if (last !== -2 && x.started) { beep(3); flash(x.done ? 'SELESAI!' : 'PINDAH STASIUN!'); } last = key; grid(); }
+      warn2('l' + k, d, x, () => flash('⏰ SISA WAKTU 2 MENIT'));
     };
     const watch = () => { stop && stop(); stop = null; if (!k) return; stop = C().watch('rotasi/' + k, v => { d = norm(v); cache[k] = d; const t = $('#rtLk'); if (t) t.textContent = kLabel(k); if (!d.g.length) { const g = $('#rtGrid'); if (g) g.innerHTML = '<p class="err">Guru belum membagi kelompok.</p>'; } else { last = last === -2 ? -2 : last; grid(); } tick(); }, 2000); };
     return {
@@ -401,7 +417,7 @@
         '<h3 style="margin:10px 0 4px">Jadwal kelompokmu</h3>' + d.st.map((_, r) => { const t = stOf(d, gi, r), cls = x.started && !x.done && r === x.rd ? 'on' : (x.done || (x.started && r < x.rd)) ? 'dn' : ''; return '<div class="rt-step ' + cls + '"><span>' + (cls === 'on' ? '▶' : cls === 'dn' ? '✓' : '•') + '</span><span>Rotasi ' + (r + 1) + ': Stasiun ' + esc(t.i) + ' ' + esc(t.n) + '</span></div>'; }).join('');
     };
     const tick = () => {
-      if (!d || !d.g.length) return; const x = state(d), t = $('#stT'); if (t) t.textContent = fmt(x.left);
+      if (!d || !d.g.length) return; const x = state(d), t = $('#stT'); if (t) t.textContent = fmt(x.left); warn2('s' + k, d, x, () => PP.ui.toast('⏰ Sisa waktu rotasi 2 menit'));
       const gi = d.g.findIndex(g => g.m.some(n => sameN(n, nm()))), key = [k, gi, x.started, x.done, x.rd, JSON.stringify(d.st), JSON.stringify(d.g)].join('|');
       if (key !== sig) { const moved = sig && x.started && lastRd !== -2 && (x.rd !== lastRd || x.done); sig = key; lastRd = x.started ? x.rd : -2; draw(); const t2 = $('#stT'); if (t2) t2.textContent = fmt(x.left); if (moved) { beep(2); if (!x.done && gi >= 0) PP.ui.toast('Waktunya pindah ke Stasiun ' + stOf(d, gi, x.rd).i); } }
     };
