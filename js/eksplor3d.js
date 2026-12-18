@@ -197,12 +197,18 @@
             const can = canEditLinks(), act = activeLink();
             root.innerHTML = `${head('Atur 3D', '3d', 'Tempel kode embed Assembler agar 3D tampil langsung di aplikasi.')}<div class="x3-body scrollbox">
               ${can ? '' : `<p class="small ab-note">Tautan kelas diatur oleh guru. Kamu hanya bisa membukanya. <button class="btn sm blue" id="x3In">Masuk Guru</button></p>`}
-              <div class="x3-lk-list">${(links.length ? links : [act]).map(l => `<div class="x3-lk ${(l.a || (!links.some(z => z.a) && l === (links[0] || act))) ? 'on' : ''}"><div class="x3-lk-t"><b>${esc(l.t)}</b><span class="small muted">${esc(host(l.u))}${l.def ? ' · bawaan' : ''}</span></div>
-                <a class="btn sm gold" href="${esc(l.u)}" target="_blank" rel="noopener noreferrer">Buka</a>${can && !l.def ? `<button class="btn sm green" data-act2="use" data-id="${l.id}">${l.a ? 'Aktif ✓' : 'Jadikan aktif'}</button><button class="btn sm" data-act2="del" data-id="${l.id}" aria-label="Hapus">×</button>` : ''}</div>`).join('')}</div>
+              <div class="x3-lk-list">${X3_ITEMS.map(z => `<div class="x3-lk"><div class="x3-lk-t"><b>${esc(z.t)}</b><span class="small muted">bawaan · tampil di aplikasi</span></div><button type="button" class="btn sm gold" data-act2="view" data-id="${z.id}">Lihat</button></div>`).join('')}${links.filter(l => !X3_ITEMS.some(z => embedSrc(l.e) === embedSrc(z.e))).map(l => '').join('')}${(links.length ? links : []).map(l => `<div class="x3-lk ${(l.a || (!links.some(z => z.a) && l === (links[0] || act))) ? 'on' : ''}"><div class="x3-lk-t"><b>${esc(l.t)}</b><span class="small muted">${esc(host(l.u))}${l.def ? ' · bawaan' : ''}</span></div>
+                <button type="button" class="btn sm gold" data-act2="view" data-id="${l.id}">Lihat</button>${can && !l.def ? `<button class="btn sm green" data-act2="use" data-id="${l.id}">${l.a ? 'Aktif ✓' : 'Jadikan aktif'}</button><button class="btn sm" data-act2="del" data-id="${l.id}" aria-label="Hapus">×</button>` : ''}</div>`).join('')}</div>
               ${can ? `<form class="x3-form" id="x3F"><input id="x3T" maxlength="60" placeholder="Nama 3D (mis. 3D Teorema Pythagoras)" aria-label="Nama 3D"><input id="x3E" maxlength="800" placeholder="Tempel KODE EMBED dari Assemblr (<iframe src=...>)" aria-label="Kode embed" required><input id="x3U" type="url" inputmode="url" maxlength="300" placeholder="Tautan cadangan (opsional) https://..." aria-label="Tautan cadangan"><button class="btn green" type="submit">Simpan 3D</button></form>` : ''}
               <p class="small ab-note">${C().online() ? 'Tersimpan di server ruangan ' + esc(C().room()) + ': semua siswa melihat 3D aktif yang sama.' : 'Mode lokal: tersimpan di perangkat ini.'} Halaman 3D Nyata otomatis menampilkan 3D yang aktif.</p></div>`;
             const i = PP.$('#x3In', root); if (i) i.onclick = () => PPGuru.login(ok => ok && draw2());
             PP.$$('[data-act2]', root).forEach(b => b.onclick = async () => {
+              if (b.dataset.act2 === 'view') {
+                const bi = X3_ITEMS.find(z => z.id === b.dataset.id); if (bi) { pick = bi.id; go('3d'); return; }
+                const l = links.find(z => z.id === b.dataset.id) || activeLink(), em = embedSrc(l.e) || (l.u === DEFAULT.u ? embedSrc(DEFAULT.e) : '');
+                if (!em) { PP.ui.toast('Tautan ini belum punya kode embed. Hapus lalu simpan ulang dengan kode embed agar tampil di dalam aplikasi.'); return; }
+                const hit = x3Items(links).find(z => embedSrc(z.e) === em); pick = hit ? hit.id : null; go('3d'); return;
+              }
               if (b.dataset.act2 === 'del') { PP.ui.confirm('Hapus tautan ini?', 'Ya, hapus', async () => { await C().del('eks3d/links/' + b.dataset.id); await refresh(); }); return; }
               const upd = {}; links.forEach(l => { upd[l.id + '/a'] = l.id === b.dataset.id ? 1 : 0; }); await Promise.all(Object.keys(upd).map(p => C().put('eks3d/links/' + p, upd[p]))); await refresh();
             });
