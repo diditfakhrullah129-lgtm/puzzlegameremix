@@ -64,3 +64,15 @@ body[data-screen="absen"] #abRoot:has(#fcRoot) .abx-nav{grid-column:1;grid-row:1
 #abRoot:has(#fcRoot) .ab-bar .pp-pick{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box;display:flex}
 #abRoot:has(#fcRoot) .ab-bar .pp-pick .pp-t{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #abRoot:has(#fcRoot) .ab-bar input[type=date]{width:100%;max-width:100%;box-sizing:border-box}
+
+/* Kamera besar saat memindai: memenuhi layar supaya wajah jelas terlihat */
+#abRoot:has(#fcRoot) .fc-stage.fc-live,.fc-stage.fc-live{position:fixed!important;inset:0;z-index:100000;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;aspect-ratio:auto!important;margin:0!important;border:0!important;border-radius:0!important;background:#000;grid-column:auto!important;grid-row:auto!important}
+#abRoot:has(#fcRoot) .fc-stage.fc-live video,.fc-stage.fc-live video,.fc-stage.fc-live canvas{object-fit:contain}
+.fc-hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;background:linear-gradient(rgba(0,0,0,.6),transparent);z-index:3}
+.fc-hc{font:900 .95rem Nunito,system-ui,sans-serif;color:#fff;background:#2f9e44;border:2px solid #fff;border-radius:999px;padding:4px 12px}
+.fc-hn{flex:1;text-align:center;font:900 clamp(1rem,3.4vw,1.5rem) Nunito,system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 #000;animation:fchn .35s ease both}
+.fc-hn[hidden]{display:none}
+.fc-hud:not(:has(.fc-hn:not([hidden]))) .fc-hc{margin-right:auto}
+.fc-hb{border:2px solid #fff;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:6px 14px;font:900 .9rem Nunito,system-ui,sans-serif;cursor:pointer}
+.fc-hb.stop{background:#d63a3a}
+@keyframes fchn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
