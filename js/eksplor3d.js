@@ -131,7 +131,7 @@
               <div class="x3-run"><p class="small x3-cap">${esc(L.t)}${L.def ? ' (bawaan)' : ''}${hostLine(L)}</p>
                 <a class="btn gold xl x3-jalan" id="x3Run" href="${esc(L.u)}" target="_blank" rel="noopener noreferrer">▶ Jalankan 3D Nyata</a>
                 <p class="small muted x3-hint">Terbuka di tab baru.</p></div></div>
-            <div class="x3-nav"><button class="x3-nb" data-v="3dlink"><img class="px" src="assets/lomba/ikon/ikon_topik.png" alt=""><b>Atur Tautan</b><span>Simpan & pilih link</span></button><button class="x3-nb" data-v="3dqr"><img class="px" src="assets/lomba/ikon/ikon_pratinjau.png" alt=""><b>Kode QR AR</b><span>Objek 3D Augmented Reality</span></button><button class="x3-nb" data-v="3dhelp"><img class="px" src="assets/lomba/ikon/ikon_tahukah_kamu.png" alt=""><b>Panduan</b><span>Cara memakai</span></button></div>`;
+            <div class="x3-nav"><button class="x3-nb" data-v="3dlink"><img class="px" src="assets/lomba/ikon/ikon_topik.png" alt=""><b>Atur 3D</b><span>Ganti kode embed</span></button><button class="x3-nb" data-v="3dqr"><img class="px" src="assets/lomba/ikon/ikon_pratinjau.png" alt=""><b>Kode QR AR</b><span>Objek 3D Augmented Reality</span></button><button class="x3-nb" data-v="3dhelp"><img class="px" src="assets/lomba/ikon/ikon_tahukah_kamu.png" alt=""><b>Panduan</b><span>Cara memakai</span></button></div>`;
           stops.push(scene3d(PP.$('#x3Scene', root), { s: mqLand() ? 13 : 17 }));
           stops.push(C().watch('eks3d/links', v => { links = lArr(v); const a = activeLink(), r = PP.$('#x3Run', root); if (r) { r.href = a.u; const c = PP.$('.x3-cap', root); if (c) c.innerHTML = `${esc(a.t)}${a.def ? ' (bawaan)' : ''}${hostLine(a)}`; } }, 5000));
         };
@@ -143,23 +143,23 @@
         const vLink = () => {
           const draw2 = () => {
             const can = canEditLinks(), act = activeLink();
-            root.innerHTML = `${head('Atur Tautan', '3d', 'Link yang dibuka saat menekan Jalankan.')}<div class="x3-body scrollbox">
+            root.innerHTML = `${head('Atur 3D', '3d', 'Tempel kode embed Assembler agar 3D tampil langsung di aplikasi.')}<div class="x3-body scrollbox">
               ${can ? '' : `<p class="small ab-note">Tautan kelas diatur oleh guru. Kamu hanya bisa membukanya. <button class="btn sm blue" id="x3In">Masuk Guru</button></p>`}
               <div class="x3-lk-list">${(links.length ? links : [act]).map(l => `<div class="x3-lk ${(l.a || (!links.some(z => z.a) && l === (links[0] || act))) ? 'on' : ''}"><div class="x3-lk-t"><b>${esc(l.t)}</b><span class="small muted">${esc(host(l.u))}${l.def ? ' · bawaan' : ''}</span></div>
                 <a class="btn sm gold" href="${esc(l.u)}" target="_blank" rel="noopener noreferrer">Buka</a>${can && !l.def ? `<button class="btn sm green" data-act2="use" data-id="${l.id}">${l.a ? 'Aktif ✓' : 'Jadikan aktif'}</button><button class="btn sm" data-act2="del" data-id="${l.id}" aria-label="Hapus">×</button>` : ''}</div>`).join('')}</div>
-              ${can ? `<form class="x3-form" id="x3F"><input id="x3T" maxlength="60" placeholder="Nama tautan (mis. 3D Teorema Pythagoras)" aria-label="Nama tautan"><input id="x3U" type="url" inputmode="url" maxlength="300" placeholder="https://..." aria-label="Alamat tautan"><input id="x3E" maxlength="800" placeholder="Kode embed (opsional) — tempel kode iframe dari Assemblr" aria-label="Kode embed"><button class="btn green" type="submit">Simpan Tautan</button></form>` : ''}
-              <p class="small ab-note">${C().online() ? 'Tersimpan di server ruangan ' + esc(C().room()) + ': semua siswa membuka tautan aktif yang sama.' : 'Mode lokal: tersimpan di perangkat ini.'} Tombol Jalankan otomatis membuka tautan aktif.</p></div>`;
+              ${can ? `<form class="x3-form" id="x3F"><input id="x3T" maxlength="60" placeholder="Nama 3D (mis. 3D Teorema Pythagoras)" aria-label="Nama 3D"><input id="x3E" maxlength="800" placeholder="Tempel KODE EMBED dari Assemblr (<iframe src=...>)" aria-label="Kode embed" required><input id="x3U" type="url" inputmode="url" maxlength="300" placeholder="Tautan cadangan (opsional) https://..." aria-label="Tautan cadangan"><button class="btn green" type="submit">Simpan 3D</button></form>` : ''}
+              <p class="small ab-note">${C().online() ? 'Tersimpan di server ruangan ' + esc(C().room()) + ': semua siswa melihat 3D aktif yang sama.' : 'Mode lokal: tersimpan di perangkat ini.'} Halaman 3D Nyata otomatis menampilkan 3D yang aktif.</p></div>`;
             const i = PP.$('#x3In', root); if (i) i.onclick = () => PPGuru.login(ok => ok && draw2());
             PP.$$('[data-act2]', root).forEach(b => b.onclick = async () => {
               if (b.dataset.act2 === 'del') { PP.ui.confirm('Hapus tautan ini?', 'Ya, hapus', async () => { await C().del('eks3d/links/' + b.dataset.id); await refresh(); }); return; }
               const upd = {}; links.forEach(l => { upd[l.id + '/a'] = l.id === b.dataset.id ? 1 : 0; }); await Promise.all(Object.keys(upd).map(p => C().put('eks3d/links/' + p, upd[p]))); await refresh();
             });
             const f = PP.$('#x3F', root); if (f) f.onsubmit = async e => {
-              e.preventDefault(); const t = PP.$('#x3T').value.trim().slice(0, 60), u = PP.$('#x3U').value.trim();
-              if (!okUrl(u)) return PP.ui.toast('Tautan harus diawali https://');
-              const em = embedSrc(PP.$('#x3E').value); if (PP.$('#x3E').value.trim() && !em) return PP.ui.toast('Kode embed tidak dikenali. Tempel kode iframe atau alamat https://...');
+              e.preventDefault(); const t = PP.$('#x3T').value.trim().slice(0, 60), em = embedSrc(PP.$('#x3E').value); let u = PP.$('#x3U').value.trim();
+              if (!em) return PP.ui.toast('Kode embed tidak dikenali. Tempel kode iframe dari Assemblr atau alamat https://...');
+              if (!u) u = em; if (!okUrl(u)) return PP.ui.toast('Tautan cadangan harus diawali https://');
               const id = C().uid(), first = !links.length; const ok = await C().put('eks3d/links/' + id, { t: t || host(u) || 'Tautan 3D', u, e: em, a: first ? 1 : 0, ts: Date.now() });
-              if (!ok) return PP.ui.toast('Belum tersimpan. Coba lagi.'); PP.ui.toast('✅ Tautan disimpan. Semua siswa di ruangan ini akan membuka tautan ini saat menekan Jalankan.'); await refresh();
+              if (!ok) return PP.ui.toast('Belum tersimpan. Coba lagi.'); PP.ui.toast('✅ Tautan disimpan. Semua siswa di ruangan ini akan melihat 3D ini.'); await refresh();
             };
           };
           const refresh = async () => { const v = await C().get('eks3d/links'); if (v !== undefined) links = lArr(v); draw2(); };
@@ -240,13 +240,13 @@
         };
 
         const vHelp = () => {
-          root.innerHTML = `${head('Panduan 3D Nyata', '3d', 'Lima langkah singkat untuk menjalankan objek 3D.')}<div class="x3-body scrollbox x3-pg"><ol class="x3-pgl">
-            <li style="--i:0"><span class="pgn" data-c="g">1</span><span class="pgi" aria-hidden="true">🚀</span><div><b>Jalankan</b><p>Tekan <em>Jalankan 3D Nyata</em>. Tautan terbuka di tab baru, yaitu halaman Assembler Edu.</p></div></li>
+          root.innerHTML = `${head('Panduan 3D Nyata', '3d', 'Lima langkah singkat memakai objek 3D.')}<div class="x3-body scrollbox x3-pg"><ol class="x3-pgl">
+            <li style="--i:0"><span class="pgn" data-c="g">1</span><span class="pgi" aria-hidden="true">🚀</span><div><b>Lihat 3D</b><p>Objek 3D Assembler Edu langsung tampil di halaman <em>3D Nyata</em>. Putar dan geser dengan jari. Izinkan kamera bila diminta.</p></div></li>
             <li style="--i:1"><span class="pgn" data-c="b">2</span><span class="pgi" aria-hidden="true">📱</span><div><b>Pakai HP?</b><p>Buka tab <em>Kode QR</em>, tekan QR yang diinginkan, lalu pindai dengan kamera HP lain atau tekan <em>Buka tautan</em>.</p></div></li>
-            <li style="--i:2"><span class="pgn" data-c="o">3</span><span class="pgi" aria-hidden="true">🔑</span><div><b>Guru atur tautan</b><p>Masuk dengan PIN di <em>Atur Tautan</em> untuk menambah dan memilih tautan aktif. Semua siswa langsung memakai tautan itu.</p></div></li>
+            <li style="--i:2"><span class="pgn" data-c="o">3</span><span class="pgi" aria-hidden="true">🔑</span><div><b>Guru ganti 3D</b><p>Masuk dengan PIN di <em>Atur Tautan</em>, lalu tempel <em>kode embed</em> dari Assembler (Bagikan → Embed Code) dan tekan <em>Jadikan aktif</em>. Semua siswa langsung melihat 3D yang baru.</p></div></li>
             <li style="--i:3"><span class="pgn" data-c="p">4</span><span class="pgi" aria-hidden="true">⬆️</span><div><b>Unggah QR</b><p>Bisa dilakukan siapa saja dan sebanyak apa pun. Yang bisa menghapus: pengunggah atau guru.</p></div></li>
             <li style="--i:4"><span class="pgn" data-c="r">5</span><span class="pgi" aria-hidden="true">🧭</span><div><b>Lanjut belajar</b><p>Kembali ke <em>Eksplorasi dengan Edukasi</em> untuk Geser Sisi sampai Jalur Belajar.</p></div></li></ol>
-            <p class="x3-pgn"><span aria-hidden="true">💡</span> Objek 3D tampil di Assembler Edu (situs lain), bukan di dalam game. Gambar 3D di halaman ini hanya ilustrasi yang bisa kamu putar.</p></div>`;
+            <p class="x3-pgn"><span aria-hidden="true">💡</span> Objek 3D tampil langsung di dalam aplikasi lewat kode embed, dan tetap tampil setiap halaman dibuka lagi.</p></div>`;
         };
 
         function draw() {
