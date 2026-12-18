@@ -2277,7 +2277,26 @@ h1, h2, h3, h4 { font-weight: 900; letter-spacing: 0; }
 @media (max-height: 480px) and (orientation: landscape) { .x-joy { width: clamp(124px, 36vh, 150px); } .x-act { width: 76px; } }
 
 /* 3D Nyata: tampilan embed langsung di dalam aplikasi */
-.x3-embed { position: relative; flex: 1 0 auto; min-height: 62vh; border: 3px solid var(--line); border-radius: 14px; overflow: hidden; background: #0e1a24; }
+.x3-embed { position: relative; flex: 1 0 auto; min-height: 52vh; border: 3px solid var(--line); border-radius: 14px; overflow: hidden; background: #0e1a24; }
 .x3-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .x3-embed .x3-ext { position: absolute; right: 8px; bottom: 8px; z-index: 2; text-decoration: none; }
 .x3-stage[hidden] { display: none !important; }
+
+/* 3D Nyata: tombol pilihan + penampil yang dimuat di latar */
+.x3-pick { display: grid; grid-template-columns: 1fr; gap: 10px; padding: 4px 2px; }
+.x3-pk { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; row-gap: 0; text-align: left; padding: 12px 14px; border: 3px solid var(--line); border-radius: 16px; background: linear-gradient(#fff6d8, #ffe39a); box-shadow: 0 4px 0 rgba(0,0,0,.25); cursor: pointer; font: inherit; color: #4a0c1c; }
+.x3-pk:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.25); }
+.x3-pk-i { grid-row: 1 / span 2; font-size: 2.2rem; width: 3.2rem; height: 3.2rem; display: grid; place-items: center; border-radius: 50%; background: #22313e; }
+.x3-pk b { font-size: 1.05rem; } .x3-pk-s { font-size: .78rem; opacity: .8; font-weight: 700; }
+.x3-pk-n { text-align: center; margin: 4px 0; }
+.x3-vtop { display: flex; justify-content: space-between; gap: 8px; }
+.x3-embed .x3-ext { display: none; }
+.x3-fw { position: fixed; left: -300vw; top: 0; width: 320px; height: 240px; z-index: 40; background: #0e1a24; border: 3px solid var(--line); border-radius: 14px; overflow: hidden; box-sizing: border-box; }
+.x3-fw iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.x3-fw:fullscreen { border: 0; border-radius: 0; }
+.x3-wait { display: none; position: absolute; inset: 0; z-index: 2; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 18px; text-align: center; color: #fff; background: rgba(14,26,36,.9); }
+.x3-fw.loading .x3-wait { display: flex; pointer-events: none; }
+.x3-wait b { font-size: 1.15rem; color: #ffe27a; } .x3-wait span { font-size: .85rem; font-weight: 700; max-width: 28em; }
+.x3-spin { width: 44px; height: 44px; border-radius: 50%; border: 5px solid rgba(255,255,255,.25); border-top-color: #ffd23f; animation: x3spin 1s linear infinite; }
+@keyframes x3spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .x3-spin { animation-duration: 3s; } }
