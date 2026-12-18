@@ -79,12 +79,12 @@
 
   /* ---------- 3. Pantun pembuka (sekali saja) ---------- */
   const KEY = 'zapin_pantun_v1';
-  let seen = false; try { seen = !!localStorage.getItem(KEY); } catch (e) { }
-  if (!seen) window.ZP_HOLD = true;            // tahan video tutor pembuka sampai pantun selesai
+  let seen = false;                            // pantun tampil setiap aplikasi dibuka / kembali ke layar awal
+  window.ZP_HOLD = true;            // tahan video tutor pembuka sampai pantun selesai
   const release = () => { window.ZP_HOLD = false; try { window.PPTutor && PPTutor.replay && PPTutor.replay('splash'); } catch (e) { } };
 
   function showPantun() {
-    try { localStorage.setItem(KEY, '1'); } catch (e) { }
+    if (document.getElementById('zpPantun')) return;
     const el = document.createElement('div'); el.id = 'zpPantun'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Pantun pembuka');
     el.innerHTML = `<div class="zp-pt-card"><div class="zp-pt-top">Pantun Pembuka</div>
       <div class="zp-pt-lines">${PANTUN.map((l, i) => `<p style="--d:${0.5 + i * 0.9}s">${esc(l)}</p>`).join('')}</div>
@@ -103,13 +103,19 @@
     // modal Panduan
     const m = document.getElementById('modal');
     if (m) new MutationObserver(() => decoratePanduan(m)).observe(m, { childList: true });
-    if (seen) return;
-    let tries = 0;
-    const iv = setInterval(() => {
-      tries++;
-      if (ready()) { clearInterval(iv); showPantun(); }
-      else if (tries > 300) { clearInterval(iv); release(); }      // 90 dtk: jangan menahan tutor selamanya
-    }, 300);
+    let armed = false;
+    function arm() {
+      if (armed) return; armed = true; window.ZP_HOLD = true; let tries = 0;
+      const iv = setInterval(() => {
+        tries++;
+        if (ready()) { clearInterval(iv); armed = false; showPantun(); }
+        else if (tries > 300) { clearInterval(iv); armed = false; release(); }      // 90 dtk: jangan menahan tutor selamanya
+      }, 300);
+    }
+    arm();
+    /* keluar (logout) lalu kembali ke layar awal: pantun muncul lagi */
+    let prev = document.body.dataset.screen || '';
+    setInterval(() => { const cur = document.body.dataset.screen || ''; if (prev && cur === 'splash' && !/^(splash|capaian|petunjuk|profil|profil-guru|masuk)$/.test(prev)) arm(); if (cur) prev = cur; }, 300);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

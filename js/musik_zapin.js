@@ -17,7 +17,7 @@
 
   var SRC = 'assets/audio/bgm/zapin_hati_melayang.mp3';
   var VOL = { loading: 0.9, intro: 0.28, introVideo: 0.12 };   // ubah di sini bila perlu
-  var INTRO = ['splash', 'petunjuk', 'profil', 'profil-guru', 'masuk'];       // nama layar yang termasuk "pembuka"
+  var INTRO = ['splash', 'petunjuk', 'profil', 'profil-guru', 'masuk', 'capaian'];       // nama layar yang termasuk "pembuka"
   var FADE_MS = 900;
 
   var el = new Audio();
@@ -77,7 +77,7 @@
   }
   function volFor(p) {
     if (p === 'loading') return VOL.loading;
-    if (p === 'intro') return videoPlaying() ? VOL.introVideo : VOL.intro;
+    if (p === 'intro') return (videoPlaying() || (document.body.dataset.screen === 'capaian')) ? VOL.introVideo : VOL.intro;
     return 0;
   }
   function ramp(to, ms, done) {
