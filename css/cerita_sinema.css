@@ -120,7 +120,7 @@
 .zt-lv{transform-box:view-box;transform-origin:55px 70px;animation:ztLv 3.4s ease-in-out infinite alternate}
 @keyframes ztSway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}@keyframes ztLv{from{transform:scale(1)}to{transform:scale(1.035,.985)}}
 /* HP potret: ukuran memakai lebar panggung supaya tidak saling menimpa */
-@media (max-width:700px) and (max-aspect-ratio:1/1){
+@media (max-aspect-ratio:1/1){
   .cs-owl .cs-fig{height:auto;width:20cqw}
   .cs[data-sc=halaman] .pr-school{left:-3cqw;bottom:24cqh;height:auto;width:50cqw}
   .cs[data-sc=halaman] .t1{right:-5cqw;bottom:22cqh;height:auto;width:36cqw}
@@ -138,4 +138,4 @@
 
 .sz-h{transform-box:view-box;transform-origin:110px 30px;animation:szH 24s linear infinite}@keyframes szH{to{transform:rotate(360deg)}}
 .bg-halaman svg.pr-school{width:auto}
-@media (max-width:700px) and (max-aspect-ratio:1/1){.cs-owl .cs-fig{width:24cqw}}
+@media (max-aspect-ratio:1/1){.cs-owl .cs-fig{width:24cqw}}
