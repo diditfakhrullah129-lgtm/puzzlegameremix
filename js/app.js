@@ -178,7 +178,7 @@
     while (prev && /^(splash|)$/.test(prev)) prev = navTrail.pop();
     PP.go(prev || 'menu');
   };
-  const TITLES = { 'profil-guru': 'Profil Guru', integrasi: 'Integrasi Platform', offline: 'Mode Offline', lkpd: 'LKPD Proyek', buku: 'Buku Digital', rekap: 'Rekap Nilai', lomba: 'Rekap dan Upload', game_pesawat: 'Pesawat Pemburu', game_tetris: 'Tetris Pythagoras', rangka3d: 'Rangka Atap 3D', materi_hub: 'Materi Pembelajaran', misi: 'Misi Harian', toko: 'Toko Kostum', lencana: 'Koleksi Lencana', buatsoal: 'Buat Soal', laporan: 'Sertifikat & Rapor', pendahuluan: 'Kegiatan Pendahuluan', absen: 'Absen Kehadiran', planning: 'Planning Pembelajaran', jalur: 'Jalur Belajar', menu: 'Menu Utama', tujuan: 'Tujuan Pembelajaran', capaian: 'Capaian Pembelajaran', peta: 'Peta Petualangan', materi: 'Materi Pembelajaran', video: 'Video Animasi', eksplorasi: 'Eksplorasi Pythagoras',
+  const TITLES = { 'profil-guru': 'Profil Guru', integrasi: 'Integrasi Platform', offline: 'Mode Offline', lkpd: 'LKPD Proyek', buku: 'Buku Digital', ebook: 'E-Book Materi', rekap: 'Rekap Nilai', lomba: 'Rekap dan Upload', game_pesawat: 'Pesawat Pemburu', game_tetris: 'Tetris Pythagoras', rangka3d: 'Rangka Atap 3D', materi_hub: 'Materi Pembelajaran', misi: 'Misi Harian', toko: 'Toko Kostum', lencana: 'Koleksi Lencana', buatsoal: 'Buat Soal', laporan: 'Sertifikat & Rapor', pendahuluan: 'Kegiatan Pendahuluan', absen: 'Absen Kehadiran', planning: 'Planning Pembelajaran', jalur: 'Jalur Belajar', menu: 'Menu Utama', tujuan: 'Tujuan Pembelajaran', capaian: 'Capaian Pembelajaran', peta: 'Peta Petualangan', materi: 'Materi Pembelajaran', video: 'Video Animasi', eksplorasi: 'Eksplorasi Pythagoras',
     games: 'Game dan Tantangan', jelajah: 'Jelajah Dunia', papan: 'Papan Peringkat', game: 'Game', kuis: 'Kuis Interaktif', refleksi: 'Refleksi', nilai: 'Program Penilaian', petunjuk: 'Petunjuk', profil: 'Profil', pos: 'Pos Petualangan', finish: 'FINISH',
     'upload-soal': 'Upload Soal', pengaturan: 'Pengaturan Akun', presentasi: 'Presentasi Kelas' };
 
@@ -615,6 +615,7 @@
       ['peta', 'Peta Petualangan', 'Enam pos misi menuju FINISH.', 'peta', 'c2'],
       ['materi_hub', 'Materi Pembelajaran', 'Konsep, contoh, dan penerapan.', 'materi', 'c3'],
       ['buku', 'Buku Digital', 'Baca seperti buku asli.', 'buku_digital', 'c14'],
+      ['ebook', 'E-Book Materi', 'Baca e-book materi interaktif.', 'buku_digital', 'c14'],
       ['video', 'Video Animasi', 'Tonton penjelasan bergerak.', 'video', 'c4'],
       ['eksplorasi', 'Eksplorasi Pythagoras', 'Ubah sisi, lihat luas persegi.', 'eksplorasi', 'c5'],
       ['games', 'Game dan Tantangan', 'Empat permainan seru.', 'games', 'c6'],

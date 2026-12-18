@@ -1,0 +1,17 @@
+/* ===== E-Book Materi: kartu menu + penampil ===== */
+body[data-screen="menu"] .hub .menu-card[data-go="ebook"] { background: linear-gradient(#8f7bff, #4a35c9) !important; }
+body[data-screen="menu"] .hub .menu-card[data-go="ebook"] .mc-plate { background-image: url(../assets/ui/ikon/ebook.svg) !important; }
+.eb-wrap { display: flex; flex-direction: column; height: 100%; min-height: 0; max-width: none; }
+.eb-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; }
+.eb-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.eb-tt p { margin: 2px 0 0; opacity: .8; }
+.eb-stage { position: relative; flex: 1; min-height: 55vh; border: 3px solid var(--line); border-radius: 14px; overflow: hidden; background: #1c2230; }
+.eb-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.eb-stage:fullscreen { border: 0; border-radius: 0; }
+.eb-wait { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 18px; text-align: center; color: #fff; background: rgba(28,34,48,.94); transition: opacity .4s; }
+.eb-wait.off { opacity: 0; pointer-events: none; }
+.eb-wait b { font-size: 1.15rem; color: #ffe27a; } .eb-wait span { font-size: .85rem; font-weight: 700; max-width: 26em; }
+.eb-spin { width: 44px; height: 44px; border-radius: 50%; border: 5px solid rgba(255,255,255,.25); border-top-color: #ffd23f; animation: ebSpin 1s linear infinite; }
+@keyframes ebSpin { to { transform: rotate(360deg); } }
+@media (max-height: 480px) and (orientation: landscape) { .eb-tt p { display: none; } .eb-panel { padding: 6px; gap: 4px; } .eb-stage { min-height: 0; } }
+@media (prefers-reduced-motion: reduce) { .eb-spin { animation-duration: 3s; } }
