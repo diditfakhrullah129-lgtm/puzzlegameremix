@@ -55,6 +55,8 @@
     ['✨', 'Dibantu Claude', 'Pengembangan aplikasi dibantu Claude (Anthropic).'],
     ['🐙', 'Hosting GitHub', 'Aplikasi diakses lewat platform GitHub Pages.'],
     ['🔥', 'Online · Firebase', 'Mode server dan data real-time dibantu Firebase.'],
+    ['<svg viewBox="0 0 40 40" width="26" height="26"><path d="M20 4 34 11.5v17L20 36 6 28.5v-17z" fill="#7bd3ff" stroke="#2b1608" stroke-width="2" stroke-linejoin="round"/><path d="M20 4 34 11.5 20 19 6 11.5z" fill="#c9efff" stroke="#2b1608" stroke-width="2" stroke-linejoin="round"/><path d="M20 19v17" stroke="#2b1608" stroke-width="2"/><path d="M6 11.5v17L20 36V19z" fill="#3aa0ff" opacity=".65"/><path d="M3 22v-5M37 22v-5" stroke="#ff7a1a" stroke-width="2.4" stroke-linecap="round"/></svg>', 'Objek 3D AR · Assembler Edu', 'Objek 3D AR Assembler Edu dipindai langsung di ZAPIN.'],
+    ['<svg viewBox="0 0 40 40" width="26" height="26"><path d="M20 10Q13 6 5 8v23q8-2 15 2z" fill="#fff6dc" stroke="#2b1608" stroke-width="2" stroke-linejoin="round"/><path d="M20 10Q27 6 35 8v23q-8-2-15 2z" fill="#f6e4b4" stroke="#2b1608" stroke-width="2" stroke-linejoin="round"/><path d="M20 10v23" stroke="#2b1608" stroke-width="2"/><path d="M9 14q5-1.5 8 .5M9 19q5-1.5 8 .5M23 14.5q3-2 8-.5M23 19.5q3-2 8-.5" fill="none" stroke="#6a4bd8" stroke-width="1.8" stroke-linecap="round"/><path d="M30 2l1.6 3.4L35 6.5l-3.4 1.6L30 11.5l-1.6-3.4L25 6.5l3.4-1.1z" fill="#ffd23f" stroke="#2b1608" stroke-width="1.2" stroke-linejoin="round"/></svg>', 'E-Book · Heyzine Flipbook', 'E-book materi Heyzine Flipbook dibaca di aplikasi.'],
     ['🎬', 'Video animasi', 'Animasi dan video YouTube dibuat dengan AI lalu disematkan (embed) ke aplikasi.']
   ];
   PP.profilPengembang = function () {
