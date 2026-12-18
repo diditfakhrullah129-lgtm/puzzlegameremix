@@ -2300,3 +2300,41 @@ h1, h2, h3, h4 { font-weight: 900; letter-spacing: 0; }
 .x3-spin { width: 44px; height: 44px; border-radius: 50%; border: 5px solid rgba(255,255,255,.25); border-top-color: #ffd23f; animation: x3spin 1s linear infinite; }
 @keyframes x3spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .x3-spin { animation-duration: 3s; } }
+
+/* ===== Cara Pakai Kode QR 3D AR (x3c) ===== */
+.x3c { display: flex; flex-direction: column; gap: 12px; padding: 2px 0 10px; }
+.x3c-hero { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 18px; color: #fff; background: linear-gradient(135deg, #0f7b8a, #1b4f9c 60%, #5b2a86); box-shadow: 0 4px 0 rgba(0,0,0,.28), inset 0 0 0 2px rgba(255,255,255,.18); position: relative; overflow: hidden; animation: x3cPop .6s cubic-bezier(.2,1.4,.4,1) both; }
+.x3c-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.22) 50%, transparent 65%); transform: translateX(-120%); animation: x3cShine 4.5s ease-in-out infinite; pointer-events: none; }
+.x3c-hero h3 { margin: 0 0 4px; font-size: 1.15rem; color: #ffe27a; }
+.x3c-hero p { margin: 0; font-size: .88rem; line-height: 1.4; }
+.x3c-phone { flex: none; width: 62px; height: 92px; border-radius: 12px; background: #10202b; border: 3px solid #ffd23f; position: relative; overflow: hidden; animation: x3cFloat 3s ease-in-out infinite; }
+.x3c-qr { position: absolute; inset: 14px 10px; border-radius: 4px; background: conic-gradient(from 90deg at 50% 50%, #fff 0 25%, #10202b 0 50%, #fff 0 75%, #10202b 0) 0 0/12px 12px; opacity: .92; }
+.x3c-scan { position: absolute; left: 6px; right: 6px; height: 3px; border-radius: 3px; background: #5dffb0; box-shadow: 0 0 10px 3px rgba(93,255,176,.8); top: 12px; animation: x3cScan 2s ease-in-out infinite; }
+.x3c-card { border: 3px solid var(--line); border-radius: 18px; padding: 12px; background: linear-gradient(#fffaf0, #fff0cf); box-shadow: 0 4px 0 rgba(0,0,0,.22); animation: x3cPop .55s cubic-bezier(.2,1.4,.4,1) both; }
+.x3c-a { animation-delay: .1s; border-color: #1d8a5b; } .x3c-b { animation-delay: .2s; border-color: #7a3fb3; }
+.x3c-hd { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.x3c-hd > div { flex: 1; min-width: 0; } .x3c-hd b { display: block; font-size: 1.02rem; color: #4a0c1c; } .x3c-hd small { display: block; font-size: .74rem; opacity: .75; font-weight: 700; }
+.x3c-badge { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font: 900 1.2rem/1 inherit; color: #fff; background: #1d8a5b; box-shadow: 0 3px 0 rgba(0,0,0,.25); animation: x3cBeat 2.2s ease-in-out infinite; }
+.x3c-b .x3c-badge { background: #7a3fb3; }
+.x3c-chip { flex: none; font-size: .68rem; font-weight: 800; padding: 4px 8px; border-radius: 99px; color: #fff; background: #1d8a5b; } .x3c-chip2 { background: #7a3fb3; }
+.x3c-lead { margin: 4px 0 8px; font-size: .86rem; line-height: 1.4; }
+.x3c-opt { margin: 8px 0; padding: 8px; border-radius: 14px; background: rgba(255,255,255,.65); border: 2px dashed rgba(29,138,91,.45); }
+.x3c-opt > b { display: block; margin-bottom: 6px; color: #14633f; }
+.x3c-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; position: relative; }
+.x3c-st { display: grid; grid-template-columns: auto auto 1fr; align-items: start; column-gap: 8px; padding: 8px 10px; border-radius: 14px; background: #fff; border: 2px solid rgba(0,0,0,.12); animation: x3cSlide .5s ease-out both; animation-delay: calc(.25s + var(--i) * .12s); }
+.x3c-st b { font-size: .92rem; color: #4a0c1c; } .x3c-st p { margin: 2px 0 0; font-size: .8rem; line-height: 1.38; color: #3b2a22; }
+.x3c-n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: .8rem; color: #fff; background: #ff7a1a; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.x3c-ic { font-size: 1.45rem; line-height: 1; animation: x3cFloat 2.8s ease-in-out infinite; animation-delay: calc(var(--i) * .25s); }
+.x3c-st:not(:last-child)::after { content: '▼'; grid-column: 1 / -1; justify-self: center; font-size: .7rem; color: #ff7a1a; margin-top: 4px; animation: x3cBlink 1.4s ease-in-out infinite; }
+.x3c-go { align-self: center; width: 100%; margin-top: 6px; animation: x3cPulse 1.6s ease-in-out infinite; }
+.x3c-tips { padding: 10px 12px; border-radius: 16px; background: #e8f7ff; border: 2px dashed #3b8fc4; animation: x3cPop .55s .3s both; }
+.x3c-tips ul { margin: 6px 0 0; padding-left: 18px; font-size: .82rem; line-height: 1.5; }
+@keyframes x3cPop { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes x3cSlide { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+@keyframes x3cFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes x3cScan { 0%,100% { top: 12px; } 50% { top: 76px; } }
+@keyframes x3cShine { 0%,60% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@keyframes x3cBeat { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@keyframes x3cBlink { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
+@keyframes x3cPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,210,63,.7); } 50% { box-shadow: 0 0 0 10px rgba(255,210,63,0); } }
+@media (prefers-reduced-motion: reduce) { .x3c *, .x3c { animation: none !important; } }

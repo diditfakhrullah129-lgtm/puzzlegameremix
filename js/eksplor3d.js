@@ -134,6 +134,37 @@
   function x3Show(id, host) { if (!x3F[id] && x3Known[id]) x3Make(x3Known[id]); x3Place(id, host); }
   /* mulai memuat di latar setelah pengguna melewati layar pembuka */
   (function () { let n = 0; const iv = setInterval(() => { n++; const sc = document.body && document.body.dataset.screen; if (sc && !/^(splash|masuk|petunjuk|profil|profil-guru)$/.test(sc) && !document.getElementById('ppLoad')) { clearInterval(iv); setTimeout(() => x3Preload(X3_ITEMS), 4000); } else if (n > 600) clearInterval(iv); }, 1000); })();
+  /* ---------- Cara Pakai Kode QR AR (dipercantik + animasi) ---------- */
+  const x3Step = (n, ic, t, d) => `<li class="x3c-st" style="--i:${n}"><span class="x3c-n">${n}</span><span class="x3c-ic" aria-hidden="true">${ic}</span><div><b>${t}</b><p>${d}</p></div></li>`;
+  const x3Guide = () => `<div class="x3c">
+    <div class="x3c-hero"><div class="x3c-phone" aria-hidden="true"><i class="x3c-qr"></i><i class="x3c-scan"></i></div><div><h3>Cara Memakai Kode QR 3D AR</h3><p>Ada <b>dua jenis kode</b> di galeri. Cara memindainya <b>berbeda</b>, jadi lihat dulu jenis kodenya.</p></div></div>
+    <section class="x3c-card x3c-a"><div class="x3c-hd"><span class="x3c-badge">A</span><div><b>Kode QR biasa</b><small>berjudul “AR · …” (kotak QR hitam putih)</small></div><span class="x3c-chip">Pindai di ZAPIN</span></div>
+      <p class="x3c-lead">Dipindai dengan <b>fitur Scan di aplikasi ZAPIN</b> ini. Tidak perlu keluar aplikasi.</p>
+      <div class="x3c-opt"><b>🅰 Cara 1 · Layar ke layar</b><ol class="x3c-steps">
+        ${x3Step(1, '🖼️', 'Tampilkan kodenya', 'Di perangkat pertama (laptop/HP/layar kelas), buka galeri ini lalu ketuk kode QR sampai besar. Boleh juga tekan <em>⬇ Unduh</em> dulu.')}
+        ${x3Step(2, '📱', 'Buka ZAPIN di perangkat lain', 'Pakai HP atau perangkat digital kedua, buka aplikasi ZAPIN seperti biasa.')}
+        ${x3Step(3, '📷', 'Buka fitur Scan', 'Di <b>Menu Utama</b>, ketuk kartu <b>Scan Kamera AR</b>, lalu izinkan kamera.')}
+        ${x3Step(4, '🎯', 'Pindai kodenya', 'Arahkan kamera ke QR di layar perangkat pertama sampai terbaca. Tunggu objek 3D dimuat lalu putar dengan jari.')}
+      </ol></div>
+      <div class="x3c-opt"><b>🅱 Cara 2 · Dicetak</b><ol class="x3c-steps">
+        ${x3Step(1, '⬇️', 'Unduh kode QR', 'Tekan tombol biru <em>⬇</em> di pojok kode QR yang kamu mau.')}
+        ${x3Step(2, '🖨️', 'Cetak', 'Cetak di kertas. Pastikan gambarnya jelas, tidak buram, dan tidak terlipat.')}
+        ${x3Step(3, '📷', 'Buka Scan di ZAPIN', 'Menu Utama → <b>Scan Kamera AR</b> → izinkan kamera.')}
+        ${x3Step(4, '🎯', 'Hadapkan ke kertas', 'Arahkan kamera ke QR yang sudah dicetak. Objek 3D akan muncul di layar.')}
+      </ol></div>
+      <button type="button" class="btn gold x3c-go" id="x3GoScan">📷 Buka Scan Kamera AR</button>
+    </section>
+    <section class="x3c-card x3c-b"><div class="x3c-hd"><span class="x3c-badge">B</span><div><b>Kode marker Assemblr</b><small>gambar bermotif kubus bertuliskan “ASSEMBLR”</small></div><span class="x3c-chip x3c-chip2">Pindai di Assemblr Edu</span></div>
+      <p class="x3c-lead">Kode ini <b>hanya bisa dipindai lewat Assemblr Edu</b> (platform pembuatnya), bukan lewat Scan ZAPIN.</p>
+      <ol class="x3c-steps">
+        ${x3Step(1, '🖼️', 'Siapkan markernya', 'Tampilkan marker di layar lain, atau unduh (<em>⬇</em>) lalu cetak.')}
+        ${x3Step(2, '🧊', 'Buka Assemblr Edu', 'Pakai aplikasi <b>Assemblr Edu</b> di HP, atau situs <b>edu.assemblrworld.com</b>, lalu masuk ke akunmu.')}
+        ${x3Step(3, '🔍', 'Pilih fitur Scan', 'Di Assemblr Edu cari menu <b>Scan</b> dan ketuk. Izinkan kamera.')}
+        ${x3Step(4, '🎯', 'Arahkan ke marker', 'Hadapkan kamera ke marker sampai objek 3D muncul di atasnya.')}
+      </ol>
+    </section>
+    <div class="x3c-tips"><b>💡 Tips supaya cepat terbaca</b><ul><li>Ruangan cukup terang, layar tidak silau.</li><li>Jarak kamera sekitar 15–30 cm, kode memenuhi layar.</li><li>Butuh internet saat objek pertama kali dibuka.</li><li>Geser satu jari untuk memutar, cubit untuk memperbesar.</li></ul></div>
+  </div>`;
   PP.screens.eksplorasi = function () {
     let view = 'home', stops = [], edu = null, cache = {}, links = [];
     const clearStops = () => { stops.forEach(f => { try { f(); } catch (e) { } }); stops = []; };
@@ -240,11 +271,12 @@
           const nPaint = () => {
             const items = [{ id: 'ar', t: 'Cara menampilkan Objek 3D AR dari kode QR', b: (notes.ar && notes.ar.b) || PAN, def: !(notes.ar && notes.ar.b) }].concat(Object.keys(notes).filter(k => k !== 'ar' && notes[k] && notes[k].b).sort((a, b) => (+notes[a].ts || 0) - (+notes[b].ts || 0)).map(k => ({ id: k, t: notes[k].t || 'Catatan', b: notes[k].b })));
             const card = n => `<details class="x3-note" ${n.id === 'ar' ? 'open' : ''}><summary>${esc(n.t)}</summary><p>${esc(n.b).replace(/\n/g, '<br>')}</p>${GR() ? `<div class="row"><button class="btn xs" data-ne="${n.id}">Ubah</button>${n.id === 'ar' && n.def ? '' : `<button class="btn xs red" data-nd="${n.id}">${n.id === 'ar' ? 'Kembalikan bawaan' : 'Hapus'}</button>`}</div>` : ''}</details>`;
-            nBox.innerHTML = `<div class="x3-p-cara">${card(items[0])}</div><div class="x3-p-cat"><div class="x3-nh"><b>Catatan tambahan</b>${GR() ? '<button class="btn xs green" id="x3NAdd">+ Tambah catatan</button>' : ''}</div>${items.length > 1 ? items.slice(1).map(card).join('') : '<p class="small x3-empty">Belum ada catatan tambahan.</p>'}</div>`;
+            nBox.innerHTML = `<div class="x3-p-cara">${x3Guide()}${items[0].def ? '' : card(items[0])}${GR() && items[0].def ? '<div class="row"><button class="btn xs" data-ne="ar">Tambah catatan guru di sini</button></div>' : ''}</div><div class="x3-p-cat"><div class="x3-nh"><b>Catatan tambahan</b>${GR() ? '<button class="btn xs green" id="x3NAdd">+ Tambah catatan</button>' : ''}</div>${items.length > 1 ? items.slice(1).map(card).join('') : '<p class="small x3-empty">Belum ada catatan tambahan.</p>'}</div>`;
             const edit = id => PPGuru.require(() => { const cur = id ? (id === 'ar' ? { t: 'Cara menampilkan Objek 3D AR dari kode QR', b: (notes.ar && notes.ar.b) || PAN } : notes[id]) : { t: '', b: '' };
               PP.ui.modal(`<h3>${id ? 'Ubah catatan' : 'Catatan baru'}</h3><input id="x3NT" class="ab-inp" maxlength="80" placeholder="Judul catatan" value="${esc(cur.t || '')}"><textarea id="x3NB" class="ab-inp" rows="9" maxlength="2500" placeholder="Tulis keterangan, cara akses, atau tautan…">${esc(cur.b || '')}</textarea><div class="row end"><button class="btn" data-close>Batal</button><button class="btn green" id="x3NS">Simpan</button></div>`);
               PP.$('#x3NS').onclick = async () => { const t = PP.$('#x3NT').value.trim().slice(0, 80), b = PP.$('#x3NB').value.trim(); if (!b) return PP.ui.toast('Isi catatan dulu.'); const nid = id || C().uid(); const ok = await C().put('eks3d/notes/' + nid, { t: t || 'Catatan', b, ts: Date.now() }); notes[nid] = { t: t || 'Catatan', b, ts: Date.now() }; PP.ui.close(); PP.ui.toast(ok ? 'Catatan tersimpan.' : 'Gagal menyimpan.'); nPaint(); }; });
             const a = PP.$('#x3NAdd', nBox); if (a) a.onclick = () => edit(null);
+            const gs = PP.$('#x3GoScan', nBox); if (gs) gs.onclick = () => { try { PP.go('scan_ar'); } catch (e) { } };
             Array.from(nBox.querySelectorAll('[data-ne]')).forEach(b => b.onclick = () => edit(b.dataset.ne));
             Array.from(nBox.querySelectorAll('[data-nd]')).forEach(b => b.onclick = () => PPGuru.require(async () => { await C().del('eks3d/notes/' + b.dataset.nd); delete notes[b.dataset.nd]; nPaint(); }));
           };
