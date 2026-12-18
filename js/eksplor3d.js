@@ -124,6 +124,7 @@
     const step = () => { const it = x3Q.shift(); if (it && !x3F[it.id]) x3Make(it); if (!x3Q.length) { clearInterval(x3Timer); x3Timer = 0; } };
     step(); if (x3Q.length) x3Timer = setInterval(step, 9000);
   }
+  function x3Destroy(id) { const o = x3F[id]; if (!o) return; try { o.f.src = 'about:blank'; o.w.remove(); } catch (e) { } delete x3F[id]; delete x3S[id]; }
   function x3Hide() { Object.keys(x3F).forEach(k => { const w = x3F[k].w; w.classList.remove('show'); w.style.cssText = ''; }); }
   function x3Place(id, host) {
     const o = x3F[id]; if (!o || !host.isConnected) return; const r = host.getBoundingClientRect();
@@ -181,7 +182,8 @@
         const home = () => {
           root.innerHTML = `${head('Eksplorasi Pythagoras', '', 'Pilih cara belajarmu.')}<div class="x3-two">
             <button class="x3-card x3-edu" data-v="edu"><span class="x3-art"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="8" y="44" width="36" height="36" fill="#7fc3ff" stroke="#3b2412" stroke-width="3"/><rect x="44" y="52" width="28" height="28" fill="#9be38a" stroke="#3b2412" stroke-width="3" transform="translate(0 0)"/><polygon points="44,44 44,80 72,80" fill="#ffd36e" stroke="#3b2412" stroke-width="3" stroke-linejoin="round" opacity="0"/><polygon points="44,8 8,44 44,80" fill="#ffd36e" stroke="#3b2412" stroke-width="3" stroke-linejoin="round"/><text x="26" y="67" text-anchor="middle" font-size="13" font-weight="800" fill="#3b2412">a²</text><text x="58" y="71" text-anchor="middle" font-size="13" font-weight="800" fill="#3b2412">b²</text></svg></span><b>Eksplor Pythagoras dengan Edukasi</b><span class="x3-d">Geser sisi, bukti persegi, puzzle, cari hipotenusa, latihan, dan Jalur Belajar.</span><span class="x3-go">Buka semua fitur ›</span></button>
-            <button class="x3-card x3-3d" data-v="3d"><span class="x3-art" id="x3Mini"></span><b>Eksplor Pythagoras dengan 3D Nyata</b><span class="x3-d">Lihat bangun 3D asli lewat Assembler Edu. Ada tautan, kode QR, dan panduan.</span><span class="x3-go">Buka 3D Nyata ›</span></button></div>`;
+            <button class="x3-card x3-3d" data-v="3d"><span class="x3-art" id="x3Mini"></span><b>Eksplor Pythagoras dengan 3D Nyata</b><span class="x3-d">Lihat bangun 3D asli lewat Assembler Edu. Ada tautan, kode QR, dan panduan.</span><span class="x3-go">Buka 3D Nyata ›</span></button>
+            <button class="x3-card x3-scan" data-v="scanas"><span class="x3-art x3-camart" aria-hidden="true"><svg viewBox="0 0 120 90"><rect x="14" y="24" width="92" height="58" rx="12" fill="#2b3a4a" stroke="#3b2412" stroke-width="4"/><path d="M40 24l6-12h28l6 12" fill="#3d5166" stroke="#3b2412" stroke-width="4" stroke-linejoin="round"/><circle cx="60" cy="53" r="21" fill="#10202b" stroke="#ffd23f" stroke-width="5"/><circle cx="60" cy="53" r="11" fill="#3aa0ff"/><circle cx="55" cy="48" r="4" fill="#fff" opacity=".85"/><circle cx="94" cy="36" r="4" fill="#ff5252"/></svg><i class="x3-camline"></i></span><b>Scan Assembler Edu</b><span class="x3-d">Pindai marker AR Assembler Edu dengan kamera, langsung di dalam aplikasi.</span><span class="x3-go">Buka Kamera ›</span></button></div>`;
           stops.push(scene3d(PP.$('#x3Mini', root), { s: 14, still: true }));
         };
 
@@ -217,6 +219,19 @@
           x3Show(sel.id, vp);
           let on = true; const loop = () => { if (!on) return; x3Place(sel.id, vp); requestAnimationFrame(loop); }; loop();
           stops.push(() => { on = false; x3Hide(); });
+        };
+        /* ----- Scan Assembler Edu: kamera pemindai marker tampil di dalam aplikasi ----- */
+        const vScan = () => {
+          root.innerHTML = `${head('Scan Assembler Edu', 'home', 'Arahkan kamera ke marker Assemblr untuk memunculkan objek 3D AR.')}
+            <div class="x3-vtop"><button type="button" class="btn sm" id="x3Rs">↻ Mulai ulang</button><button type="button" class="btn sm gold" id="x3Fs2">⛶ Layar penuh</button></div>
+            <div class="x3-embed" id="x3Vp"></div>
+            <p class="small muted x3-pk-n">📷 Tekan <b>Izinkan</b> saat diminta akses kamera, lalu arahkan ke marker. Butuh internet.</p>`;
+          const vp = PP.$('#x3Vp', root), it = { id: 'scan', t: 'Scan Assembler Edu', e: 'https://viewer-edu.assemblrworld.com/Marker?sourceDomain=back', cam: 1 };
+          x3Known.scan = it; x3Destroy('scan'); x3Show('scan', vp);
+          PP.$('#x3Rs', root).onclick = () => { x3Destroy('scan'); x3Show('scan', vp); };
+          PP.$('#x3Fs2', root).onclick = () => { const w = x3Wrap('scan'); try { (w.requestFullscreen || w.webkitRequestFullscreen).call(w); } catch (e) { PP.ui.toast('Layar penuh tidak didukung di perangkat ini.'); } };
+          let on = true; const loop = () => { if (!on) return; x3Place('scan', vp); requestAnimationFrame(loop); }; loop();
+          stops.push(() => { on = false; x3Destroy('scan'); });   // kamera dimatikan saat keluar
         };
         /* alamat situs hanya ditampilkan bila berbeda dari judul tautan */
         const hostLine = l => String(l.t).trim().toLowerCase() === String(host(l.u)).toLowerCase() ? '' : `<span class="x3-host">${esc(host(l.u))}</span>`;
@@ -341,7 +356,7 @@
 
         function draw() {
           root.classList.toggle('x3-edu-on', view === 'edu');
-          ({ home, edu: eduV, '3d': v3d, '3dlink': vLink, '3dqr': vQr, '3dhelp': vHelp }[view] || home)();
+          ({ home, edu: eduV, scanas: vScan, '3d': v3d, '3dlink': vLink, '3dqr': vQr, '3dhelp': vHelp }[view] || home)();
           root.scrollTop = 0;
         }
         root.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b && root.contains(b)) go(b.dataset.v); });
