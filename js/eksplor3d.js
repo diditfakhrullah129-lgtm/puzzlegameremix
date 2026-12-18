@@ -10,7 +10,7 @@
   'use strict';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const C = () => window.PPCloud, GR = () => !!(window.PPGuru && PPGuru.isGuru());
-  const DEFAULT = { t: 'Assembler Edu · 3D Nyata Pythagoras', u: 'https://asblr.com/nQfSsdG' };
+  const DEFAULT = { t: 'Assembler Edu · 3D Nyata Pythagoras', u: 'https://asblr.com/nQfSsdG', e: 'https://viewer-edu.assemblrworld.com/Embed/-baRnR87qXuC9QHH5QmG' };
   /* QR bawaan — tersimpan di kode agar tetap ada di hosting manapun */
   const LS_QR = 'pp_qr_local';
   const DEFAULT_QR = [
@@ -26,6 +26,8 @@
   function lsGetQR() { try { return JSON.parse(localStorage.getItem(LS_QR) || '[]'); } catch(e) { return []; } }
   function lsSaveQR(arr) { try { localStorage.setItem(LS_QR, JSON.stringify(arr)); } catch(e) {} }
   const okUrl = u => { try { const x = new URL(u); return x.protocol === 'https:' || x.protocol === 'http:'; } catch (e) { return false; } };
+  /* kode embed Assemblr: boleh tempel <iframe ... src="..."> utuh atau cukup alamatnya */
+  const embedSrc = t => { t = String(t || '').trim(); if (!t) return ''; const m = t.match(/src\s*=\s*["']([^"']+)["']/i); const u = (m ? m[1] : t).trim(); return okUrl(u) && /^https:/i.test(u) ? u : ''; };
   const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
   const reduce = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
   const canEditLinks = () => GR() || !C().online();           // tanpa server = perangkat pribadi
@@ -102,7 +104,7 @@
         const root = PP.$('#x3', app);
         const head = (title, back, sub) => `<div class="x3-top">${back ? `<button class="btn sm x3-back" data-v="${back}" aria-label="Kembali">← Kembali</button>` : ''}<div class="x3-tt"><h2 class="h-title" style="margin:0">${title}</h2>${sub ? `<p class="small" style="margin:0">${sub}</p>` : ''}</div></div>`;
         const go = v => { clearStops(); try { edu && edu.unmount && edu.unmount(); } catch (e) { } edu = null; view = v; draw(); };
-        const activeLink = () => { const a = links.find(l => l.a) || links[0]; return a || Object.assign({ id: 'def', a: 1, def: 1 }, DEFAULT); };
+        const activeLink = () => { const a = links.find(l => l.a) || links[0]; if (a && !a.e && a.u === DEFAULT.u) return Object.assign({}, a, { e: DEFAULT.e }); return a || Object.assign({ id: 'def', a: 1, def: 1 }, DEFAULT); };
 
         /* ----- beranda: dua pilihan ----- */
         const home = () => {
@@ -124,10 +126,11 @@
         const v3d = () => {
           const L = activeLink();
           root.innerHTML = `${head('3D Nyata', 'home', 'Belajar Pythagoras dengan objek 3D sungguhan.')}
-            <div class="x3-stage"><div class="x3-scene" id="x3Scene"></div>
+            ${L.e && embedSrc(L.e) ? `<div class="x3-embed"><iframe id="x3Frame" src="${esc(embedSrc(L.e))}" title="${esc(L.t)}" allow="camera; microphone; gyroscope; accelerometer; magnetometer; xr-spatial-tracking; fullscreen; autoplay" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><a class="btn sm gold x3-ext" href="${esc(L.u)}" target="_blank" rel="noopener noreferrer">↗ Buka di tab baru</a></div>` : ''}
+            <div class="x3-stage" ${L.e && embedSrc(L.e) ? 'hidden' : ''}><div class="x3-scene" id="x3Scene"></div>
               <div class="x3-run"><p class="small x3-cap">${esc(L.t)}${L.def ? ' (bawaan)' : ''}${hostLine(L)}</p>
                 <a class="btn gold xl x3-jalan" id="x3Run" href="${esc(L.u)}" target="_blank" rel="noopener noreferrer">▶ Jalankan 3D Nyata</a>
-                <p class="small muted x3-hint">Terbuka di tab baru (Assembler Edu tidak bisa ditampilkan di dalam game).</p></div></div>
+                <p class="small muted x3-hint">Terbuka di tab baru.</p></div></div>
             <div class="x3-nav"><button class="x3-nb" data-v="3dlink"><img class="px" src="assets/lomba/ikon/ikon_topik.png" alt=""><b>Atur Tautan</b><span>Simpan & pilih link</span></button><button class="x3-nb" data-v="3dqr"><img class="px" src="assets/lomba/ikon/ikon_pratinjau.png" alt=""><b>Kode QR AR</b><span>Objek 3D Augmented Reality</span></button><button class="x3-nb" data-v="3dhelp"><img class="px" src="assets/lomba/ikon/ikon_tahukah_kamu.png" alt=""><b>Panduan</b><span>Cara memakai</span></button></div>`;
           stops.push(scene3d(PP.$('#x3Scene', root), { s: mqLand() ? 13 : 17 }));
           stops.push(C().watch('eks3d/links', v => { links = lArr(v); const a = activeLink(), r = PP.$('#x3Run', root); if (r) { r.href = a.u; const c = PP.$('.x3-cap', root); if (c) c.innerHTML = `${esc(a.t)}${a.def ? ' (bawaan)' : ''}${hostLine(a)}`; } }, 5000));
@@ -144,7 +147,7 @@
               ${can ? '' : `<p class="small ab-note">Tautan kelas diatur oleh guru. Kamu hanya bisa membukanya. <button class="btn sm blue" id="x3In">Masuk Guru</button></p>`}
               <div class="x3-lk-list">${(links.length ? links : [act]).map(l => `<div class="x3-lk ${(l.a || (!links.some(z => z.a) && l === (links[0] || act))) ? 'on' : ''}"><div class="x3-lk-t"><b>${esc(l.t)}</b><span class="small muted">${esc(host(l.u))}${l.def ? ' · bawaan' : ''}</span></div>
                 <a class="btn sm gold" href="${esc(l.u)}" target="_blank" rel="noopener noreferrer">Buka</a>${can && !l.def ? `<button class="btn sm green" data-act2="use" data-id="${l.id}">${l.a ? 'Aktif ✓' : 'Jadikan aktif'}</button><button class="btn sm" data-act2="del" data-id="${l.id}" aria-label="Hapus">×</button>` : ''}</div>`).join('')}</div>
-              ${can ? `<form class="x3-form" id="x3F"><input id="x3T" maxlength="60" placeholder="Nama tautan (mis. 3D Teorema Pythagoras)" aria-label="Nama tautan"><input id="x3U" type="url" inputmode="url" maxlength="300" placeholder="https://..." aria-label="Alamat tautan"><button class="btn green" type="submit">Simpan Tautan</button></form>` : ''}
+              ${can ? `<form class="x3-form" id="x3F"><input id="x3T" maxlength="60" placeholder="Nama tautan (mis. 3D Teorema Pythagoras)" aria-label="Nama tautan"><input id="x3U" type="url" inputmode="url" maxlength="300" placeholder="https://..." aria-label="Alamat tautan"><input id="x3E" maxlength="800" placeholder="Kode embed (opsional) — tempel kode iframe dari Assemblr" aria-label="Kode embed"><button class="btn green" type="submit">Simpan Tautan</button></form>` : ''}
               <p class="small ab-note">${C().online() ? 'Tersimpan di server ruangan ' + esc(C().room()) + ': semua siswa membuka tautan aktif yang sama.' : 'Mode lokal: tersimpan di perangkat ini.'} Tombol Jalankan otomatis membuka tautan aktif.</p></div>`;
             const i = PP.$('#x3In', root); if (i) i.onclick = () => PPGuru.login(ok => ok && draw2());
             PP.$$('[data-act2]', root).forEach(b => b.onclick = async () => {
@@ -154,7 +157,8 @@
             const f = PP.$('#x3F', root); if (f) f.onsubmit = async e => {
               e.preventDefault(); const t = PP.$('#x3T').value.trim().slice(0, 60), u = PP.$('#x3U').value.trim();
               if (!okUrl(u)) return PP.ui.toast('Tautan harus diawali https://');
-              const id = C().uid(), first = !links.length; const ok = await C().put('eks3d/links/' + id, { t: t || host(u) || 'Tautan 3D', u, a: first ? 1 : 0, ts: Date.now() });
+              const em = embedSrc(PP.$('#x3E').value); if (PP.$('#x3E').value.trim() && !em) return PP.ui.toast('Kode embed tidak dikenali. Tempel kode iframe atau alamat https://...');
+              const id = C().uid(), first = !links.length; const ok = await C().put('eks3d/links/' + id, { t: t || host(u) || 'Tautan 3D', u, e: em, a: first ? 1 : 0, ts: Date.now() });
               if (!ok) return PP.ui.toast('Belum tersimpan. Coba lagi.'); PP.ui.toast('✅ Tautan disimpan. Semua siswa di ruangan ini akan membuka tautan ini saat menekan Jalankan.'); await refresh();
             };
           };
