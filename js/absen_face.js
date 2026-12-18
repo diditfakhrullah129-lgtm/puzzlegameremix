@@ -22,7 +22,7 @@
 (function () {
   'use strict';
   const LIB = 'lib/face-api.js', MODELS = 'assets/models';
-  const THRESH = 0.5, MARGIN = 0.04, NEED = 3, MAXDESC = 3;
+  const THRESH = 0.62, MARGIN = 0.015, NEED = 2, MAXDESC = 3;   // longgar & cepat: sedikit mirip dengan foto terdaftar sudah dianggap cocok
   const ST = { H: 'Hadir', I: 'Izin', S: 'Sakit', A: 'Alpa' };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
@@ -195,6 +195,8 @@
       if (video) { try { video.pause(); video.srcObject = null; } catch (e) { } }
       if (canvas) { const x = canvas.getContext('2d'); x && x.clearRect(0, 0, canvas.width, canvas.height); }
       const idle = $('#fcIdle'); if (idle) idle.hidden = false;
+      const stg = $('#fcStage'); if (stg) stg.classList.remove('fc-live');
+      document.body.classList.remove('fc-live-on');
     }
     async function startCam() {
       if (!api.kelas() || !video) return;
@@ -202,16 +204,16 @@
       if (!enrolled().length) return msg('Belum ada wajah terdaftar. Buka tab Daftarkan Wajah dulu.', true);
       stopCam();
       if (!(await ensureModels())) return;
-      try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }); }
+      try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 960 }, height: { ideal: 720 } }, audio: false }); }
       catch (e) { return msg(e && e.name === 'NotAllowedError' ? 'Izin kamera ditolak. Izinkan kamera pada pengaturan peramban lalu coba lagi.' : (e && e.name === 'NotFoundError' ? 'Kamera tidak ditemukan di perangkat ini.' : 'Kamera tidak dapat dibuka: ' + (e && e.message || e)), true); }
       video.srcObject = stream; video.style.transform = facing === 'user' ? 'scaleX(-1)' : 'none';
       try { await video.play(); } catch (e) { }
       await new Promise(r => { if (video.videoWidth) r(); else video.onloadedmetadata = () => r(); });
       canvas.width = video.videoWidth; canvas.height = video.videoHeight;
       const st = $('#fcStage'), ratio = video.videoWidth / video.videoHeight;
-      st.style.aspectRatio = String(ratio); st.style.maxWidth = 'calc(52vh * ' + ratio.toFixed(3) + ')';
+      st.classList.add('fc-live'); document.body.classList.add('fc-live-on');   // kamera tampil besar (layar penuh)
       const idle = $('#fcIdle'); if (idle) idle.hidden = true;
-      msg('Arahkan wajah siswa ke kamera, tahan sebentar sampai kotak hijau muncul.');
+      msg('Arahkan wajah siswa ke kamera, tahan sebentar sampai kotak hijau muncul.'); liveHud();
       hits = {}; const g = ++gen; loop(g);
     }
     async function loop(g) {
@@ -219,12 +221,20 @@
       const t0 = performance.now();
       try {
         const f = window.faceapi;
-        const dets = await f.detectAllFaces(video, new f.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.5 })).withFaceLandmarks().withFaceDescriptors();
+        const dets = await f.detectAllFaces(video, new f.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.4 })).withFaceLandmarks().withFaceDescriptors();
         if (g !== gen) return;
         handle(dets);
       } catch (e) { console.error(e); }
-      setTimeout(() => loop(g), Math.max(60, 240 - (performance.now() - t0)));
+      setTimeout(() => loop(g), Math.max(0, 120 - (performance.now() - t0)));
     }
+    function liveHud() {
+      const st = $('#fcStage'); if (!st) return; let h = $('#fcHud', st);
+      if (!h) { h = document.createElement('div'); h.id = 'fcHud'; h.className = 'fc-hud'; h.innerHTML = '<span class="fc-hc" id="fcHc"></span><span class="fc-hn" id="fcHn" hidden></span><button class="fc-hb" id="fcFlip2" aria-label="Balik kamera">🔄</button><button class="fc-hb stop" id="fcStop2">✕ Tutup</button>'; st.appendChild(h); }
+      hudCount();
+    }
+    function hudCount() { const c = $('#fcHc'); if (!c) return; const r = api.rec(), sis = api.siswa(); c.textContent = 'Hadir ' + sis.filter(x => r[x.id] === 'H').length + '/' + sis.length; }
+    let hnT = 0;
+    function hudName(t) { const n = $('#fcHn'); if (!n) return; n.textContent = t; n.hidden = false; clearTimeout(hnT); hnT = setTimeout(() => { n.hidden = true; }, 2200); }
     function classify(desc) {
       const cand = [];
       enrolled().forEach(s => { let d = 9; faces[s.id].descs.forEach(x => { const v = dist(desc, x); if (v < d) d = v; }); cand.push({ s, d }); });
@@ -255,7 +265,7 @@
       const v = api.rec()[s.id];
       if (v === 'H') return;
       if (v === 'I' || v === 'S') { if (!warned[s.id]) { warned[s.id] = 1; api.toast(s.nama + ' terdeteksi, tetapi tercatat ' + ST[v] + ' (tidak diubah).'); } return; }
-      api.mark(s.id, 'H'); via.add(s.id); beep(); api.toast('✓ ' + s.nama + ' hadir'); renderList();
+      api.mark(s.id, 'H'); via.add(s.id); beep(); api.toast('✓ ' + s.nama + ' hadir'); hudName('✓ ' + s.nama + ' hadir'); renderList(); hudCount();
     }
     function finish() {
       const r = api.rec(), sis = api.siswa(), blank = sis.filter(s => !r[s.id]);
@@ -271,8 +281,8 @@
       const t = e.target.closest('button'); if (!t || !host.contains(t)) return;
       if (t.dataset.sub) { if (sub === t.dataset.sub) return; sub = t.dataset.sub; stopCam(); msg(''); shell(); sub === 'scan' ? renderScan() : renderDaftar(); return; }
       if (t.id === 'fcStart') return void startCam();
-      if (t.id === 'fcStop') { stopCam(); msg(''); return; }
-      if (t.id === 'fcFlip') { facing = facing === 'user' ? 'environment' : 'user'; if (stream) startCam(); return; }
+      if (t.id === 'fcStop' || t.id === 'fcStop2') { stopCam(); msg(''); return; }
+      if (t.id === 'fcFlip' || t.id === 'fcFlip2') { facing = facing === 'user' ? 'environment' : 'user'; if (stream) startCam(); return; }
       if (t.id === 'fcFinish') return void finish();
       if (t.id === 'fcBulk') return void $('#fcInBulk').click();
       if (t.dataset.cam) { pendingId = t.dataset.cam; return void $('#fcInCam').click(); }

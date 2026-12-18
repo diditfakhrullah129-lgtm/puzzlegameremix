@@ -11,7 +11,7 @@
    - Pesan {type:'CACHE_ALL', urls:[...]} dari halaman = unduh semua aset untuk offline.
    Naikkan VERSION setiap kali kode/aset berubah agar cache lama diganti.
    ========================================================= */
-const VERSION = 'pp-v199';
+const VERSION = 'pp-v200';
 /* Gudang unduhan offline (gambar, suara, video, PDF, pustaka, huruf). TIDAK dihapus saat VERSION naik,
    jadi siswa tidak perlu mengunduh ulang setiap kali aplikasi diperbarui. */
 const MEDIA = 'pp-media';
@@ -72,10 +72,14 @@ self.addEventListener('activate', e => {
   })());
 });
 const isFont = u => /fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
+const _rb = new Map();   // salinan Blob di memori (video/suara) supaya potongan Range tidak membaca ulang seluruh berkas
 async function rangeResponse(req, res) {
   const m = /bytes=(\d*)-(\d*)/.exec(req.headers.get('range') || ''); if (!m) return res;
-  const b = await res.arrayBuffer(), n = b.byteLength; let s = m[1] === '' ? Math.max(0, n - +m[2]) : +m[1], en = m[1] !== '' && m[2] !== '' ? +m[2] : n - 1; en = Math.min(en, n - 1);
-  return new Response(b.slice(s, en + 1), { status: 206, statusText: 'Partial Content', headers: { 'Content-Type': res.headers.get('Content-Type') || 'application/octet-stream', 'Content-Range': `bytes ${s}-${en}/${n}`, 'Content-Length': String(en - s + 1), 'Accept-Ranges': 'bytes' } });
+  const key = res.url || req.url; let b = _rb.get(key);
+  if (!b) { b = await res.blob(); if (b.size < 40 * 1048576) { _rb.set(key, b); if (_rb.size > 4) _rb.delete(_rb.keys().next().value); } }
+  const n = b.size; let s = m[1] === '' ? Math.max(0, n - +m[2]) : +m[1], en = m[1] !== '' && m[2] !== '' ? +m[2] : n - 1; en = Math.min(en, n - 1);
+  if (m[1] !== '' && m[2] === '') en = Math.min(n - 1, s + 1048576 - 1);          // potongan maksimal 1 MB: mulai putar lebih cepat
+  return new Response(b.slice(s, en + 1, b.type), { status: 206, statusText: 'Partial Content', headers: { 'Content-Type': res.headers.get('Content-Type') || b.type || 'application/octet-stream', 'Content-Range': `bytes ${s}-${en}/${n}`, 'Content-Length': String(en - s + 1), 'Accept-Ranges': 'bytes' } });
 }
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return; const u = new URL(req.url);
