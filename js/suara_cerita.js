@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var OK = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-  var KEY = 'zapin_suara_cerita_v1', cur = null;
+  var KEY = 'zapin_suara_cerita_v1', cur = null, curScr = 'capaian';
   var CH = { didit: { pitch: 0.75, rate: 0.98 }, owl: { pitch: 1.85, rate: 1.06 } };
   function on() { try { if (localStorage.getItem(KEY) === '0') return false; } catch (e) { } try { var s = window.PPAudio && PPAudio.set; if (s && s.master === false) return false; } catch (e) { } return true; }
   function setOn(v) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) { } if (!v) stop(); }
@@ -16,8 +16,8 @@
     return (who === 'didit' ? (male[0] || id[0]) : (fem[0] || id[0]));
   }
   function stop() { try { if (OK) speechSynthesis.cancel(); } catch (e) { } cur = null; }
-  function speak(who, text) {
-    stop(); if (!OK || !on() || !text) return;
+  function speak(who, text, scr) {
+    stop(); curScr = scr || 'capaian'; if (!OK || !on() || !text) return;
     try {
       var u = new SpeechSynthesisUtterance(String(text).replace(/[“”"]/g, ''));
       var c = CH[who] || CH.didit, v = voice(who);
@@ -26,7 +26,7 @@
     } catch (e) { }
   }
   /* berhenti bila keluar dari layar Capaian */
-  setInterval(function () { if (cur && document.body.dataset.screen !== 'capaian') stop(); }, 500);
+  setInterval(function () { if (cur && document.body.dataset.screen !== curScr) stop(); }, 500);
   document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); });
   window.PPSuara = { speak: speak, stop: stop, on: on, setOn: setOn, ok: OK };
 })();
