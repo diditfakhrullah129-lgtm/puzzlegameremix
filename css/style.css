@@ -2338,3 +2338,12 @@ h1, h2, h3, h4 { font-weight: 900; letter-spacing: 0; }
 @keyframes x3cBlink { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
 @keyframes x3cPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,210,63,.7); } 50% { box-shadow: 0 0 0 10px rgba(255,210,63,0); } }
 @media (prefers-reduced-motion: reduce) { .x3c *, .x3c { animation: none !important; } }
+
+/* Scan Assembler Edu */
+.x3-camart { position: relative; overflow: hidden; }
+.x3-camline { position: absolute; left: 14%; right: 14%; top: 28%; height: 3px; border-radius: 3px; background: #5dffb0; box-shadow: 0 0 10px 3px rgba(93,255,176,.8); animation: x3camScan 2s ease-in-out infinite; }
+@keyframes x3camScan { 0%,100% { top: 26%; } 50% { top: 78%; } }
+.x3-two:has(.x3-scan) { grid-template-columns: 1fr 1fr; } .x3-two .x3-scan { grid-column: 1 / -1; }
+@media (max-aspect-ratio: 1/1) { .x3-two:has(.x3-scan) { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .x3-camline { animation: none; } }
+.x3-scan { background: linear-gradient(#d6f5ff, #7fd0f2); }
