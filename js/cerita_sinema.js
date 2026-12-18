@@ -160,7 +160,8 @@
     }
 
     function render(k, instant) {
-      stop(); i = Math.max(0, Math.min(B.length - 1, k)); const b = B[i];
+      stop(); try { window.PPSuara && PPSuara.stop(); } catch (e) { }
+      i = Math.max(0, Math.min(B.length - 1, k)); const b = B[i];
       const go = () => {
         el.dataset.who = b.who;
         didit.classList.toggle('on', b.who === 'didit'); owl.classList.toggle('on', b.who === 'owl');
@@ -183,6 +184,7 @@
         };
         tick();
         try { PP.PPAudio && PP.PPAudio.sfx && PP.PPAudio.sfx('tick'); } catch (e) { }
+        if (id === 'cp') { try { window.PPSuara && PPSuara.speak(b.who, b.say); } catch (e) { } }
       };
       setScene(b.sc, instant || i === 0, go);
     }
@@ -190,10 +192,17 @@
     nextB.onclick = () => { if (busy) return; if (typing) { finish(); return; } if (B[i].last && el._end) { el._end(); return; } if (B[i].last) { const nb = document.getElementById('bkNext'); if (nb && !nb.disabled) nb.click(); else render(0); return; } render(i + 1); };
     prevB.onclick = () => { if (busy) return; render(i - 1); };
     $('[data-cs=skip]').onclick = finish;
+    if (id === 'cp' && window.PPSuara && PPSuara.ok) {
+      const sk = $('[data-cs=skip]'), vb = document.createElement('button');
+      vb.type = 'button'; vb.className = 'btn sm nosfx'; vb.setAttribute('aria-label', 'Suara dialog');
+      const paint = () => { vb.textContent = PPSuara.on() ? '🔊' : '🔇'; };
+      vb.onclick = () => { const v = !PPSuara.on(); PPSuara.setOn(v); paint(); if (v && B[i]) PPSuara.speak(B[i].who, B[i].say); };
+      paint(); sk.parentNode.insertBefore(vb, sk);
+    }
     txt.onclick = () => { if (typing) finish(); };
     const io = new IntersectionObserver(es => es.forEach(e => {
       if (e.isIntersecting && !started) { started = true; curSc = ''; render(0, true); }
-      else if (!e.isIntersecting && started) { stop(); started = false; }
+      else if (!e.isIntersecting && started) { stop(); try { window.PPSuara && PPSuara.stop(); } catch (e2) { } started = false; }
     }), { threshold: 0.05 });
     io.observe(el);
     if (el.offsetParent && !started) { started = true; render(0, true); }
