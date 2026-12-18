@@ -2275,3 +2275,9 @@ h1, h2, h3, h4 { font-weight: 900; letter-spacing: 0; }
 @media (max-aspect-ratio: 1/1) { .x-joy { width: clamp(170px, 34vw, 320px); left: calc(10px + env(safe-area-inset-left, 0px)); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); } .x-joy i { width: 48%; height: 48%; }
   .x-act { width: clamp(100px, 20vw, 180px); right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(30px + env(safe-area-inset-bottom, 0px)); } }
 @media (max-height: 480px) and (orientation: landscape) { .x-joy { width: clamp(124px, 36vh, 150px); } .x-act { width: 76px; } }
+
+/* 3D Nyata: tampilan embed langsung di dalam aplikasi */
+.x3-embed { position: relative; flex: 1 0 auto; min-height: 62vh; border: 3px solid var(--line); border-radius: 14px; overflow: hidden; background: #0e1a24; }
+.x3-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.x3-embed .x3-ext { position: absolute; right: 8px; bottom: 8px; z-index: 2; text-decoration: none; }
+.x3-stage[hidden] { display: none !important; }
