@@ -10,7 +10,7 @@
   'use strict';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const C = () => window.PPCloud, GR = () => !!(window.PPGuru && PPGuru.isGuru());
-  const DEFAULT = { t: 'Assembler Edu · 3D Nyata Pythagoras', u: 'https://asblr.com/nQfSsdG' };
+  const DEFAULT = { t: 'Assembler Edu · 3D Nyata Pythagoras', u: 'https://asblr.com/nQfSsdG', e: 'https://viewer-edu.assemblrworld.com/Embed/-baRnR87qXuC9QHH5QmG' };
   /* QR bawaan — tersimpan di kode agar tetap ada di hosting manapun */
   const LS_QR = 'pp_qr_local';
   const DEFAULT_QR = [
@@ -104,7 +104,7 @@
         const root = PP.$('#x3', app);
         const head = (title, back, sub) => `<div class="x3-top">${back ? `<button class="btn sm x3-back" data-v="${back}" aria-label="Kembali">← Kembali</button>` : ''}<div class="x3-tt"><h2 class="h-title" style="margin:0">${title}</h2>${sub ? `<p class="small" style="margin:0">${sub}</p>` : ''}</div></div>`;
         const go = v => { clearStops(); try { edu && edu.unmount && edu.unmount(); } catch (e) { } edu = null; view = v; draw(); };
-        const activeLink = () => { const a = links.find(l => l.a) || links[0]; return a || Object.assign({ id: 'def', a: 1, def: 1 }, DEFAULT); };
+        const activeLink = () => { const a = links.find(l => l.a) || links[0]; if (a && !a.e && a.u === DEFAULT.u) return Object.assign({}, a, { e: DEFAULT.e }); return a || Object.assign({ id: 'def', a: 1, def: 1 }, DEFAULT); };
 
         /* ----- beranda: dua pilihan ----- */
         const home = () => {
@@ -126,11 +126,11 @@
         const v3d = () => {
           const L = activeLink();
           root.innerHTML = `${head('3D Nyata', 'home', 'Belajar Pythagoras dengan objek 3D sungguhan.')}
-            ${L.e && embedSrc(L.e) ? `<div class="x3-embed"><iframe id="x3Frame" src="${esc(embedSrc(L.e))}" title="${esc(L.t)}" allow="fullscreen; camera; microphone; accelerometer; gyroscope; xr-spatial-tracking; autoplay" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><a class="btn sm gold x3-ext" href="${esc(L.u)}" target="_blank" rel="noopener noreferrer">↗ Buka di tab baru</a></div>` : ''}
+            ${L.e && embedSrc(L.e) ? `<div class="x3-embed"><iframe id="x3Frame" src="${esc(embedSrc(L.e))}" title="${esc(L.t)}" allow="camera; microphone; gyroscope; accelerometer; magnetometer; xr-spatial-tracking; fullscreen; autoplay" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><a class="btn sm gold x3-ext" href="${esc(L.u)}" target="_blank" rel="noopener noreferrer">↗ Buka di tab baru</a></div>` : ''}
             <div class="x3-stage" ${L.e && embedSrc(L.e) ? 'hidden' : ''}><div class="x3-scene" id="x3Scene"></div>
               <div class="x3-run"><p class="small x3-cap">${esc(L.t)}${L.def ? ' (bawaan)' : ''}${hostLine(L)}</p>
                 <a class="btn gold xl x3-jalan" id="x3Run" href="${esc(L.u)}" target="_blank" rel="noopener noreferrer">▶ Jalankan 3D Nyata</a>
-                <p class="small muted x3-hint">Terbuka di tab baru. Guru bisa menampilkannya langsung di sini lewat Atur Tautan → Kode embed.</p></div></div>
+                <p class="small muted x3-hint">Terbuka di tab baru.</p></div></div>
             <div class="x3-nav"><button class="x3-nb" data-v="3dlink"><img class="px" src="assets/lomba/ikon/ikon_topik.png" alt=""><b>Atur Tautan</b><span>Simpan & pilih link</span></button><button class="x3-nb" data-v="3dqr"><img class="px" src="assets/lomba/ikon/ikon_pratinjau.png" alt=""><b>Kode QR AR</b><span>Objek 3D Augmented Reality</span></button><button class="x3-nb" data-v="3dhelp"><img class="px" src="assets/lomba/ikon/ikon_tahukah_kamu.png" alt=""><b>Panduan</b><span>Cara memakai</span></button></div>`;
           stops.push(scene3d(PP.$('#x3Scene', root), { s: mqLand() ? 13 : 17 }));
           stops.push(C().watch('eks3d/links', v => { links = lArr(v); const a = activeLink(), r = PP.$('#x3Run', root); if (r) { r.href = a.u; const c = PP.$('.x3-cap', root); if (c) c.innerHTML = `${esc(a.t)}${a.def ? ' (bawaan)' : ''}${hostLine(a)}`; } }, 5000));
