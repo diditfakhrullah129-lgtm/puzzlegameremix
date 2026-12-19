@@ -238,7 +238,9 @@
       lines.push('Nilai stasiun dicatat guru di Station Rotation, tab Nilai, dan muncul di Rekap Nilai (kolom Nilai Stasiun).');
       return lines.join('\n');
     };
-    const tabTpl = () => `<label class="ab-f">Topik<input class="rt-in" data-f="tp" maxlength="80" value="${esc(d.tp)}"></label>
+    const DOKS = [['LKPD_Station_Rotation_Kelompok_1', '📄 LKPD Kelompok 1'], ['LKPD_Station_Rotation_Kelompok_2', '📄 LKPD Kelompok 2'], ['LKPD_Station_Rotation_Kelompok_3', '📄 LKPD Kelompok 3'], ['LKPD_Station_Rotation_Semua_Kelompok', '📚 LKPD semua kelompok'], ['Perangkat_Asesmen_Pembelajaran_Mendalam', '📝 Perangkat asesmen (awal, rubrik, akhir)']];
+    const dokCard = () => `<div class="rt-card" style="margin-bottom:10px"><b>📂 Dokumen guru siap unduh</b><p class="rt-note" style="margin:4px 0 8px">LKPD siswa tiap kelompok (rute stasiun sudah diatur) dan perangkat asesmen pembelajaran mendalam. Ketuk untuk mengunduh, lalu cetak atau bagikan.</p><div class="rt-row">${DOKS.map(x => `<a class="btn gold sm" download href="assets/dokumen/${x[0]}.pdf">${x[1]}</a>`).join('')}</div></div>`;
+    const tabTpl = () => dokCard() + `<label class="ab-f">Topik<input class="rt-in" data-f="tp" maxlength="80" value="${esc(d.tp)}"></label>
       <label class="ab-f">Tujuan pembelajaran<textarea class="rt-in" data-f="tj" rows="4" maxlength="600" placeholder="Tulis tujuan pembelajaran, satu per baris">${esc(d.tj)}</textarea></label>
       <div class="rt-row"><button class="btn green" data-rt="copy">Salin teks</button><button class="btn blue" data-rt="doc">Unduh Word (.doc)</button></div>
       <pre class="rt-pre" id="rtOut">${esc(tplText())}</pre>`;
