@@ -158,13 +158,14 @@
 
   /* ---- 1) Keluar total ---- */
   function keluarTotal() {
+    if (document.getElementById('exitYes')) return;          // dialog sudah terbuka
     PP.ui.modal(`<div style="text-align:center;padding:8px 0">
       <div style="font-size:2.4rem;margin-bottom:8px">👋</div>
-      <h3 style="margin:0 0 8px">Keluar dari Game?</h3>
-      <p class="modal-text">Progres kamu sudah tersimpan otomatis. Sampai jumpa lagi!</p>
+      <h3 style="margin:0 0 8px">Apakah Anda mau keluar aplikasi?</h3>
+      <p class="modal-text">Progres kamu sudah tersimpan otomatis. Pilih <b>Tidak</b> untuk tetap belajar.</p>
       <div class="row center">
-        <button class="btn" data-close>Batal</button>
-        <button class="btn red" id="exitYes">Ya, Keluar</button>
+        <button class="btn green" data-close>Tidak, tetap di sini</button>
+        <button class="btn red" id="exitYes">Ya, keluar</button>
       </div></div>`);
     PP.$('#exitYes').onclick = function () {
       try { window.PPStore && PPStore.save(); } catch (e) { }
