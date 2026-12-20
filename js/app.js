@@ -172,11 +172,17 @@
     if (location.hash === '#' + route) render(); else location.hash = route;
   };
   const navTrail = [];            // riwayat halaman di dalam game sendiri (tidak bergantung pada history peramban)
+  /* Tombol kembali (HUD): HANYA pindah ke halaman sebelumnya di dalam aplikasi. Tidak pernah menutup aplikasi atau tab.
+     Ketukan beruntun diabaikan agar tidak melompat berkali-kali saat HP lag. */
+  let backBusy = 0;
   PP.acts.back = () => {
-    navTrail.pop();             // halaman sekarang
-    let prev = navTrail.pop();
-    while (prev && /^(splash|)$/.test(prev)) prev = navTrail.pop();
-    PP.go(prev || 'menu');
+    const now = Date.now(); if (now - backBusy < 600) return; backBusy = now;
+    try {
+      navTrail.pop();             // halaman sekarang
+      let prev = navTrail.pop();
+      while (prev && /^(splash|)$/.test(prev)) prev = navTrail.pop();
+      PP.go(prev || 'menu');
+    } catch (e) { try { PP.go('menu'); } catch (x) { } }
   };
   const TITLES = { 'profil-guru': 'Profil Guru', integrasi: 'Integrasi Platform', offline: 'Mode Offline', lkpd: 'LKPD Proyek', buku: 'Buku Digital', ebook: 'E-Book Materi', rekap: 'Rekap Nilai', lomba: 'Rekap dan Upload', game_pesawat: 'Pesawat Pemburu', game_tetris: 'Tetris Pythagoras', rangka3d: 'Rangka Atap 3D', materi_hub: 'Materi Pembelajaran', misi: 'Misi Harian', toko: 'Toko Kostum', lencana: 'Koleksi Lencana', buatsoal: 'Buat Soal', laporan: 'Sertifikat & Rapor', pendahuluan: 'Kegiatan Pendahuluan', absen: 'Absen Kehadiran', planning: 'Planning Pembelajaran', jalur: 'Jalur Belajar', menu: 'Menu Utama', tujuan: 'Tujuan Pembelajaran', capaian: 'Capaian Pembelajaran', peta: 'Peta Petualangan', materi: 'Materi Pembelajaran', video: 'Video Animasi', eksplorasi: 'Eksplorasi Pythagoras',
     games: 'Game dan Tantangan', jelajah: 'Jelajah Dunia', papan: 'Papan Peringkat', game: 'Game', kuis: 'Kuis Interaktif', refleksi: 'Refleksi', nilai: 'Program Penilaian', petunjuk: 'Petunjuk', profil: 'Profil', pos: 'Pos Petualangan', finish: 'FINISH',

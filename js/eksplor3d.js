@@ -107,6 +107,8 @@
   const x3Wrap = id => x3F[id] && x3F[id].w;
   function x3Make(it) {
     if (x3F[it.id]) return;
+    /* batasi jumlah 3D yang hidup sekaligus: terlalu banyak WebGL membuat HP lag atau tab dimatikan peramban */
+    try { const lim = x3Low() ? 1 : 2, ks = Object.keys(x3F); if (ks.length >= lim) { const v = ks.filter(k => !x3F[k].w.classList.contains('show')); if (v.length) x3Destroy(v[0]); else if (ks.length >= 3) return; } } catch (e) { }
     const w = document.createElement('div'); w.className = 'x3-fw'; w.dataset.id = it.id;
     const f = document.createElement('iframe'); f.title = it.t; f.setAttribute('allowfullscreen', '');
     f.setAttribute('allow', 'camera; microphone; gyroscope; accelerometer; magnetometer; xr-spatial-tracking; fullscreen; autoplay');
@@ -117,9 +119,10 @@
     document.body.appendChild(w); x3F[it.id] = { w: w, f: f };
   }
   const x3Known = {}; let x3Timer = 0, x3Q = [];
+  const x3Low = () => { try { return (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4); } catch (e) { return false; } };
   function x3Preload(items) {          // muat semua 3D diam-diam, satu per satu, selama aplikasi dibuka
     try { const c = navigator.connection; if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return; } catch (e) { }
-    items.forEach(it => { x3Known[it.id] = it; if (!x3F[it.id] && !x3Q.some(q => q.id === it.id)) x3Q.push(it); });
+    items.forEach((it, k) => { x3Known[it.id] = it; if (x3Low() && k > 0) return; if (!x3F[it.id] && !x3Q.some(q => q.id === it.id)) x3Q.push(it); });
     if (x3Timer) return;
     const step = () => { const it = x3Q.shift(); if (it && !x3F[it.id]) x3Make(it); if (!x3Q.length) { clearInterval(x3Timer); x3Timer = 0; } };
     step(); if (x3Q.length) x3Timer = setInterval(step, 9000);
