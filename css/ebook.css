@@ -15,3 +15,25 @@ body[data-screen="menu"] .hub .menu-card[data-go="ebook"] .mc-plate { background
 @keyframes ebSpin { to { transform: rotate(360deg); } }
 @media (max-height: 480px) and (orientation: landscape) { .eb-tt p { display: none; } .eb-panel { padding: 6px; gap: 4px; } .eb-stage { min-height: 0; } }
 @media (prefers-reduced-motion: reduce) { .eb-spin { animation-duration: 3s; } }
+
+/* Panduan membalik halaman e-book (animasi tarik pojok kanan atas ke kiri + suara Hoot) */
+.eb-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.ebg { position: absolute; inset: 0; z-index: 5; background: rgba(10,16,30,.62); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 12px; }
+.ebg-book { position: relative; flex: 1; width: min(86%, 560px); margin-top: 4%; max-height: 52%; }
+.ebg-page { position: absolute; inset: 0; border-radius: 6px 12px 12px 6px; background: linear-gradient(90deg,#e8e3d4,#fffdf6 14%,#fffdf6); box-shadow: 0 8px 26px rgba(0,0,0,.5); }
+.ebg-page::before { content: ''; position: absolute; left: 10%; right: 12%; top: 16%; height: 8%; border-radius: 4px; background: #c9d2e6; box-shadow: 0 28px 0 #dfe4f0, 0 54px 0 #dfe4f0, 0 80px 0 #dfe4f0; }
+.ebg-curl { position: absolute; right: 0; top: 0; width: 18%; aspect-ratio: 1; background: linear-gradient(225deg, #9a9a9a 0, #e9e3d0 48%, transparent 50%); border-radius: 0 12px 0 0; transform-origin: 100% 0; animation: ebgCurl 2.6s ease-in-out infinite; filter: drop-shadow(-4px 5px 5px rgba(0,0,0,.35)); }
+.ebg-arrow { position: absolute; left: 6%; right: 4%; top: 6%; width: 90%; height: 40%; opacity: .95; animation: ebgArrow 2.6s ease-in-out infinite; }
+.ebg-hand { position: absolute; right: 3%; top: 5%; font-size: 2.6rem; line-height: 1; filter: drop-shadow(0 3px 3px rgba(0,0,0,.6)); animation: ebgHand 2.6s ease-in-out infinite; }
+.ebg-card { width: min(100%, 560px); display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; background: #fffbea; border: 3px solid #e0a000; border-radius: 16px; padding: 10px 12px; box-shadow: 0 5px 0 rgba(0,0,0,.3); animation: ebgPop .4s ease both; }
+.ebg-owl { font-size: 2.6rem; animation: ebgBob 1.4s ease-in-out infinite; }
+.ebg-tx b { display: block; font-size: 1.02rem; color: #5b2a86; } .ebg-tx span { display: block; font-weight: 800; font-size: .92rem; margin: 2px 0; color: #222; } .ebg-tx small { display: block; font-size: .78rem; font-weight: 700; color: #555; }
+.ebg-tx u { text-decoration: none; background: #ffe27a; border-radius: 5px; padding: 0 4px; }
+.ebg-bt { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+@keyframes ebgHand { 0% { transform: translate(0,0) rotate(0); opacity: 0; } 12% { opacity: 1; } 78% { transform: translate(-70vmin,24vmin) rotate(-14deg); opacity: 1; } 100% { transform: translate(-70vmin,24vmin) rotate(-14deg); opacity: 0; } }
+@keyframes ebgCurl { 0%,8% { transform: scale(1) rotate(0); } 78%,100% { transform: scale(5.2) rotate(-12deg) translate(-4%,2%); opacity: .9; } }
+@keyframes ebgArrow { 0%,8% { opacity: 0; } 30%,80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ebgPop { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes ebgBob { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-4px) rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .ebg-curl, .ebg-hand, .ebg-arrow, .ebg-owl { animation: none; } .ebg-hand { opacity: 1; } .ebg-arrow { opacity: 1; } }
+@media (max-height: 480px) and (orientation: landscape) { .ebg { flex-direction: row; gap: 10px; } .ebg-book { max-height: 100%; margin: 0; width: auto; min-width: 40%; align-self: stretch; } .ebg-card { width: 54%; flex: none; } .ebg-owl { display: none; } }
