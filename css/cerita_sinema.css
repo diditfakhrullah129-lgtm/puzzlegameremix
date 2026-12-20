@@ -139,3 +139,9 @@
 .sz-h{transform-box:view-box;transform-origin:110px 30px;animation:szH 24s linear infinite}@keyframes szH{to{transform:rotate(360deg)}}
 .bg-halaman svg.pr-school{width:auto}
 @media (max-aspect-ratio:1/1){.cs-owl .cs-fig{width:24cqw}}
+
+/* paruh Hoot membuka-menutup selaras dengan suara */
+.hoot .h-bk{transform-origin:60px 44px}.hoot .h-mo{opacity:0}
+.cs-owl.talk .hoot .h-bk{animation:csBk .24s ease-in-out infinite}.cs-owl.talk .hoot .h-mo{animation:csMo .24s ease-in-out infinite}
+@keyframes csBk{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.4)}}@keyframes csMo{0%,100%{opacity:0}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.cs-owl.talk .hoot .h-bk,.cs-owl.talk .hoot .h-mo{animation:none}}

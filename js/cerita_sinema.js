@@ -92,7 +92,7 @@
       <g class="h-eyes"><circle cx="47" cy="39" r="6.5" fill="#2a1608"/><circle cx="73" cy="39" r="6.5" fill="#2a1608"/><circle cx="49.5" cy="36.5" r="2.2" fill="#fff"/><circle cx="75.5" cy="36.5" r="2.2" fill="#fff"/></g>
       <g class="h-lids"><rect x="32" y="24" width="28" height="26" rx="13" fill="#a8683a"/><rect x="60" y="24" width="28" height="26" rx="13" fill="#a8683a"/></g>
       <g fill="none" stroke="#3a2012" stroke-width="2.4"><circle cx="46" cy="38" r="15.5"/><circle cx="74" cy="38" r="15.5"/><path d="M61.5 38h-3"/></g>
-      <path d="M60 44L54 53H66Z" fill="#f2a81c" stroke="#8a5a14" stroke-width="2" stroke-linejoin="round"/>
+      <g class="h-bk"><ellipse class="h-mo" cx="60" cy="52" rx="4.2" ry="3" fill="#5a2410"/><path d="M60 44L54 53H66Z" fill="#f2a81c" stroke="#8a5a14" stroke-width="2" stroke-linejoin="round"/></g>
       <g class="h-cap"><path d="M26 18L60 6L94 18L60 30Z" fill="#26324f" stroke="#141c33" stroke-width="2.5" stroke-linejoin="round"/><path d="M42 24v10Q60 42 78 34V24L60 30Z" fill="#1d2640"/><path d="M60 18L88 20V32" fill="none" stroke="#f2c230" stroke-width="2.2"/><circle cx="88" cy="34" r="3.2" fill="#f2c230"/></g>
     </g></svg>`;
   const TREE = (a, b, c) => `<svg class="pr pr-tree ${c}" viewBox="0 0 110 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -143,7 +143,7 @@
     const stage = $('.cs-stage'), bgE = $('.cs-bg'), bd = $('.cs-bd'), fade = $('.cs-fade'), chap = $('.cs-chap'), chapT = chap.firstChild;
     const didit = $('.cs-didit'), owl = $('.cs-owl'), fig = $('.cs-didit .cs-fig'), rafi = el.querySelectorAll('.rafi');
     const txt = $('.cs-text'), nm = $('.cs-name'), cnt = $('.cs-count'), dots = $('.cs-dots'), nextB = $('.cs-next'), prevB = $('[data-cs=prev]'), por = $('.cs-por-in');
-    let i = 0, timer = null, typing = false, started = false, curSc = '', lastB = null, busy = false;
+    let i = 0, timer = null, typing = false, started = false, curSc = '', lastB = null, busy = false, seq = 0;
     const talk = on => rafi.forEach(r => r.classList.toggle('talk', on && B[i] && B[i].who === 'didit'));
     const stop = () => { clearTimeout(timer); typing = false; talk(false); owl.classList.remove('talk'); };
 
@@ -175,28 +175,48 @@
         cnt.textContent = (i + 1) + '/' + B.length;
         prevB.disabled = i === 0;
         nextB.textContent = b.last ? ((b.btn || 'Materi berikutnya') + ' ➜') : (b.btn ? b.btn + ' ➜' : 'Lanjut ➜');
-        txt.textContent = ''; typing = true; talk(true); owl.classList.toggle('talk', b.who === 'owl'); let n = 0; const full = b.say;
-        const tick = () => {
-          if (!el.isConnected) return;
-          n = Math.min(full.length, n + 2); txt.textContent = full.slice(0, n);
-          if (n >= full.length) { typing = false; talk(false); owl.classList.remove('talk'); return; }
-          timer = setTimeout(tick, /[.,!?]/.test(full[n - 1]) ? 120 : 24);
+        txt.textContent = ''; const full = b.say, mine = ++seq;
+        const mouth = on => { talk(on); owl.classList.toggle('talk', on && b.who === 'owl'); };
+        const typeIt = (perChar) => {                       // teks mengetik; dipakai bila suara tidak ada
+          typing = true; mouth(true); let n = 0;
+          const tick = () => {
+            if (!el.isConnected || seq !== mine) return;
+            n = Math.min(full.length, n + 2); txt.textContent = full.slice(0, n);
+            if (n >= full.length) { typing = false; mouth(false); return; }
+            timer = setTimeout(tick, /[.,!?]/.test(full[n - 1]) ? 120 : (perChar || 24));
+          };
+          tick();
         };
-        tick();
         try { PP.PPAudio && PP.PPAudio.sfx && PP.PPAudio.sfx('tick'); } catch (e) { }
-        if (id === 'cp') { try { window.PPSuara && PPSuara.speak(b.who, b.say); } catch (e) { } }
+        let voiced = false;
+        if (window.PPSuara && PPSuara.ok && PPSuara.on()) {
+          /* suara + mulut + teks berjalan bersama: mulut bergerak hanya saat suara terdengar */
+          let began = false, t0 = 0, est = 0, hasB = false;
+          const reveal = n => { if (seq !== mine) return; txt.textContent = full.slice(0, Math.min(full.length, n)); };
+          voiced = PPSuara.speak(b.who, full, document.body.dataset.screen || 'materi', {
+            start: () => {
+              if (seq !== mine || began) return; began = true; typing = true; mouth(true); t0 = Date.now();
+              est = Math.max(1800, full.length * 68);          // perkiraan lama bicara bila perangkat tidak memberi tanda kata
+              (function tk() { if (!began || seq !== mine || !el.isConnected) return; if (!hasB) reveal(Math.ceil(full.length * Math.min(1, (Date.now() - t0) / est))); timer = setTimeout(tk, 60); })();
+            },
+            boundary: ci => { if (!began || seq !== mine) return; hasB = true; const m = /\S+/.exec(full.slice(ci)); reveal(ci + (m ? m[0].length : 1)); },
+            end: () => { if (seq !== mine) return; began = false; clearTimeout(timer); typing = false; txt.textContent = full; mouth(false); }
+          });
+          if (voiced) setTimeout(() => { if (!began && i === mine && !typing) { try { PPSuara.stop(); } catch (e) { } voiced = false; typeIt(); } }, 1800);   // suara tidak mulai (diblokir peramban): pakai ketikan biasa
+        }
+        if (!voiced) typeIt();
       };
       setScene(b.sc, instant || i === 0, go);
     }
-    const finish = () => { stop(); txt.textContent = B[i].say; };
+    const finish = () => { stop(); try { window.PPSuara && PPSuara.stop(); } catch (e) { } txt.textContent = B[i].say; };
     nextB.onclick = () => { if (busy) return; if (typing) { finish(); return; } if (B[i].last && el._end) { el._end(); return; } if (B[i].last) { const nb = document.getElementById('bkNext'); if (nb && !nb.disabled) nb.click(); else render(0); return; } render(i + 1); };
     prevB.onclick = () => { if (busy) return; render(i - 1); };
     $('[data-cs=skip]').onclick = finish;
-    if (id === 'cp' && window.PPSuara && PPSuara.ok) {
+    if (window.PPSuara && PPSuara.ok) {
       const sk = $('[data-cs=skip]'), vb = document.createElement('button');
       vb.type = 'button'; vb.className = 'btn sm nosfx'; vb.setAttribute('aria-label', 'Suara dialog');
       const paint = () => { vb.textContent = PPSuara.on() ? '🔊' : '🔇'; };
-      vb.onclick = () => { const v = !PPSuara.on(); PPSuara.setOn(v); paint(); if (v && B[i]) PPSuara.speak(B[i].who, B[i].say); };
+      vb.onclick = () => { const v = !PPSuara.on(); PPSuara.setOn(v); paint(); if (v && B[i]) render(i, true); };
       paint(); sk.parentNode.insertBefore(vb, sk);
     }
     txt.onclick = () => { if (typing) finish(); };

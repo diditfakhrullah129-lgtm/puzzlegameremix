@@ -16,14 +16,19 @@
     return (who === 'didit' ? (male[0] || id[0]) : (fem[0] || id[0]));
   }
   function stop() { try { if (OK) speechSynthesis.cancel(); } catch (e) { } cur = null; }
-  function speak(who, text, scr) {
-    stop(); curScr = scr || 'capaian'; if (!OK || !on() || !text) return;
+  function speak(who, text, scr, hk) {
+    stop(); curScr = scr || 'capaian'; hk = hk || {}; if (!OK || !on() || !text) return false;
     try {
       var u = new SpeechSynthesisUtterance(String(text).replace(/[“”"]/g, ''));
       var c = CH[who] || CH.didit, v = voice(who);
       u.lang = 'id-ID'; u.pitch = c.pitch; u.rate = c.rate; u.volume = 1; if (v) u.voice = v;
-      cur = u; speechSynthesis.speak(u);
+      var done = false, fin = function () { if (done) return; done = true; if (cur === u) cur = null; try { hk.end && hk.end(); } catch (e) { } };
+      u.onstart = function () { try { hk.start && hk.start(); } catch (e) { } };
+      u.onend = fin; u.onerror = fin;
+      u.onboundary = function (ev) { try { hk.boundary && hk.boundary(ev.charIndex || 0); } catch (e) { } };
+      cur = u; speechSynthesis.speak(u); return true;
     } catch (e) { }
+    return false;
   }
   /* berhenti bila keluar dari layar Capaian */
   setInterval(function () { if (cur && document.body.dataset.screen !== curScr) stop(); }, 500);
