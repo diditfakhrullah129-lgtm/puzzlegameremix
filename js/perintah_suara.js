@@ -34,6 +34,24 @@
     ['offline', 'Mode Offline', ['mode offline', 'offline']],
     ['lkpd_detektif', 'LKPD Detektif', ['lkpd detektif', 'detektif']],
     ['akunguru', 'Data Akun', ['data akun'], 1],
+    ['pendahuluan-doa', 'Doa Bersama', ['doa bersama', 'berdoa', 'doa']],
+    ['pendahuluan-sepakat', 'Kesepakatan Kelas', ['kesepakatan kelas', 'kesepakatan']],
+    ['pendahuluan-lagu', 'Lagu Pembuka', ['lagu pembuka', 'lagu kebangsaan', 'lagu']],
+    ['pendahuluan-aps1', 'Asesmen Awal', ['asesmen awal', 'asesmen', 'assessment']],
+    ['pos-1', 'Pos 1', ['pos 1', 'pos satu']], ['pos-2', 'Pos 2', ['pos 2', 'pos dua']], ['pos-3', 'Pos 3', ['pos 3', 'pos tiga']],
+    ['pos-4', 'Pos 4', ['pos 4', 'pos empat']], ['pos-5', 'Pos 5', ['pos 5', 'pos lima']], ['pos-6', 'Pos 6', ['pos 6', 'pos enam']],
+    ['finish', 'Finish', ['garis finish', 'finish']],
+    ['game-A', 'Susun Segitiga', ['susun segitiga', 'game a']], ['game-B', 'Panjang Sisi', ['panjang sisi', 'game b']],
+    ['game-C', 'Misi Jembatan', ['misi jembatan', 'jembatan', 'game c']], ['game-D', 'Tantangan Akhir', ['tantangan akhir', 'game d']],
+    ['game_pesawat', 'Pesawat Pemburu', ['pesawat pemburu', 'pesawat']], ['game_tetris', 'Tetris Pythagoras', ['tetris pythagoras', 'tetris']],
+    ['puzzle_stasiun', 'Puzzle Stasiun', ['puzzle stasiun', 'puzzle']], ['rangka3d', 'Rangka Atap 3D', ['rangka atap', 'atap 3d', 'rangka']],
+    ['toko', 'Toko Kostum', ['toko kostum', 'toko']], ['lencana', 'Koleksi Lencana', ['koleksi lencana', 'lencana']],
+    ['misi', 'Misi Harian', ['misi harian', 'misi']], ['laporan', 'Sertifikat dan Rapor', ['sertifikat', 'rapor', 'laporan']],
+    ['jalur', 'Jalur Belajar', ['jalur belajar', 'jalur']], ['stasiun_hub', 'Stasiun Belajar', ['stasiun belajar', 'stasiun']],
+    ['integrasi', 'Integrasi Platform', ['integrasi platform', 'integrasi']], ['lkpd', 'LKPD Proyek', ['lkpd proyek', 'lkpd']],
+    ['capaian', 'Capaian Pembelajaran', ['capaian pembelajaran', 'capaian']], ['profil', 'Profil', ['profil saya', 'profil']],
+    ['rekap', 'Rekap Nilai', ['rekap nilai'], 1], ['buatsoal', 'Buat Soal', ['buat soal'], 1], ['upload-soal', 'Unggah Soal', ['unggah soal', 'upload soal'], 1],
+    ['rotasi-layar', 'Layar Rotasi', ['layar rotasi'], 1],
     ['menu', 'Menu Utama', ['menu utama', 'beranda', 'halaman utama', 'menu']]
   ];
   var HIDE = /^(splash|petunjuk|profil|profil-guru|capaian|game|game_pesawat|game_tetris|puzzle_stasiun|rangka3d)$/;
@@ -48,16 +66,30 @@
   function guru() { try { return !!PP.isTeacher(); } catch (e) { return false; } }
   /* cocokkan ucapan → perintah */
   function parse(txt) {
-    var n = norm(txt);
+    var n = norm(txt).replace(/ satu /g, ' 1 ').replace(/ dua /g, ' 2 ').replace(/ tiga /g, ' 3 ').replace(/ empat /g, ' 4 ').replace(/ lima /g, ' 5 ').replace(/ enam /g, ' 6 ');
     if (/ (jelaskan|panduan|bantuan|tolong|ulangi penjelasan) /.test(n) && !/ buka | ke /.test(n)) return { a: 'help' };
     if (/ (kembali|balik|sebelumnya) /.test(n)) return { a: 'back' };
     var best = null, bl = 0;
     R.forEach(function (r) { r[2].forEach(function (k) { var kk = norm(k); if (n.indexOf(kk) >= 0 && kk.length > bl) { bl = kk.length; best = r; } }); });
+    if (best) return { a: 'go', r: best };
+    var el = findOnScreen(n); if (el) return { a: 'click', el: el };
     if (!best) { /* kemiripan kata: cocokkan kata utama */
       var words = n.trim().split(' '), sc = 0;
       R.forEach(function (r) { var s = 0; r[2].forEach(function (k) { k.split(' ').forEach(function (w) { if (w.length > 3 && words.indexOf(w) >= 0) s++; }); }); if (s > sc) { sc = s; best = r; } });
     }
     return best ? { a: 'go', r: best } : null;
+  }
+  /* tombol / kartu yang tampil di layar saat ini: sebut namanya, langsung diketuk */
+  function findOnScreen(n) {
+    var words = n.trim().split(' ').filter(function (w) { return w.length > 2 && !/^(buka|ke|mulai|tolong|pilih|ketuk|tekan|klik|yang|dan|saya|mau)$/.test(w); });
+    if (!words.length) return null; var best = null, bs = 0;
+    document.querySelectorAll('#app button, #app [data-go], #app a, #app .btn, #modal button').forEach(function (e) {
+      var r = e.getBoundingClientRect(); if (r.width < 8 || r.height < 8 || e.disabled) return;
+      var t = norm(e.getAttribute('aria-label') || e.textContent).trim().split(' ').filter(function (w) { return w.length > 2; }); if (!t.length) return;
+      var hit = 0; words.forEach(function (w) { if (t.indexOf(w) >= 0) hit++; });
+      var sc = hit / Math.max(words.length, t.length) + hit * 0.01; if (hit && sc > bs) { bs = sc; best = e; }
+    });
+    return bs >= 0.34 ? best : null;
   }
   function go(r) {
     if (r[3] && !guru()) { bubble('🔒 <b>' + r[1] + '</b> khusus guru.', 3500); say(r[1] + ' khusus guru.'); return; }
@@ -71,6 +103,7 @@
     if (!p) { bubble('🤔 Belum paham: “' + txt.replace(/[<>&]/g, '') + '”. Coba: <i>buka kegiatan pendahuluan</i>', 5000); say('Maaf, saya belum paham. Coba katakan, buka, lalu nama fitur.'); return; }
     if (p.a === 'help') { if (window.PPPanduan) PPPanduan.open(); return; }
     if (p.a === 'back') { bubble('↩️ Kembali…', 1500); try { PP.acts && PP.acts.back ? PP.acts.back() : history.back(); } catch (e) { } return; }
+    if (p.a === 'click') { var nm = (p.el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40); bubble('✅ Mengetuk <b>' + nm.replace(/[<>&]/g, '') + '</b>…', 2500); say('Baik.'); p.el.classList.add('pv-hit'); setTimeout(function () { p.el.click(); }, 500); return; }
     go(p.r);
   }
   function stopRec() { try { rec && rec.stop(); } catch (e) { } }
