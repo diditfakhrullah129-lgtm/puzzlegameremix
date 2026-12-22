@@ -1,0 +1,12 @@
+#pvMic{position:fixed;right:12px;bottom:154px;z-index:60;width:52px;height:52px;border-radius:50%;border:3px solid #3b2314;background:linear-gradient(#6fd3ff,#1d7fd1);box-shadow:0 4px 0 rgba(0,0,0,.3);font-size:1.5rem;cursor:pointer;display:grid;place-items:center}
+#pvMic[hidden]{display:none}
+#pvMic.on{background:linear-gradient(#ff7a6b,#d6281c);animation:pvPulse 1s infinite}
+#pvMic:active{transform:translateY(2px)}
+#pvBub{position:fixed;left:12px;right:76px;bottom:92px;z-index:96;max-width:420px;margin-left:auto;background:#fff;border:3px solid #1d7fd1;border-radius:16px;padding:8px 12px;font:800 .88rem Nunito,system-ui,sans-serif;color:#1a2b4a;box-shadow:0 6px 0 rgba(0,0,0,.2);opacity:0;transform:translateY(10px);pointer-events:none;transition:.25s}
+#pvBub.on{opacity:1;transform:none}
+#pvBub small{font-weight:700;opacity:.75}
+.menu-card.pv-hit{animation:pvHit .65s ease-in-out;outline:4px solid #ffd34d;outline-offset:2px;z-index:5}
+@keyframes pvPulse{0%,100%{box-shadow:0 4px 0 rgba(0,0,0,.3),0 0 0 0 rgba(255,80,60,.7)}50%{box-shadow:0 4px 0 rgba(0,0,0,.3),0 0 0 14px rgba(255,80,60,0)}}
+@keyframes pvHit{0%,100%{transform:scale(1)}40%{transform:scale(1.12)}70%{transform:scale(.96)}}
+@media (min-aspect-ratio:1/1){#pvMic{bottom:70px;right:12px;width:46px;height:46px;font-size:1.3rem}#pvBub{bottom:12px;right:70px;left:auto;width:min(46vw,380px)}}
+@media (prefers-reduced-motion:reduce){#pvMic.on,.menu-card.pv-hit{animation:none}}
