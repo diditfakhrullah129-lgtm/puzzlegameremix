@@ -203,14 +203,16 @@
     const guru = role === 'guru';
     return {
       html: `<div class="wrap narrow"><div class="panel fill pad scrollbox reg akun">
-        <h2 class="h-title">Masuk Akun ${guru ? 'Guru' : 'Penjelajah'}</h2>
+        <div class="ak-bg" aria-hidden="true"><i>π</i><i>√</i><i>a²</i><i>△</i><i>b²</i><i>c²</i><i>∠</i></div>
+        <h2 class="h-title ak-title2"><span class="ak-hi2">${guru ? '🎓' : '🧭'}</span> Masuk Akun ${guru ? 'Guru' : 'Penjelajah'}</h2>
+        <div class="ak-pin" role="note"><span class="ak-key">🔑</span><div><b>Masukkan PIN <button type="button" class="ak-fill" data-fill="230297">230297</button></b><span>Kode Guru <u>230297</u> · berlaku untuk siswa dan guru. PIN boleh dikosongkan, tetap bisa masuk.</span></div></div>
         ${PP.guide('Isi nama dan sekolah. Huruf besar atau kecil bebas. Kalau kamu sudah pernah terdaftar, akun lamamu langsung dipakai, tanpa memilih karakter lagi.')}
         <form id="akForm" autocomplete="off" novalidate>
-          <label class="fld"><span>${guru ? 'Nama guru' : 'Nama lengkap'} <b class="req">*</b></span><input id="akNama" maxlength="40" placeholder="Tulis namamu" required></label>
-          ${guru ? '' : '<label class="fld"><span>Kelas <b class="req">*</b></span><input id="akKelas" maxlength="12" placeholder="Contoh: 8A atau VIII A" required></label>'}
-          <label class="fld"><span>Nama sekolah <b class="req">*</b></span><input id="akSek" maxlength="60" placeholder="Contoh: SMP Negeri 1 Pekanbaru" required></label>
-          <label class="fld"><span>PIN akun (4–8 angka) <small>— kosongkan kalau tidak pakai PIN</small></span><input id="akPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Opsional. Akun baru: buat PIN agar datamu terkunci"></label>
-          ${window.PPNet && PPNet.configured() ? `<label class="fld"><span>Kode Ruang Kelas <small>— dari gurumu, kosongkan untuk server umum</small></span><input id="akRoom" maxlength="10" value="${esc(PPNet.room() !== PPNet.defaultRoom() && PPNet.room() || PPNet.fromUrl())}" placeholder="Contoh: KELAS8A" autocapitalize="characters" spellcheck="false"></label>` : ''}
+          <label class="fld"><span><em class="ak-i">👤</em>${guru ? 'Nama guru' : 'Nama lengkap'} <b class="req">*</b></span><input id="akNama" maxlength="40" placeholder="Tulis namamu" required></label>
+          ${guru ? '' : '<label class="fld"><span><em class="ak-i">🎒</em>Kelas <b class="req">*</b></span><input id="akKelas" maxlength="12" placeholder="Contoh: 8A atau VIII A" required></label>'}
+          <label class="fld"><span><em class="ak-i">🏫</em>Nama sekolah <b class="req">*</b></span><input id="akSek" maxlength="60" placeholder="Contoh: SMP Negeri 1 Pekanbaru" required></label>
+          <label class="fld"><span><em class="ak-i">🔒</em>PIN akun (4–8 angka) <small>— kosongkan kalau tidak pakai PIN</small></span><input id="akPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Opsional. Akun baru: buat PIN agar datamu terkunci"></label>
+          ${window.PPNet && PPNet.configured() ? `<label class="fld"><span><em class="ak-i">🏠</em>Kode Ruang Kelas <small>— dari gurumu, kosongkan untuk server umum</small></span><input id="akRoom" maxlength="10" value="${esc(PPNet.room() !== PPNet.defaultRoom() && PPNet.room() || PPNet.fromUrl())}" placeholder="Contoh: KELAS8A" autocapitalize="characters" spellcheck="false"></label>` : ''}
           <p class="err" id="akErr" hidden></p><div class="ak-ask" id="akAsk" hidden></div>
           <div class="row center"><button class="btn green" type="submit" id="akGo">Masuk</button><button class="btn" type="button" data-go="splash">Kembali</button></div>
           <p class="ak-net" id="akNet"></p>
@@ -218,6 +220,7 @@
       mount(root) {
         const $ = s => root.querySelector(s), err = m => { const e = $('#akErr'); e.textContent = m; e.hidden = !m; };
         $('#akNet').innerHTML = online() ? '<span class="ak-ok">☁ Terhubung ke server. Akunmu tersimpan aman di sana.</span>' : '<span class="ak-off">📴 Server belum aktif. Akun disimpan di perangkat ini.</span>';
+        const fl = $('.ak-fill'); if (fl) fl.addEventListener('click', () => { const pn = $('#akPin'); pn.type = 'text'; pn.value = fl.dataset.fill; PP.ui.toast('PIN diisi: ' + fl.dataset.fill); });
         const rm = $('#akRoom'); if (rm) rm.addEventListener('input', e => { e.target.value = PPNet.normRoom(e.target.value); });
         const pakaiRuang = () => { if (rm) PPNet.setRoom(PPNet.normRoom(rm.value) || PPNet.defaultRoom()); try { window.PPServer && PPServer.join(); } catch (x) { } };   // dipakai setelah masuk / sebelum mendaftar
         const next = () => { const n = PP.ctx.afterProfile; PP.ctx.afterProfile = null; PP.go(n || 'menu'); };
