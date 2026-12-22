@@ -236,8 +236,7 @@
   }
   function updateHud() {
     const me = PP.me(), scr = document.body.dataset.screen, splash = scr === 'splash';
-    const picked = PP.registered();   // foto karakter baru tampil setelah karakter dipilih
-    PP.$('#hudPlayer').innerHTML = (picked ? `<span class="hud-av">${PP.img(me.idle)}</span>` : '') + `<span class="hud-name">${PP.esc(PP.nm())}</span>`;
+    PP.$('#hudPlayer').innerHTML = `${PP.registered() ? `<span class="hud-av">${PP.img(me.idle)}</span>` : ''}<span class="hud-name">${PP.esc(PP.nm())}</span>`;
     PP.$('#hudLv').textContent = 'Lv ' + S.level();
     PP.$('#hudXp').style.width = (S.xpInLevel() / S.XP_PER_LEVEL * 100) + '%';
     PP.$('#hudStars').textContent = S.totalStars();
