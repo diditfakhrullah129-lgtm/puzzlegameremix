@@ -87,7 +87,7 @@
 
   /* ---------- kirim / terima ke Firebase ---------- */
   let pushT = 0, pushing = false;
-  const canSync = () => !!(S.data.registered && S.data._akun && S.data._akun.key);
+    const canSync = () => !!(S.data.registered && S.data._akun && S.data._akun.key && !S.data._akun.nosync);   // nosync = akun berPIN dibuka tanpa PIN: hanya di perangkat ini, TIDAK menimpa server
   async function build(d, a, u) {
     const role = roleOf(d), copy = Object.assign({}, d); copy._akun = { key: a.key, sk: a.sk, t: a.t, u, pin: aes ? 1 : 0 };
     const rec = { n: String(d.name || '').slice(0, 60), s: String(d.sekolah || '').slice(0, 60), k: String(d.kelas || '').slice(0, 20), role, av: String(d.avatar || '').slice(0, 40), xp: Math.max(0, Math.min(200000, d.xp | 0)), t: a.t || u, u, d: '' };
@@ -128,19 +128,20 @@
     return true;
   }
   async function adopt(rec, key, sk, pin) {                       // true = berhasil, 'pin' = PIN diperlukan, 'salah' = PIN salah / data rusak
-    let o; if (rec.e && !pin) return 'pin';
-    try { o = await openRec(rec, key, pin); } catch (e) { return rec.e ? 'salah' : false; }
+    let o; const given = !!pin; if (rec.e && !pin) pin = '230297';   // PIN tidak wajib: kosong = coba PIN bawaan
+    try { o = await openRec(rec, key, pin); } catch (e) { return rec.e ? (given ? 'salah' : 'pin') : false; }
     aes = o.aes; return applyData(o.d, rec, key, sk);
   }
   let ensuring = false;
   async function ensure() {                                       // akun baru selesai mendaftar (sudah memilih karakter)
-    if (ensuring) return; ensuring = true;
+    if (ensuring) return; ensuring = true; let skipSync = false;
     try {
       const d = S.data, role = roleOf(d), key = await accKey(role, nameOf(d), d.sekolah, kelasOf(d)), sk = await schKey(role, d.sekolah); let remote = null;
       if (online() && !isPending(key)) { try { remote = await req('GET', 'akun/' + key); } catch (e) {} }
-      if (remote && (remote.d || remote.e)) { const st0 = PP.ctx.akunStage, r = await adopt(remote, key, sk, st0 && st0.pin); if (r === true) { PP.ui.toast('Akun lamamu ditemukan, selamat datang kembali!'); logEvent('masuk', whoOf(S.data)); PP.go('menu'); return; } if (r === 'pin' || r === 'salah') { PP.ui.toast('Nama ini sudah dipakai akun berPIN. Masuk lewat layar Masuk.'); S.adopt(null); clrSess(); PP.go('splash'); return; } }
+      if (remote && (remote.d || remote.e)) { const st0 = PP.ctx.akunStage, r = await adopt(remote, key, sk, st0 && st0.pin); if (r === true) { PP.ui.toast('Akun lamamu ditemukan, selamat datang kembali!'); logEvent('masuk', whoOf(S.data)); PP.go('menu'); return; } if (r === 'pin' && !(st0 && st0.pin)) { skipSync = true; PP.ui.toast('Masuk tanpa PIN. Datamu tersimpan di perangkat ini.'); } else if (r === 'pin' || r === 'salah') { PP.ui.toast('PIN salah. Coba lagi lewat layar Masuk.'); S.adopt(null); clrSess(); PP.go('splash'); return; } }
       const st = PP.ctx.akunStage; aes = null; if (st && validPin(st.pin)) { try { aes = await newAes(st.pin, key); } catch (e) { aes = null; } } PP.ctx.akunStage = null;
       if (!S.data._akun) { S.data._akun = { key, sk, t: Date.now(), u: 0, base: 0, pin: aes ? 1 : 0 }; setSess(key); osave.call(S); }
+      if (skipSync && S.data._akun) { S.data._akun.nosync = 1; osave.call(S); }
       await push(); logEvent('daftar', whoOf(S.data)); rosterPut(true);
     } finally { ensuring = false; }
   }
@@ -223,7 +224,9 @@
         const enter = async (r, key, sk, who) => {
           const pin = $('#akPin').value.trim(), res = await adopt(r, key, sk, pin);
           if (res === true) { PP.ui.toast('Selamat datang kembali, ' + PP.nm() + '!'); S.data._akun.l = Date.now(); pakaiRuang(); logEvent('masuk', whoOf(S.data)); rosterPut(true); next(); }
-          else if (res === 'pin') { err('Akun ini dilindungi PIN. Isi PIN-nya dulu.'); $('#akPin').focus(); }
+          else if (res === 'pin') {          // PIN kosong & akun berPIN khusus: tetap boleh masuk (data lokal, tidak menimpa server)
+            PP.ctx.akunStage = { role, name: who.name, school: who.school, kelas: who.kelas || '', pin: '' }; pakaiRuang(); PP.go(guru ? 'profil-guru' : 'profil');
+          }
           else if (res === 'salah') { logEvent('pin_salah', who || {}); err('PIN salah, atau data akun dipalsukan. Coba lagi.'); $('#akPin').select(); }
           else err('Data akun rusak. Daftar baru saja.');
         };

@@ -53,7 +53,7 @@
   .pl-fill::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:plShine 1.5s linear infinite}
   .pl-msg{margin:0;min-height:1.7em;padding:3px 16px;border-radius:999px;background:rgba(20,16,60,.34);color:#fff;font-weight:800;font-size:clamp(.9rem,2.2vw,1.1rem);text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 10px rgba(0,0,0,.45)}
   .pl-pct{margin:-6px 0 0;color:#fff;font-weight:800;font-size:.85rem;opacity:.9;text-shadow:0 1px 0 rgba(0,0,0,.5)}
-  .pl-go{display:none;margin-top:4px;padding:13px 30px;border:4px solid #2a0b14;border-radius:18px;cursor:pointer;color:#4a0c1c;font:900 clamp(1.1rem,3.4vw,1.45rem) Nunito,system-ui,sans-serif;
+  .pl-go{display:none;margin-top:4px;padding:8px 22px;border:3px solid #2a0b14;border-radius:14px;cursor:pointer;color:#4a0c1c;font:900 clamp(.9rem,2.4vw,1.05rem) Nunito,system-ui,sans-serif;
     background:linear-gradient(#fff0a6,#ffd23f 45%,#e79a00);box-shadow:0 6px 0 #2a0b14,0 10px 18px rgba(0,0,0,.3);text-shadow:0 1px 0 rgba(255,255,255,.55);animation:plPulse 1.3s ease-in-out infinite}
   .pl-go:active{transform:translateY(3px);box-shadow:0 3px 0 #2a0b14}
   .pl-skip{display:none;padding:6px 14px;border-radius:999px;border:2px solid rgba(255,255,255,.45);background:rgba(58,36,24,.78);color:#fff;font:800 .85rem Nunito,system-ui,sans-serif;cursor:pointer}
@@ -73,7 +73,7 @@
   .pl-hal.a{left:8px;bottom:30px}.pl-hal.c{right:8px;top:30px;transform:rotate(180deg)}
   @keyframes plSway{0%,100%{transform:rotate(-2.4deg) translateY(0)}25%,75%{transform:rotate(0) translateY(-4px)}50%{transform:rotate(2.4deg) translateY(0)}}
   @media (max-height:480px),(max-width:560px){.pl-hal{width:64px}.pl-tag{font-size:.7rem}}
-  @media (max-height:480px){.pl-tip{display:none}.pl-track{margin-top:26px}.pl-ship{width:46px;top:-26px}.pl-pct{display:none}.pl-box{gap:7px}.pl-msg{font-size:.95rem}.pl-go{padding:9px 24px}}
+  @media (max-height:480px){.pl-tip{display:none}.pl-track{margin-top:26px}.pl-ship{width:46px;top:-26px}.pl-pct{display:none}.pl-box{gap:7px}.pl-msg{font-size:.95rem}.pl-go{padding:6px 18px}}
   @media (prefers-reduced-motion:reduce){.pl-ship i,.pl-logo,.pl-fill,.pl-fill::after,.pl-go{animation:none}#ppLoad{transition:none}}`;
   const st = D.createElement('style'); st.id = 'pp-load-css'; st.textContent = css; D.head.appendChild(st);
 
