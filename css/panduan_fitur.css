@@ -1,0 +1,27 @@
+/* Panduan Fitur Pintar (Hoot) */
+#pfFab{position:fixed;right:10px;bottom:88px;z-index:60;width:58px;height:58px;border-radius:50%;border:3px solid #3b2314;background:linear-gradient(#ffe27a,#f0a722);box-shadow:0 4px 0 rgba(0,0,0,.3);padding:3px;cursor:pointer;animation:pfBob 2.6s ease-in-out infinite}
+#pfFab[hidden]{display:none}
+#pfFab img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+#pfFab i{position:absolute;right:-4px;top:-4px;width:22px;height:22px;border-radius:50%;background:#e0392f;color:#fff;border:2px solid #fff;font:900 .8rem/18px system-ui;text-align:center;font-style:normal;animation:pfPulse 1.8s infinite}
+#pfFab:active{transform:translateY(2px)}
+@media (min-aspect-ratio:1/1){#pfFab{bottom:12px;right:12px;width:48px;height:48px}}
+#pfSheet{position:fixed;left:8px;right:8px;bottom:84px;z-index:95;display:flex;justify-content:center;pointer-events:none;animation:pfIn .35s both}
+.pf-card{pointer-events:auto;width:min(100%,640px);display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:start;background:#fffbea;border:4px solid #e0a000;border-radius:18px;padding:10px 12px;box-shadow:0 8px 0 rgba(0,0,0,.28),0 14px 40px rgba(0,0,0,.4);max-height:62vh;overflow:hidden}
+.pf-owl{width:64px;height:64px;flex:none}.pf-owl img{width:100%;height:100%;object-fit:contain}
+.pf-owl.talk{animation:pfTalk .45s ease-in-out infinite}
+.pf-tx{min-width:0}.pf-tx b{display:block;color:#5b2a86;font-size:.98rem}
+.pf-tx p{margin:3px 0;font-weight:800;font-size:.9rem;color:#222;min-height:1.2em}
+.pf-it{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:3px}
+.pf-it li{display:flex;align-items:center;gap:6px;font-size:.82rem;font-weight:700;padding:3px 6px;border-radius:9px;background:#fff;border:2px solid #efe1b5;opacity:.55;transition:all .25s}
+.pf-it li span{font-size:1.05rem;flex:none}
+.pf-it li.seen{opacity:1}.pf-it li.now{opacity:1;background:#ffe27a;border-color:#e0a000;transform:translateX(4px)}
+.pf-gu{font-size:.78rem!important;background:#eaf3ff;border-radius:9px;padding:4px 8px;opacity:.6}.pf-gu.now{opacity:1;background:#cfe4ff}
+.pf-bt{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.pf-bt button{height:38px;padding:0 12px;border-radius:11px;border:3px solid #3b2314;background:#ffe9a8;font:800 .8rem system-ui;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.pf-bt button.ok{background:linear-gradient(#5fd98b,#1f9d55);color:#fff}
+@media (min-aspect-ratio:1/1){#pfSheet{bottom:10px;left:auto;right:70px;width:min(60vw,560px)}.pf-card{max-height:calc(100vh - 20px);padding:8px 10px}.pf-owl{width:48px;height:48px}.pf-it{display:grid;grid-template-columns:1fr 1fr}.pf-tx p{font-size:.82rem}}
+@keyframes pfBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes pfPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+@keyframes pfTalk{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
+@keyframes pfIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#pfFab,#pfFab i,.pf-owl.talk,#pfSheet{animation:none}}
