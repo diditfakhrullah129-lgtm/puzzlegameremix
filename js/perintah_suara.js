@@ -122,7 +122,8 @@
     return done ? said : null;
   }
   async function afterGo(id, n) {
-    if (!VERB.test(n)) return;
+    if (!VERB.test(n) && !(id === 'jelajah' && /karakter|peta/.test(n))) return;
+    if (id === 'jelajah' && !VERB.test(n) && !/karakter|peta/.test(n)) return;
     if (id === 'jelajah') { var sd = await macroJelajah(n); if (sd) { bubble('🚀 Jelajah Dunia dimulai: ' + sd.join(', '), 4000); say('Baik. ' + sd.join(', ') + '. Selamat berpetualang!'); } return; }
     if (id === 'pendahuluan-lagu') { var pb = await waitFor(function () { return document.querySelector('#vPlay'); }); if (pb) { await sleep(500); if (/▶/.test(pb.textContent)) { bubble('🎵 Memutar lagu kebangsaan…', 3000); hit(pb); } } return; }
     if (/^game-/.test(id)) { var gs = await waitFor(function () { return document.querySelector('#gStart'); }); if (gs) { await sleep(500); hit(gs); } return; }
@@ -136,13 +137,128 @@
     if (c && scr() === 'menu') { c.classList.add('pv-hit'); setTimeout(function () { c.click(); afterGo(r[0], n || ''); }, 650); }
     else setTimeout(function () { PP.go(r[0]); afterGo(r[0], n || ''); }, 450);
   }
-  function handle(txt) {
-    var p = parse(txt);
-    if (!p) { bubble('🤔 Belum paham: “' + txt.replace(/[<>&]/g, '') + '”. Coba: <i>buka kegiatan pendahuluan</i>', 5000); say('Maaf, saya belum paham. Coba katakan, buka, lalu nama fitur.'); return; }
-    if (p.a === 'help') { if (window.PPPanduan) PPPanduan.open(); return; }
-    if (p.a === 'back') { bubble('↩️ Kembali…', 1500); try { PP.acts && PP.acts.back ? PP.acts.back() : history.back(); } catch (e) { } return; }
-    if (p.a === 'click') { var nm = (p.el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40); bubble('✅ Mengetuk <b>' + nm.replace(/[<>&]/g, '') + '</b>…', 2500); say('Baik.'); p.el.classList.add('pv-hit'); setTimeout(function () { p.el.click(); }, 500); return; }
-    go(p.r, norm(txt));
+  /* ================= MESIN PERINTAH SERBA BISA ================= */
+  var NUM = { satu: 1, dua: 2, tiga: 3, empat: 4, lima: 5, enam: 6, tujuh: 7, delapan: 8, sembilan: 9, sepuluh: 10 };
+  function vis(e) { var r = e.getBoundingClientRect(); return r.width > 6 && r.height > 6 && getComputedStyle(e).visibility !== 'hidden'; }
+  function txtOf(e) { return norm(e.getAttribute('aria-label') || e.getAttribute('placeholder') || e.textContent).trim(); }
+  function setVal(el, v) {
+    var proto = el.tagName === 'SELECT' ? HTMLSelectElement.prototype : el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    var d = Object.getOwnPropertyDescriptor(proto, 'value'); if (d && d.set) d.set.call(el, v); else el.value = v;
+    el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function fieldLabel(el) {
+    var t = [el.getAttribute('aria-label'), el.getAttribute('placeholder'), el.name, el.id];
+    if (el.id) { var l = document.querySelector('label[for="' + el.id + '"]'); if (l) t.push(l.textContent); }
+    var lab = el.closest('label, .fld, .jb-panel, .field'); if (lab) { var sp = lab.querySelector('span, b, h3'); t.push(sp ? sp.textContent : lab.textContent); }
+    return norm(t.filter(Boolean).join(' '));
+  }
+  function findField(name) {
+    var w = norm(name).trim().split(' ').filter(function (x) { return x.length > 1 && !/^(kolom|bagian|isian|di|pada)$/.test(x); }); if (!w.length) return null;
+    var best = null, bs = 0;
+    document.querySelectorAll('input:not([type=hidden]):not([type=range]):not([type=checkbox]):not([type=radio]), textarea, select').forEach(function (e) {
+      if (!vis(e) || e.disabled) return; var lb = fieldLabel(e), sc = 0; w.forEach(function (x) { if (lb.indexOf(' ' + x + ' ') >= 0 || lb.indexOf(x) >= 0) sc++; });
+      if (sc > bs) { bs = sc; best = e; }
+    });
+    return best;
+  }
+  function fillCmd(orig) {
+    var m = orig.match(/(?:isi|isikan|tulis|tuliskan|ketik|ketikkan|masukkan)\s+(?:kolom\s+|bagian\s+)?(.+?)\s+(?:dengan|jadi|menjadi|adalah|yaitu|sama dengan)\s+(.+)$/i), f, v;
+    if (m) { f = m[1]; v = m[2]; } else { m = orig.match(/(?:isi|isikan|tulis|tuliskan|ketik|ketikkan|masukkan)\s+(.+?)\s+(?:di|pada|ke)\s+(?:kolom\s+|bagian\s+)?(.+)$/i); if (m) { v = m[1]; f = m[2]; } }
+    if (!m) return null; var el = findField(f); if (!el) return 'x:Kolom “' + f + '” tidak ditemukan';
+    v = v.trim().replace(/[.。]+$/, '');
+    if (el.tagName === 'SELECT') { var o = [].slice.call(el.options).filter(function (x) { return norm(x.textContent).indexOf(norm(v).trim()) >= 0; })[0]; if (!o) return 'x:Pilihan “' + v + '” tidak ada'; setVal(el, o.value); }
+    else { if (/^[0-9 ]+$/.test(v)) v = v.replace(/ /g, ''); el.focus(); setVal(el, v); }
+    return 'Mengisi ' + f.trim() + ': ' + v;
+  }
+  function groupOf(word) {
+    var w = norm(word).trim().split(' ').filter(function (x) { return x.length > 2 && !/^(pilih|secara|yang|saya|acak|random|terserah|bebas|saja)$/.test(x); }), best = null, bs = 0;
+    document.querySelectorAll('[role=radiogroup], [role=tablist], .opts, .jb-grid, .jb-thumbs').forEach(function (g) {
+      if (!vis(g)) return; var lb = norm((g.getAttribute('aria-label') || '') + ' ' + (g.closest('section') ? g.closest('section').textContent.slice(0, 30) : '')), sc = 0;
+      w.forEach(function (x) { if (lb.indexOf(x) >= 0) sc++; }); if (sc > bs) { bs = sc; best = g; }
+    });
+    return best;
+  }
+  function randomCmd(n) {
+    if (!/ (acak|random|terserah|bebas|sembarang|apa saja) /.test(n)) return null;
+    var g = groupOf(n.replace(/ (acak|random|terserah|bebas|sembarang|apa saja) /g, ' '));
+    if (!g) { var any = [].slice.call(document.querySelectorAll('.opt, [role=radio], .jb-th')).filter(vis); if (!any.length) return null; var e0 = pick(any); hit(e0); return 'Memilih acak'; }
+    var items = [].slice.call(g.querySelectorAll('button, [role=radio], [role=tab], .opt')).filter(vis); if (!items.length) return null;
+    var e = pick(items); hit(e); return 'Memilih acak: ' + txtOf(e).slice(0, 24);
+  }
+  var SYN = [
+    [/ (lanjut|lanjutkan|berikutnya|selanjutnya|next|teruskan) /, ['lanjut', 'berikutnya', 'selanjutnya', 'next', 'lanjutkan']],
+    [/ (simpan|save) /, ['simpan', 'save']], [/ (selesai|kirim|submit|oke|ok|setuju|mengerti|siap) /, ['selesai', 'kirim', 'submit', 'oke', 'ok', 'setuju', 'mengerti', 'siap']],
+    [/ (mulai|start|main|bermain|berangkat) /, ['mulai', 'start', 'main', 'berangkat']], [/ (ulangi|ulang|coba lagi) /, ['ulangi', 'ulang', 'coba lagi']],
+    [/ (tutup|batal|batalkan|close) /, ['tutup', 'batal', 'close']], [/ (ya|iya|yakin) /, ['ya', 'iya']], [/ (tidak) /, ['tidak']],
+    [/ (lewati|skip|loncat) /, ['lewati', 'skip']], [/ (cek|periksa|koreksi) /, ['cek', 'periksa']], [/ (unduh|download) /, ['unduh', 'download']]
+  ];
+  function synCmd(n) {
+    for (var i = 0; i < SYN.length; i++) if (SYN[i][0].test(n)) {
+      var terms = SYN[i][1], c = [].slice.call(document.querySelectorAll('#app button, #app a, #app .btn, #modal button, [role=button]')).filter(function (b) { return vis(b) && !b.disabled; });
+      var e = null; for (var j = 0; j < c.length && !e; j++) { var t = txtOf(c[j]).replace(/[^a-z0-9 ]/g, ' ').trim().split(' '); if (terms.some(function (k) { return t.indexOf(k) >= 0; })) e = c[j]; }
+      if (e) { hit(e); return 'Mengetuk ' + (e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 24); }
+    }
+    return null;
+  }
+  function mediaCmd(n) {
+    var play = / (putar|mainkan|play|nyalakan) /.test(n), pause = / (jeda|pause|hentikan|stop) /.test(n); if (!play && !pause) return null;
+    var m = [].slice.call(document.querySelectorAll('video, audio')).filter(function (x) { return x.src || x.currentSrc; })[0]; if (!m) return null;
+    if (play) { m.play && m.play().catch(function () { }); return 'Memutar'; } m.pause(); return 'Menjeda';
+  }
+  function answerCmd(n) {
+    var m = n.match(/ (?:jawab|jawaban|pilih|opsi|pilihan)(?: jawaban| opsi)? (a|b|be|c|ce|se|d|de) /);
+    if (m) { var k = { a: 0, b: 1, be: 1, c: 2, ce: 2, se: 2, d: 3, de: 3 }[m[1]], ops = [].slice.call(document.querySelectorAll('.opt')).filter(vis); if (ops[k]) { hit(ops[k]); return 'Menjawab ' + m[1].toUpperCase(); } }
+    var m2 = n.match(/ (?:jawab|jawaban(?: nya)?(?: adalah)?) (-?[0-9]+(?: koma [0-9]+)?|[a-z]+) /);
+    var inp = document.querySelector('#gIn'); if (m2 && inp && vis(inp)) { var v = m2[1].replace(' koma ', '.'); if (NUM[v]) v = String(NUM[v]); inp.focus(); setVal(inp, v); var f = inp.closest('form'), bt = f && f.querySelector('button'); if (bt) hit(bt); return 'Menjawab ' + v; }
+    return null;
+  }
+  function scrollCmd(n) {
+    var up = / (atas|naik) /.test(n), dn = / (bawah|turun) /.test(n); if (!/ (gulir|scroll|geser|turun|naik) /.test(n) || !(up || dn)) return null;
+    var sc = [].slice.call(document.querySelectorAll('#app *')).filter(function (e) { return e.scrollHeight > e.clientHeight + 20 && /(auto|scroll)/.test(getComputedStyle(e).overflowY); })[0] || document.scrollingElement;
+    sc.scrollBy({ top: (dn ? 1 : -1) * Math.max(200, sc.clientHeight * 0.8), behavior: 'smooth' }); return 'Menggulir';
+  }
+  /* satu klausa perintah → teks hasil, atau 'x:…' bila gagal */
+  async function exec(orig, full) {
+    var n = norm(orig).replace(/ (satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh) /g, function (m, w) { return ' ' + NUM[w] + ' '; });
+    var r;
+    if ((r = fillCmd(orig))) return r;
+    if ((r = answerCmd(n))) return r;
+    if ((r = scrollCmd(n))) return r;
+    if (/ (jelaskan|panduan|bantuan|ulangi penjelasan) /.test(n) && !/ buka | ke /.test(n)) { if (window.PPPanduan) PPPanduan.open(); return 'Menjelaskan'; }
+    if (/ (kembali|balik|sebelumnya) /.test(n)) { try { PP.acts && PP.acts.back ? PP.acts.back() : history.back(); } catch (e) { } return 'Kembali'; }
+    var best = null, bl = 0;
+    R.forEach(function (x) { x[2].forEach(function (k) { var kk = norm(k); if (n.indexOf(kk) >= 0 && kk.length > bl) { bl = kk.length; best = x; } }); });
+    if (best && !(/ (acak|random|terserah) /.test(n) && !/ (buka|ke|pilih fitur|fitur) /.test(n))) {
+      if (best[3] && !guru()) return 'x:' + best[1] + ' khusus guru';
+      var c = document.querySelector('.menu-card[data-go="' + best[0] + '"]');
+      if (c && scr() === 'menu') { c.classList.add('pv-hit'); await sleep(650); c.click(); } else PP.go(best[0]);
+      await sleep(700); if (full) await afterGo(best[0], full); return 'Membuka ' + best[1];
+    }
+    if ((r = mediaCmd(n))) return r;
+    if ((r = randomCmd(n))) return r;
+    if ((r = synCmd(n))) return r;
+    var el = findOnScreen(n); if (el) { hit(el); return 'Mengetuk ' + (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 24); }
+    var p = parse(orig); if (p && p.a === 'go') { go(p.r, n); return 'Membuka ' + p.r[1]; }
+    return 'x:Belum paham “' + orig.trim().slice(0, 40) + '”';
+  }
+  var running = false;
+  async function handle(txt) {
+    if (running) return; running = true;
+    try {
+      var whole = norm(txt);
+      /* makro besar: persiapan Jelajah Dunia / lagu kebangsaan dijalankan utuh dari satu kalimat */
+      var rt = null, bl = 0; R.forEach(function (x) { x[2].forEach(function (k) { var kk = norm(k); if (whole.indexOf(kk) >= 0 && kk.length > bl) { bl = kk.length; rt = x; } }); });
+      var clauses = String(txt).split(/\s*(?:,|\blalu\b|\bkemudian\b|\bsetelah itu\b|\bhabis itu\b|\bterus\b|\blantas\b|\bdan (?=(?:langsung|buka|pilih|mulai|putar|isi|tulis|jawab|lanjut|ketuk|tekan|klik|kembali|simpan)\b))\s*/i).filter(function (x) { return x && x.trim(); });
+      if (rt && (rt[0] === 'jelajah' || rt[0] === 'pendahuluan-lagu') && (VERB.test(whole) || /karakter|peta/.test(whole))) { clauses = [txt]; }
+      var done = [], fail = [];
+      for (var i = 0; i < clauses.length; i++) {
+        var res = await exec(clauses[i], clauses.length === 1 ? whole : (i === 0 ? '' : ''));
+        if (/^x:/.test(res)) fail.push(res.slice(2)); else done.push(res);
+        if (i < clauses.length - 1) await sleep(900);
+      }
+      if (done.length) { bubble('✅ ' + done.join(' → ').replace(/[<>&]/g, '') + (fail.length ? '<br>⚠ ' + fail.join('; ').replace(/[<>&]/g, '') : ''), 5000); say(done.length > 1 ? 'Baik, ' + done.length + ' perintah dijalankan.' : done[0] + '.'); }
+      else { bubble('🤔 ' + (fail[0] || 'Belum paham').replace(/[<>&]/g, '') + '. Coba: <i>buka kegiatan pendahuluan</i>', 5000); say('Maaf, saya belum paham. Coba katakan, buka, lalu nama fitur.'); }
+    } finally { running = false; }
   }
   function stopRec() { try { rec && rec.stop(); } catch (e) { } }
   function listen() {
