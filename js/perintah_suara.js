@@ -91,12 +91,50 @@
     });
     return bs >= 0.34 ? best : null;
   }
-  function go(r) {
+  /* ---------- aksi lanjutan: ucapan "…langsung putar / mulai" ---------- */
+  var VERB = / (putar|diputar|mainkan|main|mulai|jalankan|langsung|start|nyanyikan|nyalakan|setel) /;
+  var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  function waitFor(fn, ms) { return new Promise(function (res) { var t0 = Date.now(), iv = setInterval(function () { var v = null; try { v = fn(); } catch (e) { } if (v) { clearInterval(iv); res(v); } else if (Date.now() - t0 > (ms || 7000)) { clearInterval(iv); res(null); } }, 150); }); }
+  var pick = function (list) { return list[Math.floor(Math.random() * list.length)]; };
+  function hit(el) { if (!el) return false; el.classList.add('pv-hit'); setTimeout(function () { el.classList.remove('pv-hit'); }, 700); el.click(); return true; }
+  async function macroJelajah(n) {
+    var MAPN = { desa: 0, hutan: 1, kota: 2, laut: 3, pantai: 3, nusantara: 5 }, want = null;
+    Object.keys(MAPN).forEach(function (k) { if (n.indexOf(' ' + k + ' ') >= 0) want = MAPN[k]; });
+    var done = false, said = [];
+    for (var i = 0; i < 14 && !done; i++) {
+      var w = await waitFor(function () { return document.querySelector('.jb[data-step]') || document.querySelector('#jbGo'); }, 7000); if (!w) break;
+      var step = +(document.querySelector('.jb') || {}).dataset.step || 4;
+      if (step === 1) {
+        var nm = document.querySelector('#jbN'); if (nm && nm.value.trim().length < 2) { nm.value = (PPStore.data.name || 'Pemain'); nm.dispatchEvent(new Event('input', { bubbles: true })); }
+        if (!document.querySelector('.jb-chip.on') && document.querySelector('.jb-chip')) hit(document.querySelector('.jb-chip'));
+        var ths = [].slice.call(document.querySelectorAll('.jb-th')), chosen = null;
+        ths.forEach(function (t) { var nmx = norm(t.getAttribute('aria-label') || t.textContent); if (!chosen && nmx.trim().length > 2 && n.indexOf(nmx.trim().split(' ')[0]) >= 0 && nmx.trim().split(' ')[0].length > 3) chosen = t; });
+        if (!chosen && ths.length) chosen = pick(ths); if (chosen) { hit(chosen); said.push('karakter ' + (chosen.getAttribute('aria-label') || '').replace(/^Pilih\s*/i, '')); }
+        await sleep(900);
+      } else if (step === 3) {
+        var maps = [].slice.call(document.querySelectorAll('.jb-sw[data-g="map"]')), m = null;
+        if (want !== null) m = maps.filter(function (x) { return +x.dataset.v === want; })[0]; if (!m && maps.length) m = pick(maps);
+        if (m) { hit(m); said.push('peta ' + (m.textContent || '').trim().split('\n')[0].slice(0, 20)); } await sleep(900);
+      } else if (step === 4) { await sleep(700); hit(document.querySelector('#jbGo')); done = true; break; }
+      else await sleep(500);
+      var nx = document.querySelector('#jbNextBtn'); if (nx) { hit(nx); await sleep(700); }
+    }
+    return done ? said : null;
+  }
+  async function afterGo(id, n) {
+    if (!VERB.test(n)) return;
+    if (id === 'jelajah') { var sd = await macroJelajah(n); if (sd) { bubble('🚀 Jelajah Dunia dimulai: ' + sd.join(', '), 4000); say('Baik. ' + sd.join(', ') + '. Selamat berpetualang!'); } return; }
+    if (id === 'pendahuluan-lagu') { var pb = await waitFor(function () { return document.querySelector('#vPlay'); }); if (pb) { await sleep(500); if (/▶/.test(pb.textContent)) { bubble('🎵 Memutar lagu kebangsaan…', 3000); hit(pb); } } return; }
+    if (/^game-/.test(id)) { var gs = await waitFor(function () { return document.querySelector('#gStart'); }); if (gs) { await sleep(500); hit(gs); } return; }
+    var any = await waitFor(function () { return [].slice.call(document.querySelectorAll('#app button, #app .btn')).filter(function (b) { var r = b.getBoundingClientRect(); return r.width > 8 && !b.disabled && /^(▶|mulai|main|putar|start|berangkat)/i.test((b.textContent || '').replace(/\s+/g, ' ').trim()); })[0]; }, 4000);
+    if (any) { await sleep(400); hit(any); }
+  }
+  function go(r, n) {
     if (r[3] && !guru()) { bubble('🔒 <b>' + r[1] + '</b> khusus guru.', 3500); say(r[1] + ' khusus guru.'); return; }
     bubble('✅ Membuka <b>' + r[1] + '</b>…', 2500); say('Membuka ' + r[1] + '.');
     var c = document.querySelector('.menu-card[data-go="' + r[0] + '"]');
-    if (c && scr() === 'menu') { c.classList.add('pv-hit'); setTimeout(function () { c.click(); }, 650); }
-    else setTimeout(function () { PP.go(r[0]); }, 450);
+    if (c && scr() === 'menu') { c.classList.add('pv-hit'); setTimeout(function () { c.click(); afterGo(r[0], n || ''); }, 650); }
+    else setTimeout(function () { PP.go(r[0]); afterGo(r[0], n || ''); }, 450);
   }
   function handle(txt) {
     var p = parse(txt);
@@ -104,7 +142,7 @@
     if (p.a === 'help') { if (window.PPPanduan) PPPanduan.open(); return; }
     if (p.a === 'back') { bubble('↩️ Kembali…', 1500); try { PP.acts && PP.acts.back ? PP.acts.back() : history.back(); } catch (e) { } return; }
     if (p.a === 'click') { var nm = (p.el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40); bubble('✅ Mengetuk <b>' + nm.replace(/[<>&]/g, '') + '</b>…', 2500); say('Baik.'); p.el.classList.add('pv-hit'); setTimeout(function () { p.el.click(); }, 500); return; }
-    go(p.r);
+    go(p.r, norm(txt));
   }
   function stopRec() { try { rec && rec.stop(); } catch (e) { } }
   function listen() {
@@ -113,7 +151,7 @@
     try { window.PPSuara && PPSuara.stop(); } catch (e) { }
     rec = new SR(); rec.lang = 'id-ID'; rec.interimResults = true; rec.maxAlternatives = 3; rec.continuous = false;
     var final = '', got = false;
-    rec.onstart = function () { listening = true; btn.classList.add('on'); bubble('🎤 <b>Mendengarkan…</b><br><small>Katakan: “buka kegiatan pendahuluan”</small>'); };
+    rec.onstart = function () { listening = true; btn.classList.add('on'); bubble('🎤 <b>Mendengarkan…</b><br><small>Contoh: “buka lagu kebangsaan dan langsung putar”</small>'); };
     rec.onresult = function (e) {
       var t = '';
       for (var i = e.resultIndex; i < e.results.length; i++) { t += e.results[i][0].transcript; if (e.results[i].isFinal) { final = t; got = true; } }
