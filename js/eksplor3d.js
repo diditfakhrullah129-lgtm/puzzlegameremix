@@ -121,12 +121,20 @@
   const x3Known = {}; let x3Timer = 0, x3Q = [];
   const x3Low = () => { try { return (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4); } catch (e) { return false; } };
   function x3Preload(items) {          // muat semua 3D diam-diam, satu per satu, selama aplikasi dibuka
+    if (x3Sleep) return;
     try { const c = navigator.connection; if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return; } catch (e) { }
     items.forEach((it, k) => { x3Known[it.id] = it; if (x3Low() && k > 0) return; if (!x3F[it.id] && !x3Q.some(q => q.id === it.id)) x3Q.push(it); });
     if (x3Timer) return;
     const step = () => { const it = x3Q.shift(); if (it && !x3F[it.id]) x3Make(it); if (!x3Q.length) { clearInterval(x3Timer); x3Timer = 0; } };
     step(); if (x3Q.length) x3Timer = setInterval(step, 9000);
   }
+  let x3Sleep = false, x3Wake = 0;
+  function x3Nap(on) {                 // saat video diputar: hentikan 3D latar agar video mulus
+    if (on) { x3Sleep = true; clearTimeout(x3Wake); if (x3Timer) { clearInterval(x3Timer); x3Timer = 0; } x3Q = []; Object.keys(x3F).forEach(k => { if (!x3F[k].w.classList.contains('show')) x3Destroy(k); }); document.body.classList.add('pp-media'); }
+    else { document.body.classList.remove('pp-media'); clearTimeout(x3Wake); x3Wake = setTimeout(() => { x3Sleep = false; if (!document.querySelector('video:not([paused])') ) x3Preload(X3_ITEMS); }, 6000); }
+  }
+  ['play', 'playing'].forEach(ev => document.addEventListener(ev, e => { if (e.target && e.target.tagName === 'VIDEO') x3Nap(true); }, true));
+  ['pause', 'ended'].forEach(ev => document.addEventListener(ev, e => { if (e.target && e.target.tagName === 'VIDEO') x3Nap(false); }, true));
   function x3Destroy(id) { const o = x3F[id]; if (!o) return; try { o.f.src = 'about:blank'; o.w.remove(); } catch (e) { } delete x3F[id]; delete x3S[id]; }
   function x3Hide() { Object.keys(x3F).forEach(k => { const w = x3F[k].w; w.classList.remove('show'); w.style.cssText = ''; }); }
   function x3Place(id, host) {

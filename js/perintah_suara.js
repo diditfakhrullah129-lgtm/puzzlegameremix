@@ -280,11 +280,12 @@
     rec.onend = function () { listening = false; btn.classList.remove('on'); if (final) handle(final); else if (!got) bubble('🎤 Tidak terdengar. Ketuk lagi dan bicara.', 3000); };
     try { rec.start(); } catch (e) { listening = false; }
   }
+  var tagT0 = 0;
   function mount() {
     btn = document.createElement('button'); btn.id = 'pvMic'; btn.type = 'button'; btn.className = 'nosfx'; btn.setAttribute('aria-label', 'Perintah suara'); btn.title = 'Perintah suara'; btn.innerHTML = '🎤';
     btn.onclick = listen; document.body.appendChild(btn);
     var tag = document.createElement('button'); tag.id = 'pvTag'; tag.type = 'button'; tag.innerHTML = '<b>🧠 Fitur Cerdas</b><span>Tinggal bersuara, aplikasi dijalankan sesuai yang kita mau</span>'; tag.onclick = listen; document.body.appendChild(tag);
-    setInterval(function () { var s = scr(), vis = !!s && !HIDE.test(s) && !document.getElementById('ppLoad'); btn.hidden = !vis; tag.hidden = !vis; if (!vis && bub) bub.classList.remove('on'); }, 800);
+    setInterval(function () { var s = scr(), vis = !!s && !HIDE.test(s) && !document.getElementById('ppLoad'); btn.hidden = !vis; tag.hidden = !vis; if (vis && !tagT0) tagT0 = Date.now(); if (tagT0 && tag.parentNode && Date.now() - tagT0 > 15000) { tag.remove(); } var pm = document.querySelector('video'); if (tag.parentNode && pm && !pm.paused) tag.hidden = true; if (!vis && bub) bub.classList.remove('on'); }, 800);
   }
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
   window.PPPerintah = { parse: parse, handle: handle };
