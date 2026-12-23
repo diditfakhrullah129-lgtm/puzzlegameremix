@@ -44,3 +44,23 @@ body .mk-lp :is(.mk-lpt,.lp-btn b,.mk-go) { font-family: 'Baloo 2', 'Nunito', sy
 .akun .err { margin: 2px 0; font-size: .8rem; }
 @media (min-width: 520px), (min-aspect-ratio: 1/1) { .akun form#akForm { grid-template-columns: 1fr 1fr; } }
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) { .akun .h-title { display: none; } .akun form#akForm .fld > span { font-size: .72rem !important; } .akun form#akForm .fld input { height: 34px; } .akun form#akForm .ak-net { display: none; } }
+.akun form#akForm .ak-av { grid-column: 1 / -1; margin-bottom: 2px; }
+.akun .ak-av .cp-card { min-height: 0; padding: 4px 10px; }
+.akun .ak-av .cp-card-lbl { font-size: .7rem; }
+/* kartu karakter ringkas: satu baris (foto | nama | tombol) */
+.akun form#akForm .ak-av.cp-card { display: flex !important; flex-direction: row !important; align-items: center; gap: 10px; text-align: left; padding: 4px 8px !important; min-height: 0 !important; border-radius: 12px; }
+.akun .ak-av .cp-card-pic { flex: none; width: 46px !important; height: 46px !important; min-height: 0 !important; }
+.akun .ak-av .cp-card-pic img { width: 100% !important; height: 100% !important; object-fit: contain; }
+.akun .ak-av .cp-card-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; }
+.akun .ak-av .cp-card-name { font-size: 1rem !important; margin: 0 !important; }
+.akun .ak-av .cp-open { flex: none; width: auto !important; height: 36px !important; padding: 0 12px !important; font-size: .85rem !important; }
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) { .akun .ak-av .cp-card-pic { width: 36px !important; height: 36px !important; } .akun .ak-av .cp-open { height: 30px !important; } }
+.akun form#akForm .ak-av.cp-card { flex-wrap: nowrap !important; }
+.akun .pp-kk-open { display: none !important; }
+@media (max-aspect-ratio: 1/1) { .akun .ak-kunci > div { flex-wrap: nowrap; } .akun .ak-kunci b { font-size: .8rem; white-space: nowrap; } .akun .ak-kunci em { font-size: .95rem; letter-spacing: 1px; } .akun .ak-kunci > div { flex-direction: column; gap: 0; } }
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) { .akun .h-title { display: none; } .akun .ak-net { display: none; } .akun form#akForm .fld input { height: 34px; } }
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) { .akun .ak-kunci { padding: 2px 8px; margin: 0 0 3px; } .akun form#akForm .fld input { height: 30px; } .akun form#akForm .row .btn { height: 34px; } .akun.reg { padding: 5px 10px !important; } .akun .ak-av .cp-card-pic { width: 32px !important; height: 32px !important; } }
+.akun .ak-av .cp-open { position: static !important; margin: 0 !important; transform: none !important; }
+@media (max-aspect-ratio: 1/1) { .akun .ak-av .cp-card-lbl { display: none; } .akun .ak-av .cp-open { height: 32px !important; font-size: .75rem !important; padding: 0 9px !important; } .akun .ak-av .cp-card-name { font-size: .95rem !important; } }
+.akun .ak-av.cp-card .cp-open { flex: 0 0 auto !important; width: auto !important; min-width: 0 !important; max-width: 46% !important; align-self: center !important; }
+.akun .ak-av.cp-card .cp-card-txt { flex: 1 1 0 !important; overflow: hidden; }
