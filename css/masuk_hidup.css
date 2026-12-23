@@ -20,3 +20,27 @@ body .mk-lp :is(.mk-lpt,.lp-btn b,.mk-go) { font-family: 'Baloo 2', 'Nunito', sy
 @keyframes akSinar { 50% { box-shadow: 0 0 0 5px rgba(255,200,61,.75); } }
 @keyframes akGoyang { 0%,100% { transform: rotate(-18deg); } 50% { transform: rotate(18deg); } }
 @media (prefers-reduced-motion: reduce) { .ak-latar { display: none; } .ak-latar + .wrap .akun, .akun .ak-kunci, .ak-kunci-ic { animation: none !important; } }
+
+/* ===== Ringkas: layar masuk muat tanpa scroll ===== */
+.akun.reg { padding: 8px 12px !important; gap: 0; }
+.akun .h-title { margin: 0 0 4px !important; font-size: 1.25rem !important; line-height: 1.1; }
+.akun .guide { display: none !important; }
+.akun .ak-kunci { flex-wrap: nowrap; gap: 8px; margin: 2px 0 6px; padding: 5px 10px; border-width: 2px; border-radius: 12px; }
+.akun .ak-kunci > div { flex: 1 1 auto; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; line-height: 1.2; }
+.akun .ak-kunci b { font-size: .88rem; }
+.akun .ak-kunci em { font-size: 1.05rem; letter-spacing: 2px; }
+.akun .ak-kunci small { display: none; }
+.akun .ak-kunci-ic { font-size: 1.4rem; }
+.akun .ak-kunci button { font-size: .8rem; padding: 4px 10px; border-width: 2px; box-shadow: 0 3px 0 #4A0A18; white-space: nowrap; }
+.akun form#akForm { display: grid; grid-template-columns: 1fr; gap: 3px 10px; }
+.akun form#akForm .fld { margin: 0; }
+.akun form#akForm .fld > span { font-size: .78rem !important; margin-bottom: 1px; display: block; line-height: 1.15; }
+.akun form#akForm .fld > span small { display: none; }
+.akun form#akForm .fld input { height: 38px; padding: 0 10px; font-size: .95rem; border-width: 2px; border-radius: 10px; }
+.akun form#akForm .err, .akun form#akForm .ak-ask, .akun form#akForm .row, .akun form#akForm .ak-net { grid-column: 1 / -1; }
+.akun form#akForm .row { margin: 4px 0 0; gap: 8px; }
+.akun form#akForm .row .btn { height: 40px; padding: 0 18px; font-size: .95rem; }
+.akun form#akForm .ak-net { margin: 2px 0 0; font-size: .7rem; }
+.akun .err { margin: 2px 0; font-size: .8rem; }
+@media (min-width: 520px), (min-aspect-ratio: 1/1) { .akun form#akForm { grid-template-columns: 1fr 1fr; } }
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) { .akun .h-title { display: none; } .akun form#akForm .fld > span { font-size: .72rem !important; } .akun form#akForm .fld input { height: 34px; } .akun form#akForm .ak-net { display: none; } }
