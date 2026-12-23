@@ -236,7 +236,7 @@
   }
   function updateHud() {
     const me = PP.me(), scr = document.body.dataset.screen, splash = scr === 'splash';
-    PP.$('#hudPlayer').innerHTML = `${PP.registered() ? `<span class="hud-av">${PP.img(me.idle)}</span>` : ''}<span class="hud-name">${PP.esc(PP.nm())}</span>`;
+    PP.$('#hudPlayer').innerHTML = `${PP.registered() && S.data.avPick ? `<span class="hud-av">${PP.img(me.idle)}</span>` : ''}<span class="hud-name">${PP.esc(PP.nm())}</span>`;
     PP.$('#hudLv').textContent = 'Lv ' + S.level();
     PP.$('#hudXp').style.width = (S.xpInLevel() / S.XP_PER_LEVEL * 100) + '%';
     PP.$('#hudStars').textContent = S.totalStars();
@@ -523,7 +523,7 @@
           let rc = '';
           if (PPNet.configured()) { rc = PPNet.normRoom(PP.$('#pfRoom').value); if (rc && !PPNet.validRoom(rc)) { err('Kode ruangan harus 3–10 huruf atau angka.'); PP.$('#pfRoom').focus(); return; } }
           err('');
-          S.data.name = n; S.data.kelas = k; S.data.sekolah = sk; S.data.avatar = av; S.data.registered = true;
+          S.data.name = n; S.data.kelas = k; S.data.sekolah = sk; S.data.avatar = av; S.data.avPick = true; S.data.registered = true;
           S.save();
           if (PPNet.configured()) { if (rc) PPNet.setRoom(rc); else if (!PPNet.room()) PPNet.setRoom(PPNet.defaultRoom()); PPNet.sync(); }
           try { window.PPServer && PPServer.join(); } catch (x) {}
@@ -595,7 +595,7 @@
           if (!nm) { err('Nama guru belum diisi.'); PP.$('#pfGNama').focus(); return; }
           if (!av) { err('Pilih karakter guru dulu.'); return; }
           let rc = ''; if (PPNet.configured()) { rc = PPNet.normRoom(PP.$('#pfGRoom').value); if (rc && !PPNet.validRoom(rc)) { err('Kode ruangan harus 3–10 huruf atau angka.'); PP.$('#pfGRoom').focus(); return; } }
-          S.data.name = nm; S.data.guruNama = nm; S.data.sekolah = sk; S.data.avatar = av; S.data.kelas = 'Guru'; S.data.registered = true;
+          S.data.name = nm; S.data.guruNama = nm; S.data.sekolah = sk; S.data.avatar = av; S.data.avPick = true; S.data.kelas = 'Guru'; S.data.registered = true;
           S.save(); try { localStorage.setItem('pp_guru_name', nm); } catch (x) { }
           if (rc) PPNet.setRoom(rc);
           if (!PPNet.room()) PPNet.setRoom(PPNet.defaultRoom());

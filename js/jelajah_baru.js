@@ -96,7 +96,7 @@
     function next1() {
       const e = host.querySelector('#jbE'), n = host.querySelector('#jbN');
       if (!bioOk()) { e.hidden = false; e.textContent = bio.name.trim().length < 2 ? 'Tulis namamu dulu ya.' : 'Pilih kelasmu dulu ya.'; const t = bio.name.trim().length < 2 ? host.querySelector('.jb-l') : host.querySelector('.jb-r'); t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake'); sfx('salah'); if (bio.name.trim().length < 2) n.focus(); return false; }
-      d.name = bio.name.trim().slice(0, 40); d.kelas = bio.kelas; d.avatar = bio.avatar; S().save(); try { window.PPNet && PPNet.sync && PPNet.sync(); } catch (x) { }
+      d.name = bio.name.trim().slice(0, 40); d.kelas = bio.kelas; d.avatar = bio.avatar; d.avPick = true; S().save(); try { window.PPNet && PPNet.sync && PPNet.sync(); } catch (x) { }
       return true;
     }
 
