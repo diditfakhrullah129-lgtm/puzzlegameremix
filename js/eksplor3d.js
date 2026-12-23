@@ -133,7 +133,8 @@
     if (on) { x3Sleep = true; clearTimeout(x3Wake); if (x3Timer) { clearInterval(x3Timer); x3Timer = 0; } x3Q = []; Object.keys(x3F).forEach(k => { if (!x3F[k].w.classList.contains('show')) x3Destroy(k); }); document.body.classList.add('pp-media'); }
     else { document.body.classList.remove('pp-media'); clearTimeout(x3Wake); x3Wake = setTimeout(() => { x3Sleep = false; if (!document.querySelector('video:not([paused])') ) x3Preload(X3_ITEMS); }, 6000); }
   }
-  ['play', 'playing'].forEach(ev => document.addEventListener(ev, e => { if (e.target && e.target.tagName === 'VIDEO') x3Nap(true); }, true));
+  setInterval(() => { if (!document.body.classList.contains('pp-media')) return; const pl = [].slice.call(document.querySelectorAll('video')).some(v => !v.paused && !v.ended && v.offsetParent); if (!pl) x3Nap(false); }, 1500);
+  ['play', 'playing'].forEach(ev => document.addEventListener(ev, e => { if (e.target && e.target.tagName === 'VIDEO' && e.target.offsetParent) x3Nap(true); }, true));
   ['pause', 'ended'].forEach(ev => document.addEventListener(ev, e => { if (e.target && e.target.tagName === 'VIDEO') x3Nap(false); }, true));
   function x3Destroy(id) { const o = x3F[id]; if (!o) return; try { o.f.src = 'about:blank'; o.w.remove(); } catch (e) { } delete x3F[id]; delete x3S[id]; }
   function x3Hide() { Object.keys(x3F).forEach(k => { const w = x3F[k].w; w.classList.remove('show'); w.style.cssText = ''; }); }
