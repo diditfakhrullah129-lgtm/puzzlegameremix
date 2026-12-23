@@ -283,7 +283,8 @@
   function mount() {
     btn = document.createElement('button'); btn.id = 'pvMic'; btn.type = 'button'; btn.className = 'nosfx'; btn.setAttribute('aria-label', 'Perintah suara'); btn.title = 'Perintah suara'; btn.innerHTML = '🎤';
     btn.onclick = listen; document.body.appendChild(btn);
-    setInterval(function () { var s = scr(), vis = !!s && !HIDE.test(s) && !document.getElementById('ppLoad'); btn.hidden = !vis; if (!vis && bub) bub.classList.remove('on'); }, 800);
+    var tag = document.createElement('button'); tag.id = 'pvTag'; tag.type = 'button'; tag.innerHTML = '<b>🧠 Fitur Cerdas</b><span>Tinggal bersuara, aplikasi dijalankan sesuai yang kita mau</span>'; tag.onclick = listen; document.body.appendChild(tag);
+    setInterval(function () { var s = scr(), vis = !!s && !HIDE.test(s) && !document.getElementById('ppLoad'); btn.hidden = !vis; tag.hidden = !vis; if (!vis && bub) bub.classList.remove('on'); }, 800);
   }
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
   window.PPPerintah = { parse: parse, handle: handle };

@@ -10,3 +10,19 @@
 @keyframes pvHit{0%,100%{transform:scale(1)}40%{transform:scale(1.12)}70%{transform:scale(.96)}}
 @media (min-aspect-ratio:1/1){#pvMic{bottom:70px;right:12px;width:46px;height:46px;font-size:1.3rem}#pvBub{bottom:12px;right:70px;left:auto;width:min(46vw,380px)}}
 @media (prefers-reduced-motion:reduce){#pvMic.on,.menu-card.pv-hit{animation:none}}
+
+/* denyut mikrofon + keterangan */
+#pvMic:not(.on){animation:pvBeat 1.6s ease-in-out infinite}
+#pvMic:not(.on)::before,#pvMic:not(.on)::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:3px solid rgba(29,127,209,.65);animation:pvRing 1.8s ease-out infinite;pointer-events:none}
+#pvMic:not(.on)::after{animation-delay:.9s}
+#pvMic{position:fixed}
+#pvTag{position:fixed;right:72px;bottom:154px;z-index:60;max-width:min(190px,calc(100vw - 100px));display:flex;flex-direction:column;gap:1px;text-align:left;padding:6px 10px;border:3px solid #1d7fd1;border-radius:14px;background:#fff;color:#1a2b4a;font:800 .68rem/1.2 Nunito,system-ui,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.2);cursor:pointer;animation:pvTagIn .5s both,pvTagBob 3s 1s ease-in-out infinite}
+#pvTag[hidden]{display:none}
+#pvTag b{font-size:.78rem;color:#1d7fd1}
+#pvTag::after{content:'';position:absolute;right:-9px;bottom:14px;border:7px solid transparent;border-left:9px solid #1d7fd1}
+@media (min-aspect-ratio:1/1){#pvTag{bottom:70px;right:66px;max-width:230px}}
+@keyframes pvBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@keyframes pvRing{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+@keyframes pvTagIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes pvTagBob{0%,100%{transform:translateX(0)}50%{transform:translateX(-4px)}}
+@media (prefers-reduced-motion:reduce){#pvMic:not(.on),#pvMic::before,#pvMic::after,#pvTag{animation:none!important}}

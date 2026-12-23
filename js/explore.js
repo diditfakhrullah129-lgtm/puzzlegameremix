@@ -406,7 +406,7 @@
               ${guruAvs.length ? `<p class="small muted" style="margin:8px 0 0">👩‍🏫 Karakter Guru</p><div class="x-ward">${guruAvs.map(k => `<button class="x-it ${S.data.avatar === k ? 'on' : ''}" data-av="${k}">${PP.img(PP.AV_GURU[k].idle)}<span>${PP.AV_GURU[k].name}</span></button>`).join('')}</div>` : ''}
               <p class="small muted" style="margin:8px 0 0">✨ Aksesori</p><div class="x-ward">${ITEMS.map(it => { const own = ex.owned[it.id], on = ex.equip[it.id]; return `<button class="x-it ${on ? 'on' : ''}" data-it="${it.id}">${PP.img(it.img)}<span>${it.name}</span><em>${own ? (on ? 'Dipakai' : 'Pakai') : it.price + ' koin'}</em></button>`; }).join('')}</div>
               <div class="row center"><button class="btn green" data-close>Selesai</button></div>`);
-            PP.$$('[data-av]').forEach(b => b.onclick = () => { S.data.avatar = b.dataset.av; S.save(); A.sfx('tick'); $('xWardImg').src = `assets/img/${PP.me().idle}.png`; draw(); });
+            PP.$$('[data-av]').forEach(b => b.onclick = () => { S.data.avatar = b.dataset.av; S.data.avPick = true; S.save(); A.sfx('tick'); $('xWardImg').src = `assets/img/${PP.me().idle}.png`; draw(); });
             PP.$$('[data-it]').forEach(b => b.onclick = () => {
               const it = ITEMS.find(x => x.id === b.dataset.it);
               if (!ex.owned[it.id]) { if (ex.coins < it.price) { PP.ui.toast('Koin belum cukup.', 'x'); A.sfx('wrong'); return; } ex.coins -= it.price; ex.owned[it.id] = 1; ex.equip[it.id] = 1; A.sfx('star'); hud(); }

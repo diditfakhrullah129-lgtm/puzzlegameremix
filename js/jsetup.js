@@ -82,7 +82,7 @@
         if (avHost && window.PPCharPick) PPCharPick.mount(avHost, { kind: isG ? 'guru' : 'siswa', value: bio.avatar, label: isG ? 'Karakter guru' : 'Karakter kamu', onChange: k => { bio.avatar = k; } });
         host.querySelector('#jsNext').onclick = () => {
           if (!bioOk()) { e.hidden = false; e.textContent = bio.name.trim().length < 2 ? 'Nama belum diisi.' : 'Pilih kelas dulu.'; (bio.name.trim().length < 2 ? n : k).focus(); return; }
-          d.name = bio.name.trim().slice(0, 40); d.kelas = bio.kelas; d.avatar = bio.avatar; S().save(); try { window.PPNet && PPNet.sync && PPNet.sync(); } catch (x) { } go(2);
+          d.name = bio.name.trim().slice(0, 40); d.kelas = bio.kelas; d.avatar = bio.avatar; d.avPick = true; S().save(); try { window.PPNet && PPNet.sync && PPNet.sync(); } catch (x) { } go(2);
         };
       }
       /* ---- 2. pilihan soal ---- */
