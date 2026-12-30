@@ -232,7 +232,8 @@
     const ev = E.data(); if (!ev || ev.fin) return; ev.fin = 1;
     const ex = D0().explore || {}, used = Math.min(E.MIN * 60, Math.round((Date.now() - ev.t0) / 1000));
     const per = [0, 1, 2].map(wi => { let ok = 0, n = 0; Object.keys(ev.res).forEach(k => { if (k.indexOf(wi + '_') === 0) { n++; if (ev.res[k].ok) ok++; } });
-      const open = wi === 0 || n > 0;   // level dinilai bila sudah dikerjakan return { lv: E.LV[wi], ok, n, open, nilai: open ? Math.round(ok / E.N * 100) : null }; });
+      const open = wi === 0 || n > 0; /* level dinilai bila sudah dikerjakan */
+      return { lv: E.LV[wi], ok, n, open, nilai: open ? Math.round(ok / E.N * 100) : null }; });
     const op = per.filter(x => x.open), tot = op.length * E.N, ok = op.reduce((t, x) => t + x.ok, 0), bad = op.reduce((t, x) => t + x.n - x.ok, 0), nilai = Math.round(ok / tot * 100);   // nilai hanya dari level yang sudah dibuka
     const c = { ok, bad, total: tot };
     ev.hasil = { nilai, benar: ok, salah: bad, belum: tot - ok - bad, detik: used, why, per, tgl: Date.now() };
