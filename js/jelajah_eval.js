@@ -230,10 +230,13 @@
   /* ---------- selesai & hasil ---------- */
   E.finish = function (why) {
     const ev = E.data(); if (!ev || ev.fin) return; ev.fin = 1;
-    const c = E.counts(), used = Math.min(E.MIN * 60, Math.round((Date.now() - ev.t0) / 1000)), nilai = Math.round(c.ok / c.total * 100);
-    const per = [0, 1, 2].map(wi => { let ok = 0, n = 0; Object.keys(ev.res).forEach(k => { if (k.indexOf(wi + '_') === 0) { n++; if (ev.res[k].ok) ok++; } }); return { lv: E.LV[wi], ok, n }; });
-    ev.hasil = { nilai, benar: c.ok, salah: c.bad, belum: c.total - c.ok - c.bad, detik: used, why, per, tgl: Date.now() };
-    try { const d = D0(); d.evalHistory = (d.evalHistory || []).concat([ev.hasil]).slice(-20); if (c.ok + c.bad === c.total) setTimeout(() => { try { S().award && S().award('jelajah', true); } catch (e) { } }, 4000); } catch (e) { }
+    const ex = D0().explore || {}, used = Math.min(E.MIN * 60, Math.round((Date.now() - ev.t0) / 1000));
+    const per = [0, 1, 2].map(wi => { let ok = 0, n = 0; Object.keys(ev.res).forEach(k => { if (k.indexOf(wi + '_') === 0) { n++; if (ev.res[k].ok) ok++; } });
+      const open = wi === 0 || n > 0;   // level dinilai bila sudah dikerjakan return { lv: E.LV[wi], ok, n, open, nilai: open ? Math.round(ok / E.N * 100) : null }; });
+    const op = per.filter(x => x.open), tot = op.length * E.N, ok = op.reduce((t, x) => t + x.ok, 0), bad = op.reduce((t, x) => t + x.n - x.ok, 0), nilai = Math.round(ok / tot * 100);   // nilai hanya dari level yang sudah dibuka
+    const c = { ok, bad, total: tot };
+    ev.hasil = { nilai, benar: ok, salah: bad, belum: tot - ok - bad, detik: used, why, per, tgl: Date.now() };
+    try { const d = D0(); d.evalHistory = (d.evalHistory || []).concat([ev.hasil]).slice(-20); if (op.length === 3 && c.ok + c.bad === c.total) setTimeout(() => { try { S().award && S().award('jelajah', true); } catch (e) { } }, 4000); } catch (e) { }
     S().save(); E.sync();
     try { document.body.dataset.ev = ''; } catch (e) { }
     E.showResult(why);
@@ -241,10 +244,11 @@
   E.showResult = function (why) {
     const h = (E.data() || {}).hasil; if (!h) return;
     const mm = Math.floor(h.detik / 60), ss = h.detik % 60, medal = h.nilai >= 80 ? '🏆' : h.nilai >= 60 ? '🥈' : h.nilai >= 40 ? '🥉' : '💪';
-    const row = p => `<tr><td>${esc(p.lv)}</td><td><b>${p.ok}</b> / ${E.N}</td></tr>`;
-    PP.ui.modal(`<div class="ev-res"><div class="ev-top"><span class="ev-medal">${medal}</span><div><h2 class="h-title">${why === 'waktu' ? 'Waktu Habis!' : 'Evaluasi Selesai!'}</h2><p class="ev-nilai"><b>${h.nilai}</b><small>/100</small></p></div></div>
+    const row = p => p.open ? `<tr><td>${esc(p.lv)}</td><td><b>${p.ok}</b> / ${E.N} benar · nilai <b>${p.nilai}</b></td></tr>` : `<tr><td>${esc(p.lv)}</td><td class="ev-lock">🔒 Belum diakses</td></tr>`;
+    PP.ui.modal(`<div class="ev-res"><div class="ev-top"><span class="ev-medal">${medal}</span><div><h2 class="h-title">${why === 'waktu' ? 'Waktu Habis!' : 'Evaluasi Selesai!'}</h2><p class="ev-nilai"><b>${h.nilai}</b><small>/100 · dari level yang dibuka</small></p></div></div>
       <div class="ev-grid"><table class="ev-tb"><tr><td>Benar</td><td><b>${h.benar}</b></td></tr><tr><td>Salah</td><td><b>${h.salah}</b></td></tr><tr><td>Belum dijawab</td><td><b>${h.belum}</b></td></tr><tr><td>Waktu dipakai</td><td><b>${mm} mnt ${ss} dtk</b></td></tr></table>
       <table class="ev-tb">${h.per.map(row).join('')}</table></div>
+      ${h.per.some(x => !x.open) ? '<p class="small muted" style="margin:4px 0">Level yang bertanda 🔒 belum diakses (belum dibuka atau belum dikerjakan), jadi tidak ikut dinilai.</p>' : ''}
       <div class="row center"><button class="btn green" id="evOk">Selesai</button></div></div>`);
     const b = PP.$('#evOk'); if (b) b.onclick = () => { PP.ui.close(); PP.go('menu'); };
   };

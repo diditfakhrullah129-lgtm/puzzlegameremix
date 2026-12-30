@@ -15,3 +15,4 @@
 .ev-top{display:flex;align-items:center;justify-content:center;gap:12px}.ev-top .h-title{margin:0}.ev-nilai{margin:0}
 .ev-grid{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
 @media (max-height:480px){.ev-medal{font-size:1.8rem}.ev-nilai b{font-size:1.8rem}.ev-tb{margin:2px auto;min-width:170px;font-size:.78rem}.ev-tb td{padding:1px 8px}.ev-res .h-title{font-size:1.05rem}}
+.ev-lock{color:#7a6a5a;font-style:italic}
