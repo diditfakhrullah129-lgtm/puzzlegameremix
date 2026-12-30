@@ -802,8 +802,8 @@
         PZ.map((p, i) => '<div style="margin:6px 0"><b>' + esc(p.n) + '</b> · ' + esc(p.t) + '<div class="rt-chips">' + S.mem.filter(m => !m.off).map(m => '<button class="rt-chip" style="' + (S.as[i].indexOf(m.h) >= 0 ? 'background:#7ed36b' : '') + '" data-pz="as|' + i + '|' + m.h + '">' + esc(m.n) + '</button>').join('') + (S.as[i].length ? '' : '<span class="small">Belum ada penyusun</span>') + '</div></div>').join('') +
         '<div class="rt-row" style="margin-top:6px"><button class="btn" data-pz="auto">↺ Bagi ulang otomatis</button></div></div>';
       /* ceklis */
-      h += '<div class="rt-card"><b>✅ Ceklis puzzle dan nama siswa</b><p class="rt-note" style="margin:4px 0 8px">Ketuk kotak setelah susunan puzzle diperiksa anggota lain dan sudah benar.</p><div class="rt-scroll"><table class="rt-tb"><thead><tr><th>Nama</th>' + PZ.map((p, i) => '<th title="' + esc(p.t) + '">P' + (i + 1) + '</th>').join('') + '<th>Selesai</th></tr></thead><tbody>' +
-        S.mem.filter(m => !m.off).map(m => { const pr = S.per[m.h] || { n: 0, d: 0 }; return '<tr><th' + (m.h === me ? ' style="background:#ffd34d"' : '') + '>' + esc(m.n) + '</th>' + PZ.map((_, i) => S.as[i].indexOf(m.h) >= 0 ? '<td style="text-align:center"><button class="rt-chip" style="min-width:44px;' + (S.okOf(i, m.h) ? 'background:#7ed36b' : '') + '" data-pz="ok|' + i + '|' + m.h + '" aria-label="' + esc(m.n) + ' ' + esc(PZ[i].n) + '">' + (S.okOf(i, m.h) ? '✓' : '○') + '</button></td>' : '<td style="text-align:center">·</td>').join('') + '<td><b>' + pr.d + '/' + pr.n + '</b>' + (pr.n && pr.d === pr.n ? ' ✅' : '') + '</td></tr>'; }).join('') +
+      h += '<div class="rt-card"><b>✅ Ceklis puzzle dan nama siswa</b><p class="rt-note" style="margin:4px 0 8px">Ketuk kotak setelah susunan puzzle diperiksa anggota lain dan sudah benar. Tanda 📷 berarti puzzle itu harus dipindai dengan kamera: ketuk, foto susunanmu, dan ceklis terisi otomatis jika susunannya benar.</p><div class="rt-scroll"><table class="rt-tb"><thead><tr><th>Nama</th>' + PZ.map((p, i) => '<th title="' + esc(p.t) + '">P' + (i + 1) + '</th>').join('') + '<th>Selesai</th></tr></thead><tbody>' +
+        S.mem.filter(m => !m.off).map(m => { const pr = S.per[m.h] || { n: 0, d: 0 }; return '<tr><th' + (m.h === me ? ' style="background:#ffd34d"' : '') + '>' + esc(m.n) + '</th>' + PZ.map((_, i) => S.as[i].indexOf(m.h) >= 0 ? '<td style="text-align:center"><button class="rt-chip" style="min-width:44px;' + (S.okOf(i, m.h) ? 'background:#7ed36b' : '') + '" data-pz="ok|' + i + '|' + m.h + '" aria-label="' + esc(m.n) + ' ' + esc(PZ[i].n) + '">' + (S.okOf(i, m.h) ? '✓' : (!isGuru() && window.PPPzScan && PPPzScan.has(i) ? '📷' : '○')) + '</button></td>' : '<td style="text-align:center">·</td>').join('') + '<td><b>' + pr.d + '/' + pr.n + '</b>' + (pr.n && pr.d === pr.n ? ' ✅' : '') + '</td></tr>'; }).join('') +
         '<tr><th>Puzzle tuntas</th>' + PZ.map((_, i) => '<td style="text-align:center">' + (S.done(i) ? '✅' : '') + '</td>').join('') + '<td><b>' + S.nDone + '/' + PZ.length + '</b></td></tr></tbody></table></div>' +
         '<div class="bar" style="margin:8px 0"><i style="width:' + S.score + '%"></i></div><p style="margin:0"><b>Nilai kelompok: ' + S.score + '</b> (' + S.nDone + ' dari ' + PZ.length + ' puzzle tuntas)</p>' +
         (S.nDone === PZ.length ? '<p style="margin:6px 0 0"><b>🎉 Semua puzzle selesai. Hebat!</b></p>' : '') +
@@ -829,8 +829,10 @@
       if (!gid) {
         h += '<div class="rt-card"><b>Pilih kelompokmu</b><label>Kelompok</label><select class="rt-in" id="pzG"><option value="">— pilih kelompok —</option>' + d.g.map(g => '<option value="' + esc(g.i) + '">' + esc(groupName(g.i)) + '</option>').join('') + manualIds().map(m => '<option value="' + esc(m) + '">' + esc(groupName(m)) + '</option>').join('') + '<option value="__baru">Kelompok lain (tulis sendiri)…</option></select></div>';
       } else h += drawGroup();
+      if (isGuru()) h += '<div id="pzRefBox"></div>';
       if (isGuru()) h += drawAll() + '<div class="row"><button class="btn green" data-go="rotasi">Buka Station Rotation</button></div>';
       el.innerHTML = h;
+      if (isGuru() && window.PPPzScan) PPPzScan.mountGuru(el.querySelector('#pzRefBox'));
     };
     const setLocalAs = as => { loc().as = as; };
     const curAs = () => { const S = pzStat(d, gid), as = {}; S.as.forEach((a, p) => { if (a.length) { as['p' + p] = {}; a.forEach(h => { as['p' + p][h] = 1; }); } }); return as; };
@@ -847,6 +849,17 @@
       if (a === 'pick') { gid = p[1]; setSel(gid); return draw(); }
       if (!gid) return;
       const rec = loc();
+      if (a === 'ok' && !isGuru() && window.PPPzScan && PPPzScan.has(+p[1])) {
+        /* ada foto acuan: ceklis terisi hanya jika hasil pindai puzzle cocok */
+        const i = +p[1], key = 'p' + i, h = p[2], g0 = gid, sudah = !!oo(oo(rec.ok)[key])[h], mm = pzStat(d, g0).mem.filter(m => m.h === h)[0];
+        PPPzScan.scan({ i, judul: PZ[i].n + ' · ' + PZ[i].t, nama: mm ? mm.n : '', sudah, onPass: sc => {
+          if (!d) return; d.puz = d.puz || {}; const r0 = d.puz[g0] = d.puz[g0] || {}; r0.ok = oo(r0.ok); r0.ok[key] = oo(r0.ok[key]);
+          if (!r0.ok[key][h]) { r0.ok[key][h] = 1; wr(() => C().put('rotasi/' + k + '/puz/' + g0 + '/ok/' + key + '/' + h, 1)); }
+          wr(() => C().put('rotasi/' + k + '/puz/' + g0 + '/scn/' + key + '/' + h, { s: Math.round(sc * 100), t: Date.now() }));
+          if (gid === g0) syncScore(); try { beep(1); } catch (e) { } if (root) draw();
+        } });
+        return;
+      }
       if (a === 'ok') {
         const key = 'p' + p[1], h = p[2]; rec.ok = oo(rec.ok); rec.ok[key] = oo(rec.ok[key]);
         if (rec.ok[key][h]) { delete rec.ok[key][h]; wr(() => C().del(base() + '/ok/' + key + '/' + h)); } else { rec.ok[key][h] = 1; wr(() => C().put(base() + '/ok/' + key + '/' + h, 1)); try { beep(1); } catch (e) { } }
@@ -871,6 +884,7 @@
     };
     const watch = () => {
       stop && stop(); stop = null; if (!k) { draw(); return; }
+      if (window.PPPzScan) PPPzScan.load().then(() => { if (root && !typing()) draw(); });
       stop = C().watch('rotasi/' + k, v => { d = norm(v || {}); cache[k] = d; const key = JSON.stringify([d.g, d.st, d.puz, d.skor]); if (key === sigKey) return; if (busy > 0 || typing()) { pend = true; return; } sigKey = key; pend = false; draw(); }, 3000);
     };
     return {
