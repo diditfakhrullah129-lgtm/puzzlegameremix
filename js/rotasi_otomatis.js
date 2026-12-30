@@ -87,4 +87,71 @@
   setInterval(() => { if (doc) paint(); }, 1000);
   window.addEventListener('hashchange', () => setHud(cur));
   new MutationObserver(() => setHud(cur)).observe(document.body, { attributes: true, attributeFilter: ['data-screen'] });
+
+  /* =========================================================
+     CATATAN AKTIVITAS SISWA (untuk Pantauan guru)
+     Data: rotasi/{kelas}/akt/{hashNama} = { n, g, rd, cur:{f,s,t}, ev:{ "r{rotasi}_{fitur}": {o:waktuBuka, d:waktuSelesai, p:1 jika sudah selesai sebelum dibuka} }, t }
+     Hanya mencatat; tidak mengubah layar atau data lain.
+     ========================================================= */
+  const SCR = { scan_ar: 'a', materi_hub: 'b', materi: 'b', eksplorasi: 'e', eksplorasiEdu: 'e', eksplorasiSlider: 'e', kuis: 'q', puzzle_stasiun: 'pz', lkpd_detektif: 'dt', misi_mandiri: 'm' };
+  const FEATS = { misi_mandiri: ['v', 'a', 'b', 'e', 'q'], puzzle_stasiun: ['dl', 'pz'], lkpd_detektif: ['dt'] };
+  let ak = null, akKey = '', akDirty = false, akLast = 0, vidOn = 0;
+  const akLoad = () => {
+    const n = nm(); if (!k || !n) { ak = null; akKey = ''; return false; }
+    const key = k + '|' + T.hid(n); if (key === akKey && ak) return true;
+    akKey = key; let l = null; try { l = JSON.parse(localStorage.getItem('pp_akt_' + k + '_' + T.hid(n)) || 'null'); } catch (e) { }
+    ak = l && l.ev ? l : { n, ev: {}, rd: 0, cur: null }; ak.n = n; akDirty = true; return true;
+  };
+  const akPush = force => {
+    if (!ak || isGuru() || !k) return; const now = Date.now();
+    if (!force && !akDirty && now - akLast < 20000) return;
+    akLast = now; akDirty = false; ak.t = now;
+    try { localStorage.setItem('pp_akt_' + k + '_' + T.hid(ak.n), JSON.stringify(ak)); } catch (e) { }
+    try { C().put('rotasi/' + k + '/akt/' + T.hid(ak.n), ak); } catch (e) { }
+  };
+  const akMark = (rd, f, kind, pre) => {
+    const key = 'r' + rd + '_' + f, e = ak.ev[key] = ak.ev[key] || {};
+    if (kind === 'o' && !e.o) { e.o = Date.now(); akDirty = true; }
+    if (kind === 'd' && !e.d) { e.d = Date.now(); if (pre) e.p = 1; akDirty = true; }
+  };
+  const readMis = (gid, h) => {
+    let l = {}; try { l = JSON.parse(localStorage.getItem('pp_mis_' + k + '_' + h) || '{}') || {}; } catch (e) { }
+    const c = (doc && doc.mis && doc.mis[gid] && doc.mis[gid][h]) || {}; const q = (() => { try { return +PPStore.data.quiz.attempts || 0; } catch (e) { return 0; } })();
+    return { a: c.a || l.a, b: c.b || l.b, v: c.v || l.v, e: c.e || l.e, q: q > 0 || +c.q > 0 || +l.q > 0 };
+  };
+  function akTick() {
+    if (isGuru() || !doc || !T.state || !PP.registered || !PP.registered()) return;
+    if (!akLoad()) return;
+    const x = T.state(doc), gi = myGi(doc); if (gi < 0 || !x.started || x.done) { akPush(); return; }
+    const s = T.stOf(doc, gi, x.rd), feats = FEATS[s.r] || [], g = doc.g[gi], h = T.hid(nm()), screen = scr();
+    ak.g = g.i; ak.rd = x.rd; ak.st = s.i;
+    /* sedang membuka apa */
+    if (screen !== 'misi_mandiri') vidOn = 0;
+    let f = SCR[screen] || ''; if (vidOn && screen === 'misi_mandiri') f = 'v';
+    const cur = { f: f && (f === 'm' || feats.indexOf(f) >= 0 || screen === s.r) ? f : '', s: screen, t: Date.now() };
+    if (!ak.cur || ak.cur.f !== cur.f || ak.cur.s !== cur.s) akDirty = true; ak.cur = cur;
+    if (cur.f && cur.f !== 'm') akMark(x.rd, cur.f, 'o');
+    if (s.r === 'puzzle_stasiun' && screen === 'puzzle_stasiun') akMark(x.rd, 'pz', 'o');
+    /* selesai? */
+    const ev = f2 => ak.ev['r' + x.rd + '_' + f2] || {}, fin = f2 => { const e = ev(f2); return !!e.o; };
+    const done = f2 => akMark(x.rd, f2, 'd', !fin(f2));
+    if (s.r === 'misi_mandiri') { const r = readMis(g.i, h); ['v', 'a', 'b', 'e', 'q'].forEach(f2 => { if (r[f2]) done(f2); }); }
+    else if (s.r === 'puzzle_stasiun') { const z = T.pzOf(doc, ak.n); if (z && z.t) { const pp = z.t.split('/'); if (+pp[1] > 0 && +pp[0] >= +pp[1]) done('pz'); } }
+    else if (s.r === 'lkpd_detektif') { if (T.detOf(doc, ak.n) !== '') done('dt'); }
+    akPush();
+  }
+  document.addEventListener('play', e => { if (e.target && e.target.id === 'msVideo') { vidOn = 1; akTick(); } }, true);
+  document.addEventListener('pause', e => { if (e.target && e.target.id === 'msVideo') { vidOn = 0; } }, true);
+  document.addEventListener('ended', e => { if (e.target && e.target.id === 'msVideo') vidOn = 0; }, true);
+  document.addEventListener('click', e => {
+    try {
+      if (isGuru() || !ak || !doc) return; const x = T.state(doc); if (!x.started || x.done) return;
+      const b = e.target.closest && e.target.closest('[data-ms="yt"],[data-pz="dl"]'); if (!b) return;
+      if (b.dataset.ms === 'yt') { vidOn = 1; akMark(x.rd, 'v', 'o'); } else { akMark(x.rd, 'dl', 'o'); akMark(x.rd, 'dl', 'd'); }
+      akPush(true);
+    } catch (err) { }
+  }, true);
+  setInterval(() => { try { akTick(); } catch (e) { } }, 3000);
+  window.addEventListener('hashchange', () => setTimeout(() => { try { akTick(); } catch (e) { } }, 300));
+  new MutationObserver(() => { try { akTick(); } catch (e) { } }).observe(document.body, { attributes: true, attributeFilter: ['data-screen'] });
 })();

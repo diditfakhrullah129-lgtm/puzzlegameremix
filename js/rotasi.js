@@ -192,6 +192,41 @@
   const PRES_MS = 60000;
   const presOn = (pres, n) => { const r = pres && pres[hid(n)]; return !!(r && Date.now() - (+r.t || 0) < PRES_MS); };
   const presSum = (d, pres) => { const all = [], off = []; d.g.forEach(g => g.m.forEach(n => { all.push(n); if (!presOn(pres, n)) off.push(n); })); return { all, off, on: all.length - off.length }; };
+  /* ---- Pantauan guru: apa yang sedang dan sudah dikerjakan tiap siswa (data dari rotasi_otomatis.js) ---- */
+  const FLAB = { v: ['🎬', 'Video animasi'], a: ['📷', 'Scan AR puzzle'], b: ['📖', 'Materi'], e: ['🧊', 'Eksplorasi 3D (bonus)'], q: ['📝', 'Kuis'], dl: ['📄', 'Unduh PDF puzzle'], pz: ['🧩', 'Mengerjakan puzzle'], dt: ['🕵️', 'LKPD Detektif'] };
+  const FEATS = { misi_mandiri: ['v', 'a', 'b', 'e', 'q'], puzzle_stasiun: ['dl', 'pz'], lkpd_detektif: ['dt'] };
+  const NOW = { v: 'sedang menonton video animasi', a: 'sedang membuka Scan AR', b: 'sedang membaca materi', e: 'sedang mengeksplorasi 3D', q: 'sedang mengerjakan kuis', pz: 'sedang di halaman puzzle', dt: 'sedang mengerjakan LKPD Detektif', m: 'sedang di halaman Misi Mandiri' };
+  const hm = t => { const x = new Date(t); return String(x.getHours()).padStart(2, '0') + '.' + String(x.getMinutes()).padStart(2, '0'); };
+  const dur = ms => { const s = Math.max(0, Math.round(ms / 1000)); return s < 60 ? s + ' dtk' : Math.round(s / 60) + ' mnt'; };
+  const featChip = (e, f, nowF) => {
+    const L = FLAB[f] || ['•', f], o = e && e.o, dn = e && e.d, live = nowF === f && !dn;
+    let st = '○ belum dibuka', bg = '#fff7e0', bd = '#a89a80', col = '#6b5a45';
+    if (dn) { bg = '#c9efc2'; bd = '#2e8b3a'; col = '#14532d'; st = '✅ selesai ' + hm(e.d) + (o ? ' · dibuka ' + hm(o) + ' (' + dur(e.d - o) + ')' : '') + (e.p || !o ? ' · ⚠ tercatat tanpa dibuka di rotasi ini' : ''); }
+    else if (o) { bg = '#fff0b3'; bd = '#d9a300'; col = '#7a5300'; st = (live ? '🔴 sedang dikerjakan' : '⏳ dibuka') + ' · mulai ' + hm(o); }
+    return `<div style="display:flex;gap:6px;align-items:flex-start;margin:3px 0;padding:4px 8px;border:2px solid ${bd};border-radius:10px;background:${bg};color:${col};font-size:.82rem;font-weight:700"><span>${L[0]}</span><span><b>${esc(L[1])}</b><br><small style="font-weight:700">${esc(st)}</small></span></div>`;
+  };
+  const panHtml = (d, akt, pres) => {
+    if (!d.g.length) return '<p class="rt-note">Belum ada kelompok. Bagi kelompok dulu di tab Kelompok.</p>';
+    const x = state(d); akt = akt && typeof akt === 'object' ? akt : {};
+    if (!x.started) return '<p class="rt-note">Station Rotation belum dimulai. Begitu guru menekan Mulai, tampilan ini otomatis menampilkan semua siswa, kelompok, stasiun, dan fitur yang mereka buka.</p>';
+    const sm = presSum(d, pres);
+    let h = `<div class="rt-g" style="margin-bottom:8px"><b>🔎 Pantauan · Rotasi ${Math.min(x.rd + 1, x.S)} dari ${x.S}</b> <span class="small">· ${x.done ? 'selesai' : (d.run.on ? 'berjalan' : 'dijeda')} · sisa ${fmt(x.left)} · terhubung ${sm.on} dari ${sm.all.length}</span><p class="small" style="margin:4px 0 0">Daftar ini mengikuti rotasi sekarang. Catatan rotasi sebelumnya tetap tersimpan di bawah nama siswa.</p></div>`;
+    h += '<div class="rt-grid">' + d.g.map((g, gi) => {
+      const s = stOf(d, gi, Math.min(x.rd, x.S - 1)), fs = FEATS[s.r] || [];
+      return `<div class="rt-g"><b>${esc(g.n)}</b> <span class="small">· 📍 Stasiun ${esc(s.i)}: ${esc(s.n)}</span>` + (g.m.map(n => {
+        const a = akt[hid(n)] || {}, ev = a.ev || {}, on = presOn(pres, n), live = a.cur && Date.now() - (+a.cur.t || 0) < 60000 && on;
+        const nowF = live && a.rd === x.rd ? a.cur.f : '';
+        let now = !on ? '⚪ tidak terhubung' : !live ? '🟢 terhubung · belum aktif' : (NOW[nowF] ? '🔴 ' + NOW[nowF] : '🔴 sedang membuka fitur lain (' + esc(a.cur.s || '-') + ')');
+        if (live && a.rd !== x.rd) now = '🟢 terhubung · belum pindah ke stasiun rotasi ini';
+        let nd = 0; fs.forEach(f => { if ((ev['r' + x.rd + '_' + f] || {}).d) nd++; });
+        const hist = []; for (let r = 0; r < x.rd; r++) { const s0 = stOf(d, gi, r), f0 = FEATS[s0.r] || []; const dn = f0.filter(f => (ev['r' + r + '_' + f] || {}).d).length; hist.push(`Rotasi ${r + 1} · ${esc(s0.n)}: ${dn}/${f0.length || 1} selesai`); }
+        return `<details style="margin:6px 0;border-top:1px dashed #c9b58a;padding-top:4px" ${on ? 'open' : ''}><summary style="cursor:pointer;font-weight:800">${esc(n)} <small style="font-weight:700;color:#6b5a45">${fs.length ? nd + '/' + fs.length + ' selesai' : ''}</small><br><small style="font-weight:700;color:#6b5a45">${now}</small></summary>` +
+          (fs.length ? fs.map(f => featChip(ev['r' + x.rd + '_' + f], f, nowF)).join('') : '<p class="small" style="margin:4px 0">Stasiun ini dipimpin guru, tidak ada fitur yang dicatat otomatis.</p>') +
+          (hist.length ? `<p class="small" style="margin:4px 0 0;color:#6b5a45">Sebelumnya: ${hist.join(' · ')}</p>` : '') + '</details>';
+      }).join('') || '<p class="small">Kosong</p>') + '</div>';
+    }).join('') + '</div>';
+    return h;
+  };
   const presHtml = (d, pres) => d.g.length ? d.g.map(g => `<div class="rt-g" style="margin:4px 0"><b>${esc(g.n)}</b><div class="rt-chips">${g.m.map(n => { const on = presOn(pres, n); return `<span class="rt-chip" style="min-height:0;padding:3px 10px;cursor:default;${on ? 'background:#d6f5dc' : 'background:#eee;opacity:.75'}">${on ? '🟢' : '⚪'} ${esc(n)}</span>`; }).join('') || '<span class="small">belum ada anggota</span>'}</div></div>`).join('') : '<p class="small">Belum ada kelompok.</p>';
   const planHtml = d => `<div class="rt-scroll"><table class="rt-tb"><thead><tr><th>Kelompok</th><th>Anggota</th><th>Mulai di (Rotasi 1)</th></tr></thead><tbody>${d.g.map((g, gi) => { const t = stOf(d, gi, 0); return `<tr><th>${esc(g.n)}</th><td class="small">${g.m.length}</td><td>${IKON[t.j] || ''} <b>Stasiun ${esc(t.i)}</b> · ${esc(t.n)}</td></tr>`; }).join('')}</tbody></table></div>`;
   const preStart = async (d, k, go) => {
@@ -219,7 +254,7 @@
      GURU: pengatur Station Rotation
      ===================================================== */
   PP.screens.rotasi = function () {
-    let k = pickKelas(), d = null, names = [], tab = 'kel', tmr = 0, tk = 0, unG = null, pres = {}, unP = null, root = null, fail = false, man = false, pool = [], poolSrc = { a: 0, l: 0 }, poolOn = false; const bag = [];
+    let k = pickKelas(), d = null, names = [], tab = 'kel', tmr = 0, tk = 0, unG = null, pres = {}, akt = {}, unA = null, unP = null, root = null, fail = false, man = false, pool = [], poolSrc = { a: 0, l: 0 }, poolOn = false; const bag = [];
     const $ = s => root && root.querySelector(s);
     const saveDoc = () => { const o = Object.assign({}, d); delete o.puz; delete o.det; delete o.mis; return C().patch('rotasi/' + k, o); };   // PATCH: data puzzle siswa (puz) tidak ikut tertimpa
     const saveSoon = () => { clearTimeout(tmr); tmr = setTimeout(async () => { const ok = await saveDoc(); const s = $('#rtSv'); if (s) s.textContent = ok ? 'Tersimpan ✓' : 'Belum tersimpan, coba lagi'; }, 500); };
@@ -302,7 +337,7 @@
           <button class="btn sm" data-rt="mgdel" data-i="${gi}" style="margin-top:6px">Hapus kelompok</button></div>`).join('') || '<p class="err">Belum ada kelompok. Ketuk "Tambah kelompok".</p>'}</div>`;
     };
     const tabKel = () => man ? tabMan() : tabKelBase() + ksPanel();
-    const body = () => tab === 'kel' ? tabKel() : tab === 'sta' ? tabSta() : tab === 'jad' ? tabJad() : tab === 'nil' ? tabNil() : tabTpl();
+    const body = () => tab === 'pan' ? '<div id="rtPan">' + panHtml(d, akt, pres) + '</div>' : tab === 'kel' ? tabKel() : tab === 'sta' ? tabSta() : tab === 'jad' ? tabJad() : tab === 'nil' ? tabNil() : tabTpl();
     const tickUI = () => {
       const js = $('#rtJs'), jt = $('#rtJt'); if (!js || !d) return; const x = state(d);
       const pe = $('#rtPres'); if (pe) { const sm = presSum(d, pres); pe.innerHTML = `<b>📶 Siswa terhubung: ${sm.on} dari ${sm.all.length}</b>` + (C().online() ? '' : '<p class="small err">Belum terhubung ke server (mode lokal).</p>') + presHtml(d, pres); }
@@ -315,15 +350,16 @@
       el.innerHTML = `<div class="ab-head"><div><h2 class="h-title" style="margin:0">Station Rotation</h2><p class="small" style="margin:0">Kelompok, jadwal, dan waktu rotasi. <span id="rtSv"></span></p></div></div>
         <label class="ab-f">Kelas<select class="rt-in" id="rtK"><option value="">— pilih kelas —</option>${PPAbsen.KELAS.map(c => `<option value="${c}" ${c === k ? 'selected' : ''}>${esc(kLabel(c))}</option>`).join('')}</select></label>
         ${!k ? '<p class="small">Pilih kelas untuk mulai.</p>' : fail ? '<p class="err">Data belum bisa dimuat. Periksa koneksi.</p><button class="btn" data-rt="reload">Coba lagi</button>' : !d ? '<p class="small">Memuat…</p>' : `
-        <div class="ab-tabs">${[['kel', 'Kelompok'], ['sta', 'Stasiun'], ['jad', 'Jadwal'], ['nil', 'Nilai'], ['tpl', 'Templat']].map(t => `<button class="ab-tab ${t[0] === tab ? 'on' : ''}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div>
+        <div class="ab-tabs">${[['kel', 'Kelompok'], ['sta', 'Stasiun'], ['jad', 'Jadwal'], ['pan', 'Pantau'], ['nil', 'Nilai'], ['tpl', 'Templat']].map(t => `<button class="ab-tab ${t[0] === tab ? 'on' : ''}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div>
         <div class="rt scrollbox" id="rtBody">${body()}</div>`}`;
       if (d && tab === 'jad') { tickUI(); tk = setInterval(tickUI, 500); }
+      if (d && tab === 'pan') { let sg = ''; tk = setInterval(() => { const e = $('#rtPan'); if (!e || !d) return; const hh = panHtml(d, akt, pres), sig = hh.replace(/sisa \d\d:\d\d/, ''); if (sig !== sg) { sg = sig; e.innerHTML = hh; } }, 2000); }
     };
     const load = async () => {
       fail = false; d = null; draw(); if (!k) return;
       const v = await C().get('rotasi/' + k);
       if (v === undefined) { fail = true; draw(); return; }
-      d = norm(v); if (!d.g.length) names = []; names = await roster(k); unP && unP(); unP = C().watch('rotasi/' + k + '/hadir', hv => { pres = hv && typeof hv === 'object' ? hv : {}; }, 3000); draw();
+      d = norm(v); if (!d.g.length) names = []; names = await roster(k); unP && unP(); unP = C().watch('rotasi/' + k + '/hadir', hv => { pres = hv && typeof hv === 'object' ? hv : {}; }, 3000); unA && unA(); unA = C().watch('rotasi/' + k + '/akt', av => { akt = av && typeof av === 'object' ? av : {}; }, 3000); { const x0 = state(d); if (x0.started && !x0.done && tab === 'kel') tab = 'pan'; } draw();
     };
     const auto = n => {
       n = Math.max(2, Math.min(12, +n || 3)); const sh = shuffle(names);
@@ -332,7 +368,7 @@
     };
     return {
       html: '<div class="wrap narrowish"><div class="panel fill pad ab scrollbox" id="rtHub"></div></div>',
-      unmount() { clearInterval(tk); clearTimeout(tmr); unG && unG(); unP && unP(); unlisten(bag); root = null; },
+      unmount() { clearInterval(tk); clearTimeout(tmr); unG && unG(); unP && unP(); unA && unA(); unlisten(bag); root = null; },
       mount(r) {
         root = r; setTitle('Station Rotation');
         try { unG = PPGuru.onChange(() => { if (!d) load(); else draw(); }); } catch (e) { }
@@ -358,7 +394,7 @@
           else if (a === 'svst') { clearTimeout(tmr); const m = $('#rtSvMsg'); if (m) m.textContent = 'Menyimpan…'; saveDoc().then(ok => { PP.ui.toast(ok ? 'Tersimpan. Jadwal sudah mengikuti pengaturan stasiun.' : 'Belum tersimpan, coba lagi.'); if (ok) { tab = 'jad'; draw(); } else if (m) m.textContent = 'Belum tersimpan'; }); }
           else if (a === 'auto') { if (!names.length) return PP.ui.toast('Daftar siswa kosong.'); auto($('#rtGn').value); }
           else if (a === 'dur') { const x = state(d); if (x.started && !x.done) return PP.ui.toast('Rotasi sedang berjalan. Tekan Ulang dulu untuk mengubah waktu.'); d.dur = +b.dataset.m; saveSoon(); draw(); }
-          else if (a === 'start' && !state(d).started) preStart(d, k, () => { beep(1); act.start(d); pushRun(k, d); tickUI(); });
+          else if (a === 'start' && !state(d).started) preStart(d, k, () => { beep(1); act.start(d); pushRun(k, d); tab = 'pan'; draw(); });
           else if (act[a]) { if (!d.g.length && a === 'start') return PP.ui.toast('Bagi kelompok dulu.'); beep(1); act[a](d); pushRun(k, d); tickUI(); }
           else if (a === 'msset') { const i = +b.dataset.i; if (d.st[i]) { Object.assign(d.st[i], { n: 'Video, Scan AR, Materi', j: 'o', t: 'Tonton video animasi, scan AR puzzle yang sudah disediakan, lalu pelajari materi pembelajaran.', r: 'misi_mandiri' }); saveSoon(); draw(); PP.ui.toast('Stasiun ' + d.st[i].i + ' sekarang video, scan AR, dan materi.'); } }
           else if (a === 'ksadd') { d.ks.push({ a: 1, b: 5 }); saveSoon(); draw(); }
@@ -1058,5 +1094,5 @@
   }
   try { const p = pickKelas(); if (p) ensure(p); } catch (e) { }
 
-  window.PPRotasi = { ready: ensure, _t: { norm, state, stOf, stnOf, act, normK, fmt, arr, hid, sameN, pickKelas, JENIS, IKON, rLabel, beep, durMs } };
+  window.PPRotasi = { ready: ensure, _t: { pzOf, detOf, misOf, norm, state, stOf, stnOf, act, normK, fmt, arr, hid, sameN, pickKelas, JENIS, IKON, rLabel, beep, durMs } };
 })();
