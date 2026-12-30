@@ -1,0 +1,17 @@
+/* Mode Evaluasi Jelajah Dunia */
+.ev-hud{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:8px;padding:3px 10px;background:linear-gradient(#fff6dc,#f5dfa0);color:#3a2418;border:3px solid #10181c;border-radius:999px;font-weight:800;font-size:.7rem;white-space:nowrap;pointer-events:none;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.ev-hud .ev-t{font-size:.95rem;font-variant-numeric:tabular-nums;color:#1b5e20}
+.ev-hud.low{background:linear-gradient(#ffd9d4,#ff9d8d)}.ev-hud.low .ev-t{color:#b3261e;animation:evPulse .8s ease-in-out infinite}
+@keyframes evPulse{50%{transform:scale(1.12)}}
+@media (max-aspect-ratio:1/1){.ev-hud{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);left:8px;transform:none;font-size:.62rem;padding:2px 8px;gap:5px}}
+@media (max-height:480px) and (min-aspect-ratio:1/1){.ev-hud{top:6px;font-size:.6rem;padding:1px 8px;gap:5px}.ev-hud .ev-t{font-size:.8rem}}
+.ev-mat{margin-top:10px;padding:8px 10px;border:3px solid #10181c;border-radius:12px;background:#eaf6ff;color:#1c2b36;text-align:left}
+.ev-mat-h{font-weight:900;color:#0b5394;font-size:.9rem}
+.ev-mat-fig{max-width:240px;margin:4px auto}.ev-mat-fig svg{width:100%;height:auto}
+.ev-mat p{margin:4px 0;font-size:.82rem}
+.ev-res{text-align:center}.ev-medal{font-size:2.6rem}
+.ev-nilai b{font-size:2.6rem;color:#1b5e20}.ev-nilai small{font-size:1rem}
+.ev-tb{margin:6px auto;border-collapse:collapse;min-width:220px}.ev-tb td{padding:3px 10px;border-bottom:1px dashed rgba(0,0,0,.25);text-align:left}.ev-tb td+td{text-align:right}
+.ev-top{display:flex;align-items:center;justify-content:center;gap:12px}.ev-top .h-title{margin:0}.ev-nilai{margin:0}
+.ev-grid{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+@media (max-height:480px){.ev-medal{font-size:1.8rem}.ev-nilai b{font-size:1.8rem}.ev-tb{margin:2px auto;min-width:170px;font-size:.78rem}.ev-tb td{padding:1px 8px}.ev-res .h-title{font-size:1.05rem}}

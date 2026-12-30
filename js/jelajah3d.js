@@ -30,6 +30,7 @@
   function addExtra(o) {
     const D = o.D, spots = D.animalSpots, W = D.W || 1500, H = D.H || 1100, r = rnd(991 + (o.wi || 0) * 17), ex = EXTRA[D.kind] || {};
     spots._x3 = 1;
+    if (window.PPEval && PPEval.on()) return;   // mode evaluasi: satwa dibatasi (maks 4 per dunia)
     Object.entries(ex).forEach(([kind, n]) => { for (let c = 0, t = 0; c < n && t < 500; t++) {
       const x = 100 + r() * (W - 200), y = 160 + r() * (H - 280);
       if (o.solidHit(x, y) || o.solidHit(x + 20, y) || o.solidHit(x - 20, y) || o.solidHit(x, y + 16)) continue;

@@ -46,6 +46,7 @@
       welcome: 'Bawah laut yang tenang. Temui Gurita Pintar di dasar laut untuk pos selam.' }
   ];
   if (window.PP && PP.NUSA) { WORLDS.push(PP.NUSA.world); WORLDS[2].portals.push({ x: 2490, y: 900, to: 5, label: 'Ke Nusantara' }); }
+  PP.xW = WORLDS;
   const WALK = { boy_0: ['boy_1', 'boy_2', 'boy_3', 'boy_4'], boy_5: ['boy_1', 'boy_2', 'boy_3', 'boy_4'], boy_6: ['boy_1', 'boy_2', 'boy_3', 'boy_4'], girl_0: ['girl_1', 'girl_2'], girl_3: ['girl_1', 'girl_2'], hijab_0: ['hijab_1', 'hijab_2'], hijab_1: ['hijab_1', 'hijab_2'],
     // Karakter Nusantara (budaya)
     nusa_laki_0: ['nusa_laki_1', 'nusa_laki_0', 'nusa_laki_2', 'nusa_laki_0'],
@@ -74,7 +75,7 @@
   const E = () => S.data.explore;
   const ids = wi => WORLDS[wi].q.concat(WORLDS[wi].extra || []);
   const solvedIn = wi => ids(wi).filter(i => E().solved[i]).length;
-  function unlocked(wi) { return true; } // semua dunia terbuka
+  function unlocked(wi) { return window.PPEval && PPEval.on() ? PPEval.unlocked(wi) : true; } // normal: semua dunia terbuka; mode evaluasi: level berurutan
 
   function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
@@ -219,6 +220,7 @@
       mount(root) {
         const $ = id => root.querySelector('#' + id);
         const cv = $('xc'), ctx = cv.getContext('2d');
+        const EV = window.PPEval && PPEval.sync() ? PPEval : null; if (EV && ex.w > 2) ex.w = 0;
         let wi = Math.min(ex.w || 0, WORLDS.length - 1); if (!unlocked(wi)) wi = 0;
         const D = WORLDS[wi]; ex.w = wi; W = D.W || 1500; H = D.H || 1100; PH = D.PH || 60; K = PH / 60;
         let world = null, imgs = {}, cw = 0, ch = 0, dpr = 1, Z = 1, camX = 0, camY = 0;
@@ -238,6 +240,7 @@
           $('xMis').innerHTML = `<small>MISI AKTIF · ${PP.esc(D.name)}</small><b>${ex.done[wi] ? 'Misi selesai! Cari portal' : 'Jawab pertanyaan warga'}</b><span class="x-mbar"><i style="width:${k / n * 100}%"></i></span><em>${k}/${n} ${wi === 3 || wi === 4 ? 'pos selesai' : 'warga terbantu'}${(D.shapes || []).length ? ` · ${Object.keys(ex.seen).filter(x => x.startsWith(wi + '_')).length}/${D.shapes.length} bentuk` : ''}</em>`;
         };
         hud();
+        if (EV) EV.mountHud(root.querySelector('.xw') || root, cleanup, { timeUp() { const qq = $('xQ'); if (qq) { qq.hidden = true; qq.innerHTML = ''; } busy = false; talking = null; } });
 
         /* --- ukuran kanvas --- */
         const fit = () => {
@@ -293,7 +296,7 @@
             npcState.push({ name: 'Soal Teman: ' + c.bn, spr, x, y, hx: x, hy: y, q: key, cool: 0, mode: 'idle', wait: Math.random() * 2.5, tx: 0, ty: 0, face: 1, f: 1, t: Math.random() * 6, stuck: 0, amp: 0, custom: 1 });
           });
         };
-        if (window.PPBuat && D.kind !== 'sea' && D.kind !== 'under') { addCustom(PPBuat.approved()); cleanup.push(PPBuat.watch()); cleanup.push(PPBuat.onChange(() => addCustom(PPBuat.approved()))); }
+        if (!EV && window.PPBuat && D.kind !== 'sea' && D.kind !== 'under') { addCustom(PPBuat.approved()); cleanup.push(PPBuat.watch()); cleanup.push(PPBuat.onChange(() => addCustom(PPBuat.approved()))); }
 
         /* --- interaksi --- */
         function target() {
@@ -310,7 +313,7 @@
           if (t.type === 'shape') { openShape(t.sh); return; }
           if (t.type === 'studi') { openStudi(t.st); return; }
           const to = t.p.to;
-          // semua portal terbuka
+          if (EV && !unlocked(to)) { A.sfx('tick'); say(`Selesaikan dulu ${5} soal level ${WORLDS[to - 1] ? WORLDS[to - 1].short : ''} untuk membuka level berikutnya.`, 4200); return; }
           ex.w = to; ex.pos = t.p.at ? { w: to, x: t.p.at[0], y: t.p.at[1] } : null; S.save(); PP.go('jelajah');
         }
 
@@ -331,9 +334,22 @@
           $('xqX').onclick = () => { A.sfx('tick'); close(); };
           const hq = 'w' + wi + '_' + n.q;
           if (window.PPMisi) PPMisi.ev('sapa', { name: n.name });
-          if (window.PPHint) PPHint.attach(q.querySelector('.xq-card'), it, { id: hq, opts: () => Array.from(q.querySelectorAll('.opt')), after: () => q.querySelector('.xq-opts'), onChange: m => { rw[0] = Math.max(1, Math.round(rw0[0] * m)); rw[1] = Math.max(1, Math.round(rw0[1] * m)); const e = $('xqRw'); if (e) e.textContent = '+' + rw[0] + ' koin'; } });
+          if (!EV && window.PPHint) PPHint.attach(q.querySelector('.xq-card'), it, { id: hq, opts: () => Array.from(q.querySelectorAll('.opt')), after: () => q.querySelector('.xq-opts'), onChange: m => { rw[0] = Math.max(1, Math.round(rw0[0] * m)); rw[1] = Math.max(1, Math.round(rw0[1] * m)); const e = $('xqRw'); if (e) e.textContent = '+' + rw[0] + ' koin'; } });
+          const evAnswer = (b, ok) => {
+            const opts = Array.from(q.querySelectorAll('.opt')), fb = $('xqFb'), exp = String(it.e).replace(/\n/g, '<br>'); opts.forEach(o => { o.disabled = true; }); fb.hidden = false;
+            const fin = () => { close(); floats.push({ x: n.x, y: n.y - PH - 8, t: 0, txt: ok ? `+${rw[0]}` : '', col: '#ffe066' }); const fw = D.parent != null ? D.parent : wi; if (solvedIn(fw) === ids(fw).length && !ex.done[fw]) finishWorld(fw); else say(ok ? `${n.name}: Terima kasih! Jawabanmu tepat.` : `${n.name}: Tidak apa-apa, pelajari caranya ya.`); };
+            if (ok) {
+              b.classList.add('right'); fb.className = 'xq-fb ok'; A.sfx('correct'); S.data.tally.correct++; ex.solved[n.q] = 1; ex.coins += rw[0]; S.addXP(rw[1], true); EV.record(wi, n.q, true, (n.tries || 0) + 1); S.save(); hud();
+              if (life && life.fx) life.fx(n.x, n.y - 30); fb.innerHTML = `<b>Benar! +${rw[0]} koin</b><p>${exp}</p><button class="btn green" id="xqNext">Lanjut</button>`; $('xqNext').onclick = fin; return;
+            }
+            b.classList.add('wrong'); A.sfx('wrong'); n.tries = (n.tries || 0) + 1; fb.className = 'xq-fb bad';
+            if (n.tries < 2) { fb.innerHTML = `<b>Belum tepat.</b><p>Kamu masih punya <b>1 kesempatan lagi</b>. Lihat materi pada bangun datar di tanah sebagai petunjuk.</p><button class="btn green" id="xqNext">Coba lagi</button>`; $('xqNext').onclick = () => { close(); openQuiz(n); }; return; }
+            opts[it.a].classList.add('right'); S.data.tally.wrong++; ex.solved[n.q] = 1; EV.record(wi, n.q, false, 2); S.save(); hud();
+            fb.innerHTML = `<b>Salah lagi. Jawaban yang benar: ${it.o[it.a]}</b><p><b>Cara penyelesaian:</b><br>${exp}</p><button class="btn green" id="xqNext">Lanjut</button>`; $('xqNext').onclick = fin;
+          };
           q.querySelectorAll('.opt').forEach(b => b.onclick = () => {
             const k = +b.dataset.k, ok = k === it.a;
+            if (EV) { evAnswer(b, ok); return; }
             q.querySelectorAll('.opt').forEach(o => { o.disabled = true; if (+o.dataset.k === it.a) o.classList.add('right'); });
             if (!ok) b.classList.add('wrong');
             const fb = $('xqFb'); fb.hidden = false; fb.className = 'xq-fb ' + (ok ? 'ok' : 'bad');
@@ -354,7 +370,16 @@
           });
         }
         function finishWorld(w) {
-          w = w == null ? wi : w; ex.done[w] = 1; WORLDS.forEach((x, i) => { if (x.link === w) ex.done[i] = 1; }); ex.coins += 30; S.addXP(25, true); S.save(); hud();
+          w = w == null ? wi : w;
+          if (EV) {
+            ex.done[w] = 1; ex.coins += 30; S.addXP(25, true); S.save(); hud();
+            if (w >= 2) { EV.finish('selesai'); return; }
+            const nx2 = WORLDS[w + 1];
+            PP.ui.missionComplete({ title: 'Level ' + (w + 1) + ' (' + EV.LV[w] + ') Selesai!', stars: 3, xp: 25, unlock: 'Level ' + (w + 2) + ' · ' + EV.LV[w + 1], extra: '<p class="xp-line">+30 koin bonus</p>', actions: [{ label: 'Lanjut ke Level ' + (w + 2), route: 'jelajah', cls: 'green', id: 'goNext' }] });
+            { const m = PP.$('#modal'), b = m && m.querySelector('[data-go]'); if (b) b.addEventListener('click', () => { ex.w = w + 1; ex.pos = null; S.save(); }, true); }
+            return;
+          }
+          ex.done[w] = 1; WORLDS.forEach((x, i) => { if (x.link === w) ex.done[i] = 1; }); ex.coins += 30; S.addXP(25, true); S.save(); hud();
           const all = WORLDS.every((x, i) => x.hidden || ex.done[i]), nx = WORLDS[w + 1] && !WORLDS[w + 1].hidden ? WORLDS[w + 1] : null;
           if (all) S.award('jelajah', true);
           PP.ui.missionComplete({ title: all ? 'Semua Dunia Selesai!' : 'Misi Dunia Selesai!', stars: 3, xp: 25, unlock: nx ? nx.name : '', extra: '<p class="xp-line">+30 koin bonus</p>',
@@ -372,7 +397,7 @@
           if (window.PPMisi) PPMisi.ev('kasus', { name: sh.title });
           const info = PP.Shapes.info(sh), key = wi + '_' + D.shapes.indexOf(sh), first = !ex.seen[key];
           if (first) { ex.seen[key] = 1; ex.coins += 3; S.save(); hud(); A.sfx('point_now'); floats.push({ x: P.x, y: P.y - PH - 8, t: 0, txt: '+3', col: '#ffe066' }); }
-          PP.ui.modal(info.html + `<p class="small muted">${first ? 'Bentuk baru dipelajari! +3 koin. ' : ''}Bentuk dipelajari di dunia ini: ${Object.keys(ex.seen).filter(x => x.startsWith(wi + '_')).length}/${D.shapes.length}</p><div class="row center"><button class="btn green" data-close>Mengerti</button></div>`);
+          PP.ui.modal(info.html + (EV ? EV.material(wi, D.shapes.indexOf(sh)) : '') + `<p class="small muted">${first ? 'Bentuk baru dipelajari! +3 koin. ' : ''}Bentuk dipelajari di dunia ini: ${Object.keys(ex.seen).filter(x => x.startsWith(wi + '_')).length}/${D.shapes.length}</p><div class="row center"><button class="btn green" data-close>Mengerti</button></div>`);
         }
 
         /* --- menu jeda, dunia, misi, lemari --- */
@@ -391,11 +416,11 @@
           PP.ui.modal(`<h2 class="h-title">Cara Main</h2><ul class="x-how"><li><b>Berjalan:</b> geser joystick (di komputer: tombol panah / WASD).</li><li><b>Lari:</b> tahan tombol LARI (komputer: Shift).</li><li><b>Bertanya:</b> dekati warga bertanda <b>!</b> lalu tekan BICARA (komputer: E / Spasi).</li><li><b>Koin:</b> kumpulkan koin di tanah dan jawab soal dengan benar.</li><li><b>Portal:</b> selesaikan semua warga untuk membuka dunia berikutnya.</li></ul><div class="row center"><button class="btn green" data-close>Mengerti</button></div>`);
         }
         function openWorlds() {
-          PP.ui.modal(`<h2 class="h-title">Peta Dunia</h2><div class="x-worlds">${WORLDS.map((w, i) => { if (w.hidden) return ''; const u = unlocked(i), k = solvedIn(i); return `<button class="x-wcard ${i === wi ? 'cur' : ''}" data-i="${i}" ${u ? '' : 'disabled'}><b>${w.name}</b><span>${u ? (ex.done[i] ? 'Selesai' : 'Terbuka') : 'Terkunci'} · ${k}/${ids(i).length} ${i === 3 ? 'pos' : 'warga'}</span></button>`; }).join('')}</div><div class="row center"><button class="btn" data-close>Tutup</button></div>`);
+          PP.ui.modal(`<h2 class="h-title">Peta Dunia</h2><div class="x-worlds">${WORLDS.map((w, i) => { if (w.hidden || (EV && i > 2)) return ''; const u = unlocked(i), k = solvedIn(i); return `<button class="x-wcard ${i === wi ? 'cur' : ''}" data-i="${i}" ${u ? '' : 'disabled'}><b>${w.name}</b><span>${u ? (ex.done[i] ? 'Selesai' : 'Terbuka') : 'Terkunci'} · ${k}/${ids(i).length} ${i === 3 ? 'pos' : 'warga'}</span></button>`; }).join('')}</div><div class="row center"><button class="btn" data-close>Tutup</button></div>`);
           PP.$$('.x-wcard').forEach(b => b.onclick = () => { const i = +b.dataset.i; PP.ui.close(); if (i === wi) return; ex.w = i; ex.pos = null; S.save(); PP.go('jelajah'); });
         }
         function openMission() {
-          PP.ui.modal(`<h2 class="h-title">Misi</h2><ul class="x-how">${WORLDS.map((w, i) => w.hidden ? '' : `<li><b>${w.name}</b> — ${unlocked(i) ? `jawab ${ids(i).length} pertanyaan ${i === 3 ? 'di enam pos (termasuk selam)' : 'warga'} (${solvedIn(i)}/${ids(i).length})${ex.done[i] ? ' ✔' : ''}` : 'terkunci, selesaikan dunia sebelumnya'}</li>`).join('')}</ul><div class="row center"><button class="btn green" data-close>Tutup</button></div>`);
+          PP.ui.modal(`<h2 class="h-title">Misi</h2><ul class="x-how">${WORLDS.map((w, i) => w.hidden || (EV && i > 2) ? '' : `<li><b>${w.name}</b> — ${unlocked(i) ? `jawab ${ids(i).length} pertanyaan ${i === 3 ? 'di enam pos (termasuk selam)' : 'warga'} (${solvedIn(i)}/${ids(i).length})${ex.done[i] ? ' ✔' : ''}` : 'terkunci, selesaikan dunia sebelumnya'}</li>`).join('')}</ul><div class="row center"><button class="btn green" data-close>Tutup</button></div>`);
         }
         function openWard() {
           const draw = () => {
@@ -577,7 +602,7 @@
         const names = Array.from(new Set(ALL.concat(WORLDS[wi].build.map(b => b[0]), WORLDS[wi].trees, Object.values(PP.AV).reduce((r, v) => r.concat(v.idle, v.walk || []), []), Object.values(PP.AV_GURU || {}).reduce((r, v) => r.concat(v.idle, v.walk || []), []))));
         Promise.all(names.map(n => load(n).then(i => { imgs[n] = i; })).concat(D.kind === 'zipcity' ? [PP.Kota.load()] : D.kind === 'sea' || D.kind === 'under' ? [PP.Laut.load()] : [])).then(() => {
           if (!alive) return;
-          world = buildWorld(wi, imgs); $('xLoad').remove(); if (window.PPBuat) addCustom(PPBuat.approved());
+          world = buildWorld(wi, imgs); $('xLoad').remove(); if (!EV && window.PPBuat) addCustom(PPBuat.approved());
           const solidHit = (x, y) => { for (const q of world.solids) if (x + 8 > q.x0 && x - 8 < q.x1 && y + 2 > q.y0 && y - 8 < q.y1) return true; return false; };
           life = D.kind === 'sea' || D.kind === 'under' ? PP.Laut.create({ D, P, ctx, world, solved: id => !!ex.solved[id] }) : D.kind === 'zipcity' ? PP.Kota.create({ D, P, shadow, label, world, cam: () => ({ x0: camX, y0: camY, x1: camX + cw / Z, y1: camY + ch / Z }) }) : PP.Life.create({ wi, D, solidHit, P, shadow, label, world });
           if (blocked(P.x, P.y)) { P.x = D.spawn[0]; P.y = D.spawn[1]; }
