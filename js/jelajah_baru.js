@@ -64,10 +64,11 @@
     const rec = () => DB[bio.avatar] || DB[list[0]] || { name: '', idle: '' };
     const pic = (cls) => { const r = rec(); return `<img class="px ${cls || ''}" src="${PP.imgSrc(r.idle)}" alt="${esc(r.name)}" draggable="false">`; };
     const TITLE = ['', 'Kenalan Dulu', 'Pilih Tantangan', 'Pilih Peta', 'Siap Berangkat!'];
-    const HINT = ['', 'Datamu tersimpan di perangkat ini dan terisi otomatis lain kali.', 'Semua soal tentang Teorema Pythagoras — pilih yang kamu mau latih.', 'Pilih dunia tempat kamu menjelajah. Peta lain bisa dikunjungi lewat portal.', 'Cek lagi, lalu tekan Mulai!'];
+    const EVM = !!window.PPEval;
+    const HINT = ['', 'Datamu tersimpan di perangkat ini dan terisi otomatis lain kali.', 'Semua soal tentang Teorema Pythagoras — pilih yang kamu mau latih.', 'Pilih dunia tempat kamu menjelajah. Peta lain bisa dikunjungi lewat portal.', EVM ? 'Waktu 10 menit mulai berjalan saat kamu menekan Mulai. Semangat!' : 'Cek lagi, lalu tekan Mulai!'];
 
     host.classList.add('js-on', 'jb-host');
-    const dots = () => `<ol class="jb-dots" aria-label="Langkah">${['Kenalan', 'Tantangan', 'Peta', 'Berangkat'].map((t, i) => `<li class="${step > i + 1 ? 'done' : step === i + 1 ? 'on' : ''}"><span>${step > i + 1 ? '✓' : i + 1}</span><em>${t}</em></li>`).join('<i class="jb-line"></i>')}</ol>`;
+    const dots = () => `<ol class="jb-dots" aria-label="Langkah">${(EVM ? [[1, 'Kenalan'], [4, 'Berangkat']] : [[1, 'Kenalan'], [2, 'Tantangan'], [3, 'Peta'], [4, 'Berangkat']]).map(([n, t], i) => `<li class="${step > n ? 'done' : step === n ? 'on' : ''}"><span>${step > n ? '✓' : i + 1}</span><em>${t}</em></li>`).join('<i class="jb-line"></i>')}</ol>`;
     const panel = (cls, title, body) => `<section class="jb-panel ${cls}"><i class="jb-k k1"></i><i class="jb-k k2"></i><i class="jb-k k3"></i><i class="jb-k k4"></i><h3>${title}</h3><div class="jb-pbody">${body}</div></section>`;
     const sw = (grp, val, cur, ico, name, sub) => `<button type="button" class="jb-sw ${cur === val ? 'on' : ''}" data-g="${grp}" data-v="${esc(val)}" role="radio" aria-checked="${cur === val}"><span class="jb-ring">${ico}<b class="jb-ck">✓</b></span><strong>${name}</strong><small>${sub}</small></button>`;
 
@@ -144,8 +145,8 @@
     function s4() {
       const total = PP.xIds ? PP.xIds().length : 0;
       const left = panel('jb-l', '🙋 Kamu', `<p class="jb-big">${esc(bio.name.trim())}</p><p class="jb-sub">${isG ? 'Guru' : 'Kelas ' + esc(kName(bio.kelas))}</p>`);
-      const right = panel('jb-r', '🎯 Tantangan', `<div class="jb-sum"><span class="jb-mini">${(MT.find(x => x[0] === cfg.materi) || MT[0])[2]}</span><b>${esc(mtName(cfg.materi))}</b></div><div class="jb-sum"><span class="jb-mini">${(LV.find(x => x[0] === cfg.lv) || LV[0])[2]}</span><b>Tingkat ${esc(lvName(cfg.lv))}</b></div><div class="jb-sum"><span class="jb-mini jb-mini-img"><img src="${mapImg(mapOf(cfg.map))}" alt="" draggable="false"></span><b>${esc(mapOf(cfg.map).n)}</b></div>`);
-      const mid = `<section class="jb-mid"><div class="jb-hero go" id="jbHero">${pic('jb-hero-img')}</div><div class="jb-nametag"><b>${esc(bio.name.trim())}</b><small>${total} warga menunggu soalmu!</small></div><button class="jb-go" id="jbGo" type="button"><span>▶</span> Mulai Petualangan</button></section>`;
+      const right = EVM ? panel('jb-r', '🎯 Evaluasi', `<div class="jb-sum"><span class="jb-mini">⭐</span><b>3 level: Mudah · Sedang · Sulit</b></div><div class="jb-sum"><span class="jb-mini">📝</span><b>5 soal tiap level</b></div><div class="jb-sum"><span class="jb-mini">⏱</span><b>Waktu 10 menit</b></div>`) : panel('jb-r', '🎯 Tantangan', `<div class="jb-sum"><span class="jb-mini">${(MT.find(x => x[0] === cfg.materi) || MT[0])[2]}</span><b>${esc(mtName(cfg.materi))}</b></div><div class="jb-sum"><span class="jb-mini">${(LV.find(x => x[0] === cfg.lv) || LV[0])[2]}</span><b>Tingkat ${esc(lvName(cfg.lv))}</b></div><div class="jb-sum"><span class="jb-mini jb-mini-img"><img src="${mapImg(mapOf(cfg.map))}" alt="" draggable="false"></span><b>${esc(mapOf(cfg.map).n)}</b></div>`);
+      const mid = `<section class="jb-mid"><div class="jb-hero go" id="jbHero">${pic('jb-hero-img')}</div><div class="jb-nametag"><b>${esc(bio.name.trim())}</b><small>${EVM ? '15 soal menunggumu!' : total + ' warga menunggu soalmu!'}</small></div><button class="jb-go" id="jbGo" type="button"><span>▶</span> Mulai Petualangan</button></section>`;
       return left + mid + right;
     }
     function w4() { host.querySelector('#jbGo').onclick = go; setTimeout(() => { const g = host.querySelector('#jbGo'); g && g.focus({ preventScroll: true }); }, 300); }
@@ -156,6 +157,7 @@
     }
     function go() {
       if (!bioOk()) { step = 1; draw(); return; }
+      if (EVM) { d.jelajahCfg = { src: 'eval', materi: 'all', lv: 'all', map: 0, topic: 'all', batch: 'all', n: 15 }; S().save(); PPEval.start(); sfx('mulai'); confetti(); host.classList.add('js-iris'); setTimeout(() => { host.classList.remove('jb-host'); start(); }, reduce() ? 0 : 520); return; }
       d.jelajahCfg = { src: 'pyth', materi: cfg.materi, lv: cfg.lv, map: cfg.map, topic: 'all', batch: 'all', n: 10 };
       d.explore = d.explore || { w: 0, pos: null, coins: 0, solved: {}, taken: {}, done: {}, owned: {}, equip: {}, seen: {} };
       if (d.explore.w !== cfg.map) { d.explore.w = cfg.map; d.explore.pos = null; }   // mulai di peta pilihan
@@ -176,9 +178,9 @@
           ${quick ? '<button class="jb-btn ghost" id="jbQuick" type="button">⚡ Langsung mulai</button>' : ''}
           ${step < 4 ? '<button class="jb-btn main" id="jbNextBtn" type="button">Lanjut ▶</button>' : ''}</div></footer></div>`;
       host.querySelector('#jbX').onclick = () => PP.go('menu');
-      const bk = host.querySelector('#jbBack'); if (bk) bk.onclick = () => { sfx('klik'); step--; dir = -1; draw(); };
+      const bk = host.querySelector('#jbBack'); if (bk) bk.onclick = () => { sfx('klik'); step = EVM && step === 4 ? 1 : step - 1; dir = -1; draw(); };
       const q = host.querySelector('#jbQuick'); if (q) q.onclick = () => { if (next1()) go(); };
-      const nx = host.querySelector('#jbNextBtn'); if (nx) nx.onclick = () => { if (step === 1 && !next1()) return; sfx('klik'); step++; dir = 1; draw(); };
+      const nx = host.querySelector('#jbNextBtn'); if (nx) nx.onclick = () => { if (step === 1 && !next1()) return; sfx('klik'); step = EVM && step === 1 ? 4 : step + 1; dir = 1; draw(); };
       (step === 1 ? w1 : step === 2 ? w2 : step === 3 ? w3 : w4)();
       const n = host.querySelector('#jbN'); if (n) n.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); nx && nx.click(); } });
     }
