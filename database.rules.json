@@ -551,6 +551,30 @@
               ".write": "$room.matches(/^[A-Z0-9]{3,10}$/) && $kelas.matches(/^[7-9][A-J]$/)",
               ".validate": "newData.hasChildren() || newData.val() === null"
             }
+          },
+          "rotasi_foto": {
+            "$kelas": {
+              ".write": "$room.matches(/^[A-Z0-9]{3,10}$/) && $kelas.matches(/^[7-9][A-J]$/)",
+              "$g": {
+                "$p": {
+                  "$h": {
+                    ".validate": "newData.hasChildren(['s','t']) || newData.val() === null",
+                    "s": {
+                      ".validate": "newData.isString() && newData.val().length <= 150000"
+                    },
+                    "t": {
+                      ".validate": "newData.isNumber()"
+                    },
+                    "n": {
+                      ".validate": "newData.isString() && newData.val().length <= 60"
+                    },
+                    "$o": {
+                      ".validate": false
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       },
