@@ -24,45 +24,64 @@
     'Luar biasa, Puzzle 5 sudah benar. Kamu baru saja menyusun rumus untuk mencari sisi miring, sisi tegak, dan sisi alas. Mencari sisi miring memakai penjumlahan, karena c kuadrat adalah gabungan a kuadrat dan b kuadrat. Mencari sisi tegak atau alas memakai pengurangan, karena kita mengambil salah satu bagian dari c kuadrat. Tujuannya agar kamu siap memakai rumus ini pada soal nyata, seperti panjang tangga, tinggi layang-layang, dan jarak diagonal.'
   ];
 
-  /* ---------------- pembanding gambar ---------------- */
+  /* ---------------- pembanding gambar ----------------
+     Hanya bagian PUZZLE pada foto acuan yang dibandingkan (latar transparan, tepi, atau kertas putih diabaikan),
+     sehingga meja atau lantai tempat siswa memotret tidak berpengaruh. */
   const cnv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-  function square(src, n) {                      // seluruh gambar dimuat utuh ke kotak n x n (sisa diisi abu-abu), kecilkan bertahap supaya halus
+  const N = 64, M = 32;
+  function pixels(src, n) {                      // seluruh gambar dimuat utuh ke kotak n x n (sisa transparan); alpha dipertahankan
     const w = src.videoWidth || src.naturalWidth || src.width, h = src.videoHeight || src.naturalHeight || src.height, sc = Math.min(1, 512 / Math.max(w, h));
     let cur = cnv(Math.max(2, Math.round(w * sc)), Math.max(2, Math.round(h * sc))); cur.getContext('2d').drawImage(src, 0, 0, cur.width, cur.height);
     while (cur.width > n * 2 || cur.height > n * 2) { const nx = cnv(Math.max(n, cur.width >> 1), Math.max(n, cur.height >> 1)), g = nx.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(cur, 0, 0, nx.width, nx.height); cur = nx; }
     const o = cnv(n, n), g2 = o.getContext('2d'); g2.imageSmoothingQuality = 'high';
-    { const t = cnv(1, 1), tg = t.getContext('2d'); tg.drawImage(cur, 0, 0, 1, 1); const m = tg.getImageData(0, 0, 1, 1).data; g2.fillStyle = 'rgb(' + m[0] + ',' + m[1] + ',' + m[2] + ')'; g2.fillRect(0, 0, n, n); }
-    const f = Math.min(n / cur.width, n / cur.height), dw = Math.max(1, Math.round(cur.width * f)), dh = Math.max(1, Math.round(cur.height * f));
-    g2.drawImage(cur, Math.floor((n - dw) / 2), Math.floor((n - dh) / 2), dw, dh);
-    return g2.getImageData(0, 0, n, n).data;
+    const f = Math.min(n / cur.width, n / cur.height), dw = Math.max(1, Math.round(cur.width * f)), dh = Math.max(1, Math.round(cur.height * f)), ox = Math.floor((n - dw) / 2), oy = Math.floor((n - dh) / 2);
+    g2.drawImage(cur, ox, oy, dw, dh);
+    const d = g2.getImageData(0, 0, n, n).data; let cut = false;
+    for (let y = oy + 1; y < oy + dh - 1 && !cut; y++) for (let x = ox + 1; x < ox + dw - 1; x++) if (d[(y * n + x) * 4 + 3] < 200) { cut = true; break; }
+    return { d, cut };
   }
-  const N = 64, M = 32;
-  function feat(src) {
-    const d = square(src, N), gray = new Float32Array(N * N), col = new Float32Array(M * M * 3);
-    for (let i = 0; i < N * N; i++) gray[i] = .299 * d[i * 4] + .587 * d[i * 4 + 1] + .114 * d[i * 4 + 2];
-    for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) for (let c = 0; c < 3; c++) {
-      let s = 0; for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) s += d[((y * 2 + dy) * N + x * 2 + dx) * 4 + c]; col[(y * M + x) * 3 + c] = s / 4;
+  const MASKD = (() => { const m = new Uint8Array(M * M), c0 = (M - 1) / 2; for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) m[y * M + x] = Math.hypot(x - c0, y - c0) <= M * .5 * .98 ? 1 : 0; return m; })();
+  const cdf = vals => { const a = Float32Array.from(vals).sort(); return v => { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] < v) lo = m + 1; else hi = m; } let lo2 = lo, hi2 = a.length; while (lo2 < hi2) { const m = (lo2 + hi2) >> 1; if (a[m] <= v) lo2 = m + 1; else hi2 = m; } return a.length ? ((lo + lo2) / 2) / a.length : .5; }; };
+  const zr = p => (p - .5) / .2887;               // peringkat (0..1) -> skala baku
+  function rankZ(raw, sel) {                      // tiap kanal diganti peringkatnya di antara sel terpilih: kebal terang gelap, kontras, warna lampu
+    const o = new Float32Array(raw.length);
+    for (let c = 0; c < 3; c++) { const vals = []; for (let i = 0; i < M * M; i++) if (sel[i]) vals.push(raw[i * 3 + c]); const F = cdf(vals); for (let i = 0; i < M * M; i++) o[i * 3 + c] = zr(F(raw[i * 3 + c])); }
+    return o;
+  }
+  function feat(src, opt) {
+    opt = opt || {}; const P = pixels(src, N), d = P.d, al = new Float32Array(N * N), lum = new Float32Array(N * N);
+    let mr = 0, mg = 0, mb = 0, mn = 0;
+    for (let i = 0; i < N * N; i++) { al[i] = d[i * 4 + 3] / 255; if (al[i] > .5) { mr += d[i * 4]; mg += d[i * 4 + 1]; mb += d[i * 4 + 2]; mn++; } }
+    if (mn) { mr /= mn; mg /= mn; mb /= mn; } else { mr = mg = mb = 128; }
+    for (let i = 0; i < N * N; i++) { if (al[i] <= .5) { d[i * 4] = mr; d[i * 4 + 1] = mg; d[i * 4 + 2] = mb; } lum[i] = .299 * d[i * 4] + .587 * d[i * 4 + 1] + .114 * d[i * 4 + 2]; }
+    const raw = new Float32Array(M * M * 3), ok = new Uint8Array(M * M);
+    for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) {
+      let a = 0; for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) { const k = (y * 2 + dy) * N + x * 2 + dx; a += al[k]; for (let c = 0; c < 3; c++) raw[(y * M + x) * 3 + c] += d[k * 4 + c] / 4; }
+      ok[y * M + x] = a / 4 >= .99 ? 1 : 0;
     }
-    /* tiap kanal warna diganti peringkatnya (0..1): kebal terhadap terang gelap, kontras, dan warna lampu */
-    for (let c = 0; c < 3; c++) {
-      const ch = new Float32Array(M * M); for (let i = 0; i < M * M; i++) ch[i] = col[i * 3 + c];
-      const idx = Array.from(ch.keys()).sort((a, b) => ch[a] - ch[b]), rk = new Float32Array(M * M);
-      for (let r = 0; r < idx.length;) { let e = r; while (e + 1 < idx.length && ch[idx[e + 1]] === ch[idx[r]]) e++; const v = (r + e) / 2 / (idx.length - 1); for (let q = r; q <= e; q++) rk[idx[q]] = v; r = e + 1; }
-      let m = 0; for (let i = 0; i < M * M; i++) m += rk[i]; m /= M * M; let v2 = 0; for (let i = 0; i < M * M; i++) v2 += (rk[i] - m) * (rk[i] - m); const sd = Math.sqrt(v2 / (M * M)) || 1;
-      for (let i = 0; i < M * M; i++) col[i * 3 + c] = (rk[i] - m) / sd;
+    let mask = ok.slice();
+    if (opt.ref) {
+      if (!P.cut) for (let i = 0; i < M * M; i++) mask[i] = mask[i] && MASKD[i] ? 1 : 0;
+      if (opt.pp) {                                  // kertas putih diabaikan: hanya sel yang berisi pecahan, garis, atau warna
+        const ls = []; for (let i = 0; i < N * N; i++) if (al[i] > .5) ls.push(lum[i]); ls.sort((x, y) => x - y); const level = ls[Math.floor(ls.length * .8)] || 200;
+        const ink = new Uint8Array(M * M);
+        for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) { let h = 0; for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) { const k = (y * 2 + dy) * N + x * 2 + dx, mx = Math.max(d[k * 4], d[k * 4 + 1], d[k * 4 + 2]), mi = Math.min(d[k * 4], d[k * 4 + 1], d[k * 4 + 2]); if (lum[k] < .82 * level || mx - mi > .06 * level) h = 1; } ink[y * M + x] = h; }
+        const di = new Uint8Array(M * M); for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) { let h = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const yy = y + dy, xx = x + dx; if (yy >= 0 && xx >= 0 && yy < M && xx < M && ink[yy * M + xx]) h = 1; } di[y * M + x] = h; }
+        for (let i = 0; i < M * M; i++) mask[i] = mask[i] && di[i] ? 1 : 0;
+      }
+      if (P.cut) for (let it = 0; it < (opt.er == null ? 3 : opt.er); it++) { const m2 = mask.slice(); for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) if (mask[y * M + x]) { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const yy = y + dy, xx = x + dx; if (yy < 0 || xx < 0 || yy >= M || xx >= M || !mask[yy * M + xx]) m2[y * M + x] = 0; } } mask = m2; }   // kikis sel dari tepi potongan
     }
-    const bl = new Float32Array(N * N);      // blur 3x3 lalu sobel
-    for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) { let s = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) s += gray[(y + dy) * N + x + dx]; bl[y * N + x] = s / 9; }
-    const ed = new Float32Array(N * N);
+    let nMask = 0; for (let i = 0; i < M * M; i++) nMask += mask[i];
+    const col = rankZ(raw, opt.ref ? mask : ok);
+    const gray = new Float32Array(N * N), bl = new Float32Array(N * N), ed = new Float32Array(N * N); for (let i = 0; i < N * N; i++) gray[i] = lum[i];
+    for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) { let sm = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) sm += gray[(y + dy) * N + x + dx]; bl[y * N + x] = sm / 9; }
     for (let y = 2; y < N - 2; y++) for (let x = 2; x < N - 2; x++) {
       const gx = bl[(y - 1) * N + x + 1] + 2 * bl[y * N + x + 1] + bl[(y + 1) * N + x + 1] - bl[(y - 1) * N + x - 1] - 2 * bl[y * N + x - 1] - bl[(y + 1) * N + x - 1];
       const gy = bl[(y + 1) * N + x - 1] + 2 * bl[(y + 1) * N + x] + bl[(y + 1) * N + x + 1] - bl[(y - 1) * N + x - 1] - 2 * bl[(y - 1) * N + x] - bl[(y - 1) * N + x + 1];
       ed[y * N + x] = Math.min(60, Math.sqrt(gx * gx + gy * gy));
     }
-    const eb = new Float32Array(M * M);      // peta tepi 32x32 (jumlah tiap blok 2x2) supaya tidak terlalu sensitif geseran kecil
-    for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) eb[y * M + x] = ed[(y * 2) * N + x * 2] + ed[(y * 2) * N + x * 2 + 1] + ed[(y * 2 + 1) * N + x * 2] + ed[(y * 2 + 1) * N + x * 2 + 1];
-    let me = 0; for (let i = 0; i < eb.length; i++) me += eb[i]; me = me / eb.length || 1; for (let i = 0; i < eb.length; i++) eb[i] /= me;
-    return { col, ed: eb };
+    const eb = new Float32Array(M * M); for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) eb[y * M + x] = ed[(y * 2) * N + x * 2] + ed[(y * 2) * N + x * 2 + 1] + ed[(y * 2 + 1) * N + x * 2] + ed[(y * 2 + 1) * N + x * 2 + 1];
+    return { col, ed: eb, raw, ok, okF: Float32Array.from(ok), mask, nMask };
   }
   const xform = (a, ch, ang, f) => {              // putar sebesar ang (radian) dan perbesar f kali, di sekitar pusat (interpolasi halus)
     if (!ang && f === 1) return a; const o = new Float32Array(a.length), c0 = (M - 1) / 2, cs = Math.cos(ang), sn = Math.sin(ang);
@@ -73,55 +92,60 @@
     }
     return o;
   };
-  const MASK = (() => { const m = new Uint8Array(M * M), c0 = (M - 1) / 2; for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) m[y * M + x] = Math.hypot(x - c0, y - c0) <= M * .5 * .98 ? 1 : 0; return m; })();
-  function ncc(A, B, ch, dx, dy) {
-    let sa = 0, sb = 0, n = 0; const x0 = Math.max(0, dx), x1 = Math.min(M, M + dx), y0 = Math.max(0, dy), y1 = Math.min(M, M + dy);
-    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (MASK[y * M + x]) for (let c = 0; c < ch; c++) { sa += A[(y * M + x) * ch + c]; sb += B[((y - dy) * M + x - dx) * ch + c]; n++; }
-    if (n < M * M * ch * .4) return -1; const ma = sa / n, mb = sb / n; let ab = 0, aa = 0, bb = 0;
-    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (MASK[y * M + x]) for (let c = 0; c < ch; c++) { const p = A[(y * M + x) * ch + c] - ma, q = B[((y - dy) * M + x - dx) * ch + c] - mb; ab += p * q; aa += p * p; bb += q * q; }
+  function ncc(A, B, ch, dx, dy, mask, nMask) {    // korelasi hanya pada sel puzzle acuan (mask)
+    let sa = 0, sb = 0, n = 0;
+    for (let y = 0; y < M; y++) { const yy = y - dy; if (yy < 0 || yy >= M) continue; for (let x = 0; x < M; x++) { const xx = x - dx; if (xx < 0 || xx >= M || !mask[y * M + x]) continue; for (let c = 0; c < ch; c++) { sa += A[(y * M + x) * ch + c]; sb += B[(yy * M + xx) * ch + c]; n++; } } }
+    if (n < nMask * ch * .5) return -1; const ma = sa / n, mb = sb / n; let ab = 0, aa = 0, bb = 0;
+    for (let y = 0; y < M; y++) { const yy = y - dy; if (yy < 0 || yy >= M) continue; for (let x = 0; x < M; x++) { const xx = x - dx; if (xx < 0 || xx >= M || !mask[y * M + x]) continue; for (let c = 0; c < ch; c++) { const p = A[(y * M + x) * ch + c] - ma, q = B[(yy * M + xx) * ch + c] - mb; ab += p * q; aa += p * p; bb += q * q; } } }
     return aa > 1e-6 && bb > 1e-6 ? ab / Math.sqrt(aa * bb) : 0;
   }
-  /* Pecahan yang tertukar, terputar, atau hilang membuat sebagian blok gambar berbeda jelas. Yang dihitung adalah
-     persentase blok (dari 64) yang berbeda, bukan rata-rata seluruh gambar, supaya kesalahan kecil tetap terdeteksi. */
-  const BLK_T = 0.5;
-  function blockFrac(A, c2, dx, dy) {
-    const BS = 4, nb = M / BS; let bad = 0, tot = 0;
-    for (let by = 0; by < nb; by++) for (let bx = 0; bx < nb; bx++) {
-      let best = 9, cnt = 0;                       // toleransi geser 1 sel supaya garis batas yang sedikit meleset tidak dihitung salah
-      for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {
-        let dc = 0, n = 0;
-        for (let y = by * BS; y < (by + 1) * BS; y++) for (let x = bx * BS; x < (bx + 1) * BS; x++) {
-          const sx = x - dx + ox, sy = y - dy + oy; if (sx < 0 || sy < 0 || sx >= M || sy >= M || !MASK[y * M + x]) continue; n++;
-          for (let c = 0; c < 3; c++) dc += Math.abs(A.col[(y * M + x) * 3 + c] - c2[(sy * M + sx) * 3 + c]);
-        }
-        if (n >= BS * BS * .5) { cnt = n; const v = dc / n / 3; if (v < best) best = v; }
-      }
-      if (cnt) { tot++; if (best > BLK_T) bad++; }
-    }
-    return tot ? bad / tot : 1;
-  }
-  const FS0 = 0.12;                               // fraksi blok berbeda yang sudah dianggap nol kemiripan (disetel per puzzle)
+  const BLK_T = 0.5, FS0 = 0.12;                  // BLK_T: selisih blok dianggap berbeda; FS0: fraksi blok berbeda yang dianggap nol kemiripan (disetel per puzzle)
   const toScore = (o, fs) => Math.max(0, Math.min(1, o.g * (1 - o.frac / (fs || FS0))));
-  function compare(fa, fb) {                      // fa = acuan, fb = foto siswa; hasil {g: kemiripan global, frac: blok berbeda, deg}
+  function compare(fa, fb) {                      // fa = acuan, fb = foto siswa; hasil {g: kemiripan, frac: blok puzzle yang berbeda, deg}
     let best = -1, bp = null;
-    const tryAng = (deg, zs) => {
+    const tryAng = (deg, zs, sx0, sy0, rng, st) => {
       const ang = deg * Math.PI / 180;
       for (const f of zs) {
         const c2 = xform(fb.col, 3, ang, f), e2 = xform(fb.ed, 1, ang, f);
-        for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
-          const sc = .5 * ncc(fa.col, c2, 3, dx, dy) + .5 * ncc(fa.ed, e2, 1, dx, dy); if (sc > best) { best = sc; bp = { c2, dx, dy, deg, f }; }
+        for (let dy = sy0 - rng; dy <= sy0 + rng; dy += st) for (let dx = sx0 - rng; dx <= sx0 + rng; dx += st) {
+          if (Math.abs(dx) > 5 || Math.abs(dy) > 5) continue;
+          const sc = .5 * ncc(fa.col, c2, 3, dx, dy, fa.mask, fa.nMask) + .5 * ncc(fa.ed, e2, 1, dx, dy, fa.mask, fa.nMask); if (sc > best) { best = sc; bp = { dx, dy, deg, f, e2 }; }
         }
       }
     };
-    for (let deg = 0; deg < 360; deg += 10) tryAng(deg, [0.9, 1, 1.1]);        // cari sudut putar kasar (foto boleh diputar)
-    const b0 = bp.deg, f0 = bp.f; for (let d2 = -8; d2 <= 8; d2 += 2) if (d2) tryAng((b0 + d2 + 360) % 360, [f0 * .95, f0, f0 * 1.05]);   // haluskan
-    return { g: Math.max(0, best), frac: blockFrac(fa, bp.c2, bp.dx, bp.dy), deg: bp.deg };
+    for (let deg = 0; deg < 360; deg += 15) tryAng(deg, [0.7, 0.8, 0.9, 1, 1.12, 1.25], 0, 0, 4, 2);        // kasar: sudut putar, ukuran, dan geser (foto boleh miring, lebih jauh atau dekat)
+    { const b0 = bp.deg, f0 = bp.f, x0 = bp.dx, y0 = bp.dy; for (let d2 = -10; d2 <= 10; d2 += 2.5) tryAng((b0 + d2 + 360) % 360, [f0 * .94, f0, f0 * 1.06], x0, y0, 2, 1); }   // halus
+    /* tahap 2: setelah sejajar, peringkat warna dihitung ulang HANYA pada sel puzzle, jadi lantai/meja tidak ikut */
+    const ang = bp.deg * Math.PI / 180, rawT = xform(fb.raw, 3, ang, bp.f), okT = xform(fb.okF, 1, ang, bp.f), dx = bp.dx, dy = bp.dy;
+    const sh = new Float32Array(M * M * 3), val = new Uint8Array(M * M), used = new Uint8Array(M * M); let nu = 0;
+    for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) { const xx = x - dx, yy = y - dy; if (xx < 0 || yy < 0 || xx >= M || yy >= M || okT[yy * M + xx] < .99) continue; val[y * M + x] = 1; for (let c = 0; c < 3; c++) sh[(y * M + x) * 3 + c] = rawT[(yy * M + xx) * 3 + c]; if (fa.mask[y * M + x]) { used[y * M + x] = 1; nu++; } }
+    if (nu < fa.nMask * .5) return { g: 0, frac: 1, deg: bp.deg };
+    const A2 = new Float32Array(M * M * 3), B2 = new Float32Array(M * M * 3);
+    for (let c = 0; c < 3; c++) {
+      const va = [], vb = []; for (let i = 0; i < M * M; i++) if (used[i]) { va.push(fa.raw[i * 3 + c]); vb.push(sh[i * 3 + c]); } const Fa = cdf(va), Fb = cdf(vb);
+      for (let i = 0; i < M * M; i++) { A2[i * 3 + c] = zr(Fa(fa.raw[i * 3 + c])); if (val[i]) B2[i * 3 + c] = zr(Fb(sh[i * 3 + c])); }
+    }
+    let g2 = 0; for (let c = 0; c < 3; c++) { let sa = 0, sb = 0, n = 0; for (let i = 0; i < M * M; i++) if (used[i]) { sa += A2[i * 3 + c]; sb += B2[i * 3 + c]; n++; } const ma = sa / n, mb = sb / n; let ab = 0, aa = 0, bb = 0; for (let i = 0; i < M * M; i++) if (used[i]) { const p = A2[i * 3 + c] - ma, q = B2[i * 3 + c] - mb; ab += p * q; aa += p * p; bb += q * q; } g2 += aa > 1e-6 && bb > 1e-6 ? ab / Math.sqrt(aa * bb) : 0; }
+    g2 /= 3; const ge = ncc(fa.ed, bp.e2, 1, dx, dy, fa.mask, fa.nMask), g = Math.max(0, .5 * g2 + .5 * Math.max(0, ge));
+    /* blok 4x4 sel: berapa persen blok puzzle yang jelas berbeda (toleransi geser 1 sel) */
+    const BS = 4, nb = M / BS; let bad = 0, tot = 0;
+    for (let by = 0; by < nb; by++) for (let bx = 0; bx < nb; bx++) {
+      let cnt = 0; for (let y = by * BS; y < (by + 1) * BS; y++) for (let x = bx * BS; x < (bx + 1) * BS; x++) cnt += used[y * M + x];
+      if (cnt < BS * BS * .5) continue; let bst = 9;
+      for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {
+        let dc = 0, n = 0;
+        for (let y = by * BS; y < (by + 1) * BS; y++) for (let x = bx * BS; x < (bx + 1) * BS; x++) { if (!used[y * M + x]) continue; const sx = x + ox, sy = y + oy; if (sx < 0 || sy < 0 || sx >= M || sy >= M || !val[sy * M + sx]) continue; n++; for (let c = 0; c < 3; c++) dc += Math.abs(A2[(y * M + x) * 3 + c] - B2[(sy * M + sx) * 3 + c]); }
+        if (n >= cnt * .5) { const v = dc / n / 3; if (v < bst) bst = v; }
+      }
+      tot++; if (bst > BLK_T) bad++;
+    }
+    return { g, frac: tot ? bad / tot : 1, deg: bp.deg };
   }
 
   /* ---------------- data acuan ---------------- */
-  /* Foto acuan bawaan P1-P3 (dari guru). Batas lulus disetel lebih longgar dari hasil uji sintetis. Puzzle 4 (lembar cetak penuh) tidak dipakai: terlalu mudah goyah, jadi tetap ceklis manual. */
-  const DEF_TOL = [{ tol: .6, fs: FS0 }, { tol: .6, fs: FS0 }, { tol: .4, fs: .15 }];
-  const defaults = () => { for (let i = 0; i < DEF_TOL.length; i++) if (!refs[i]) refs[i] = { i: 'img/puzzle_acuan/p' + (i + 1) + '.jpg', t: 1, d: 1, tol: DEF_TOL[i].tol, fs: DEF_TOL[i].fs }; };
+  /* Foto acuan bawaan P1-P4 (dari guru). P3 sudah tanpa latar (transparan). P4 = lembar kertas: kertas putih diabaikan (pp), batas lulus longgar ("minimal mirip"). */
+  const DEF = [{ u: 'p1.jpg', tol: .5, fs: .2 }, { u: 'p2.jpg', tol: .55, fs: .15 }, { u: 'p3.webp', tol: .4, fs: .3 }, { u: 'p4.jpg', tol: .3, fs: .45, pp: 1 }];
+  const defaults = () => { for (let i = 0; i < DEF.length; i++) if (!refs[i]) refs[i] = { i: 'img/puzzle_acuan/' + DEF[i].u, t: 1, d: 1, tol: DEF[i].tol, fs: DEF[i].fs, pp: DEF[i].pp || 0 }; };
   async function load(force) {
     if (loaded && !force) return refs; if (loading && !force) return loading;
     loading = (async () => {
@@ -134,7 +158,7 @@
   }
   const featCache = {};
   const imgOf = url => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
-  const refFeat = async i => { const r = refs[i]; if (!r) return null; if (featCache[i] && featCache[i].t === r.t) return featCache[i].f; const f = feat(await imgOf(r.i)); featCache[i] = { t: r.t, f }; return f; };
+  const refFeat = async i => { const r = refs[i]; if (!r) return null; const key = r.t + '|' + (r.pp ? 1 : 0) + '|' + r.i.length; if (featCache[i] && featCache[i].t === key) return featCache[i].f; const f = feat(await imgOf(r.i), { ref: true, pp: !!r.pp }); featCache[i] = { t: key, f }; return f; };
   async function test(i, imgEl) { const fa = await refFeat(i); if (!fa) return null; const o = compare(fa, feat(imgEl)), s = toScore(o, refs[i].fs); return { s, ok: s >= tolOf(i), need: tolOf(i) }; }
   async function fileToSmall(file, max, q) {
     const url = URL.createObjectURL(file); try { const im = await imgOf(url); const sc = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)); const c = cnv(Math.round(im.naturalWidth * sc), Math.round(im.naturalHeight * sc)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); } finally { URL.revokeObjectURL(url); }
@@ -144,17 +168,17 @@
   /* ---------------- penyetelan otomatis per puzzle ----------------
      Dari foto acuan dibuat variasi BENAR (putar, gelap, bergeser, lampu kuning) dan variasi SALAH (potongan tertukar atau hilang).
      Batas lulus diletakkan di antara keduanya. Bila keduanya terlalu dekat, foto acuan ditandai "lemah". */
-  function calibrate(im) {
+  function calibrate(im, pp) {
     const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, sc0 = Math.min(1, 320 / Math.max(w, h)), W = Math.round(w * sc0), H = Math.round(h * sc0);
     const base = cnv(W, H); base.getContext('2d').drawImage(im, 0, 0, W, H);
     const mean = (() => { const t = cnv(1, 1), g = t.getContext('2d'); g.drawImage(base, 0, 0, 1, 1); const m = g.getImageData(0, 0, 1, 1).data; return 'rgb(' + m[0] + ',' + m[1] + ',' + m[2] + ')'; })();
-    const tf = o => { const c = cnv(W, H), g = c.getContext('2d'); g.fillStyle = mean; g.fillRect(0, 0, W, H); g.save(); g.translate(W / 2 + (o.dx || 0) * W, H / 2 + (o.dy || 0) * H); g.rotate((o.rot || 0) * Math.PI / 180); g.scale(o.sc || 1, o.sc || 1); g.drawImage(base, -W / 2, -H / 2); g.restore();
+    const tf = o => { const c = cnv(W, H), g = c.getContext('2d'); g.fillStyle = '#8d867a'; g.fillRect(0, 0, W, H); g.save(); g.translate(W / 2 + (o.dx || 0) * W, H / 2 + (o.dy || 0) * H); g.rotate((o.rot || 0) * Math.PI / 180); g.scale(o.sc || 1, o.sc || 1); g.drawImage(base, -W / 2, -H / 2); g.restore();
       if (o.br) { g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgb(' + o.br + ',' + o.br + ',' + o.br + ')'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
       if (o.warm) { g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgb(255,232,195)'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
       if (o.noise) { const d = g.getImageData(0, 0, W, H); for (let i = 0; i < d.data.length; i += 4) { const n = (Math.random() - .5) * o.noise; d.data[i] += n; d.data[i + 1] += n; d.data[i + 2] += n; } g.putImageData(d, 0, 0); }
       return c; };
     const blank = r => { const c = tf({}), g = c.getContext('2d'); g.fillStyle = '#ecece4'; g.fillRect(r[0] * W, r[1] * H, r[2] * W, r[3] * H); return c; };
-    const fa = feat(im), raw = c => compare(fa, feat(c));
+    const fa = feat(im, { ref: true, pp: !!pp }), raw = c => compare(fa, feat(c));
     const R = [tf({ rot: 12 }), tf({ rot: -12, dx: .02 }), tf({ br: 150, noise: 18 }), tf({ warm: 1, br: 210 }), tf({ dx: .03, dy: -.02, sc: .96 }), tf({ rot: 8, br: 170, noise: 20, dx: .02, sc: .97 })].map(raw);
     const Wr = [blank([.25, .25, .5, .5]), blank([.15, .55, .7, .3]), blank([.15, .15, .7, .3])].map(raw);    // pecahan hilang = jelas salah
     const fs = Math.max(FS0, Math.min(.5, Math.max.apply(0, R.map(o => o.frac)) * 2));
@@ -258,7 +282,7 @@
     card.addEventListener('click', e => {
       const b = e.target.closest('[data-pzs]'); if (!b) return; const a = b.dataset.pzs, i = +b.dataset.i;
       if (a === 'up') card.querySelector('[data-pzsf="' + i + '"]').click();
-      if (a === 'del') { delete refs[i]; delete featCache[i]; C().del(REF + '/p' + i); defaults(); persist(); draw('Foto acuan dihapus' + (i < DEF_TOL.length ? ' (kembali ke foto bawaan).' : '.')); }
+      if (a === 'del') { delete refs[i]; delete featCache[i]; C().del(REF + '/p' + i); defaults(); persist(); draw('Foto acuan dihapus' + (i < DEF.length ? ' (kembali ke foto bawaan).' : '.')); }
       if (a === 'say') speak(AUDIO[i]);
       if (a === 'tes') card.querySelector('[data-pzst="' + i + '"]').click();
     });
@@ -267,7 +291,7 @@
         const i = +t.dataset.pzsf, f = t.files && t.files[0]; if (!f) return; setMsg('Memproses dan menyetel foto…');
         try {
           const url = await fileToSmall(f, 560, .72), im = await imgOf(url); await new Promise(r => setTimeout(r, 30));
-          const cal = calibrate(im), rec = { i: url, t: Date.now(), tol: cal.tol, fs: cal.fs, cal: { r: cal.r, w: cal.w, q: cal.q } }; refs[i] = rec; delete featCache[i]; persist();
+          const cal = calibrate(im, refs[i] && refs[i].pp), rec = { i: url, t: Date.now(), tol: cal.tol, fs: cal.fs, pp: refs[i] && refs[i].pp ? 1 : 0, cal: { r: cal.r, w: cal.w, q: cal.q } }; refs[i] = rec; delete featCache[i]; persist();
           let ok = false; try { await C().put(REF + '/p' + i, rec); const back = await C().get(REF + '/p' + i); ok = !!(back && back.i === url) && C().online(); } catch (x) { }
           draw((ok ? 'Foto acuan tersimpan di server. ' : 'Foto hanya tersimpan di perangkat ini (belum masuk server). Periksa koneksi atau aturan database, lalu unggah lagi. ') + (cal.q === 'lemah' ? 'Peringatan: foto ini kurang tegas, susunan benar dan salah sulit dibedakan. Coba foto dari atas dengan cahaya merata.' : 'Kualitas acuan: ' + cal.q + '.'));
         } catch (x) { setMsg('Foto tidak bisa dibaca. Coba foto lain.'); }
@@ -299,6 +323,6 @@
     if (!c.dataset.ready) { c.dataset.ready = '1'; draw('Memuat…'); await load(true); draw(''); }
   }
 
-  window.PPPzScan = { load, has: i => !!refs[i], scan, mountGuru, AUDIO, _t: { toScore, feat, compare, test, cfg, calibrate, tolOf, refs: () => refs, setRef: (i, url, tol, fs) => { refs[i] = { i: url, t: Date.now(), tol: tol || .5, fs: fs || FS0 }; delete featCache[i]; } } };
+  window.PPPzScan = { load, has: i => !!refs[i], scan, mountGuru, AUDIO, _t: { toScore, feat, compare, test, cfg, calibrate, tolOf, refs: () => refs, setRef: (i, url, tol, fs, pp) => { refs[i] = { i: url, t: Date.now(), tol: tol || .5, fs: fs || FS0, pp: pp ? 1 : 0 }; delete featCache[i]; } } };
   setTimeout(() => { try { load(); } catch (e) { } }, 2500);
 })();
