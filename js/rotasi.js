@@ -356,7 +356,7 @@
     const body = () => tab === 'pan' ? '<div id="rtPan">' + panHtml(d, akt, pres) + '</div>' : tab === 'kel' ? tabKel() : tab === 'sta' ? tabSta() : tab === 'jad' ? tabJad() : tab === 'nil' ? tabNil() : tabTpl();
     const tickUI = () => {
       const js = $('#rtJs'), jt = $('#rtJt'); if (!js || !d) return; const x = state(d);
-      const pe = $('#rtPres'); if (pe) { const sm = presSum(d, pres); pe.innerHTML = `<b>📶 Siswa terhubung: ${sm.on} dari ${sm.all.length}</b>` + (C().online() ? '' : '<p class="small err">Belum terhubung ke server (mode lokal).</p>') + presHtml(d, pres); }
+      const pe = $('#rtPres'); if (pe) { const sm = presSum(d, pres); const hp = `<b>📶 Siswa terhubung: ${sm.on} dari ${sm.all.length}</b>` + (C().online() ? '' : '<p class="small err">Belum terhubung ke server (mode lokal).</p>') + presHtml(d, pres); if (pe._sg !== hp) { pe._sg = hp; pe.innerHTML = hp; } }
       js.textContent = !x.started ? 'Belum dimulai' : x.done ? 'Selesai' : (d.run.on ? 'Berjalan' : 'Dijeda') + ' · Rotasi ' + (x.rd + 1) + ' dari ' + x.S; jt.textContent = fmt(x.left); warn2('g' + k, d, x, () => PP.ui.toast('⏰ Sisa waktu rotasi 2 menit'));
     };
     const draw = () => {

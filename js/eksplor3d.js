@@ -221,12 +221,13 @@
             return;
           }
           root.innerHTML = `${head(esc(sel.t), '', 'Putar & geser dengan jari. Izinkan kamera bila diminta.')}
-            <div class="x3-vtop"><button type="button" class="btn sm x3-vback" id="x3Vb">← Pilih 3D lain</button><button type="button" class="btn sm gold" id="x3Fs">⛶ Layar penuh</button></div>
+            <div class="x3-vtop"><button type="button" class="btn sm x3-vback" id="x3Vb">← Pilih 3D lain</button><span><button type="button" class="btn sm" id="x3Rl">↻ Muat ulang 3D</button> <button type="button" class="btn sm gold" id="x3Fs">⛶ Layar penuh</button></span></div>
             <div class="x3-embed" id="x3Vp"></div>
             ${NAVH}`;
           const vp = PP.$('#x3Vp', root);
           PP.$('#x3Vb', root).onclick = () => { x3Hide(); pick = null; v3d(); };
           PP.$('#x3Fs', root).onclick = () => { const w = x3Wrap(sel.id); try { (w.requestFullscreen || w.webkitRequestFullscreen).call(w); } catch (e) { PP.ui.toast('Layar penuh tidak didukung di perangkat ini.'); } };
+          PP.$('#x3Rl', root).onclick = () => { x3Destroy(sel.id); x3Show(sel.id, vp); PP.ui.toast('Memuat ulang 3D…'); };
           x3Show(sel.id, vp);
           let on = true; const loop = () => { if (!on) return; x3Place(sel.id, vp); requestAnimationFrame(loop); }; loop();
           stops.push(() => { on = false; x3Hide(); });

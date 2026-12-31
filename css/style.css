@@ -2291,7 +2291,8 @@ h1, h2, h3, h4 { font-weight: 900; letter-spacing: 0; }
 .x3-pk-n { text-align: center; margin: 4px 0; }
 .x3-vtop { display: flex; justify-content: space-between; gap: 8px; }
 .x3-embed .x3-ext { display: none; }
-.x3-fw { position: fixed; left: -300vw; top: 0; width: 320px; height: 240px; z-index: 40; background: #0e1a24; border: 3px solid var(--line); border-radius: 14px; overflow: hidden; box-sizing: border-box; }
+.x3-fw { position: fixed; left: 0; top: 0; width: 480px; height: 360px; z-index: -1; opacity: 0; pointer-events: none; background: #0e1a24; border: 3px solid var(--line); border-radius: 14px; overflow: hidden; box-sizing: border-box; }
+.x3-fw.show { z-index: 40; opacity: 1; pointer-events: auto; }
 .x3-fw iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .x3-fw:fullscreen { border: 0; border-radius: 0; }
 .x3-wait { display: none; position: absolute; inset: 0; z-index: 2; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 18px; text-align: center; color: #fff; background: rgba(14,26,36,.9); }

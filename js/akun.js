@@ -38,6 +38,8 @@
   const normKelas = k => strip(k).replace(/kelas/g, '').replace(/[^a-z0-9]/g, '').replace(/viii/g, '8').replace(/vii/g, '7').replace(/ix/g, '9');
   const accKey = (role, name, school, kelas) => sha(role + '|' + normSchool(school) + '|' + (role === 'guru' ? '' : normKelas(kelas) + '|') + normName(name));
   const legacyKey = (role, name, school) => sha(role + '|' + normSchool(school) + '|' + normName(name));        // format lama (tanpa kelas)
+  /* kunci ruang (Kode Guru): catatan juga disimpan per kode agar siswa yang menulis nama sekolah sedikit berbeda tetap terlihat guru */
+  const roomKey = () => { try { const N = window.PPNet; if (!N || !N.configured()) return Promise.resolve(''); const r = String(N.room() || '').trim().toLowerCase(); if (!r || r === 'lokal' || r === String(N.defaultRoom() || '').toLowerCase()) return Promise.resolve(''); return sha('R|' + r); } catch (e) { return Promise.resolve(''); } };
   const schAll = school => sha('S|' + normSchool(school));                                                      // kunci sekolah untuk catatan akses & daftar akun
   const MODE = () => (window.PP_AKUN_MODE === 'masuk' ? 'masuk' : 'tolak');                                      // 'tolak' = pendaftaran ganda ditolak
   const schKey = (role, school) => sha('s|' + role + '|' + normSchool(school));
@@ -185,15 +187,29 @@
   const LOGQ = 'pp_akun_logq_v1';
   async function logEvent(ev, who) {
     const sa = await schAll(who.school || ''), ent = { t: Date.now(), n: String(who.name || '').slice(0, 60), k: String(who.kelas || '').slice(0, 20), r: who.role || 'siswa', e: ev };
-    try { if (!online()) throw new Error('off'); await req('POST', 'log/' + sa, ent); } catch (e) { const q = jget(LOGQ, []); q.push({ sa, ent }); jset(LOGQ, q.slice(-60)); }
+    const ra = await roomKey();
+    for (const to of (ra && ra !== sa ? [sa, ra] : [sa])) { try { if (!online()) throw new Error('off'); await req('POST', 'log/' + to, ent); } catch (e) { const q = jget(LOGQ, []); q.push({ sa: to, ent }); jset(LOGQ, q.slice(-60)); } }
   }
   async function flushLogs() { const q = jget(LOGQ, []); if (!q.length || !online()) return; const left = []; for (const it of q) { try { await req('POST', 'log/' + it.sa, it.ent); } catch (e) { left.push(it); } } jset(LOGQ, left); }
   let rosterAt = 0;
   async function rosterPut(force) {
     if (!canSync() || !online()) return; const now = Date.now(); if (!force && now - rosterAt < 300000) return; rosterAt = now;
-    const d = S.data, a = d._akun, sa = await schAll(d.sekolah), r = lastRec;
-    try { await req('PUT', 'daftar/' + sa + '/' + a.key, { n: String(d.name || '').slice(0, 60), k: String(kelasOf(d)).slice(0, 20), r: roleOf(d), xp: Math.max(0, Math.min(200000, d.xp | 0)), t: a.t || now, u: now, l: a.l || now, z: r ? (r.d || '').length + (r.e || '').length : JSON.stringify(d).length }); } catch (e) {}
+    const d = S.data, a = d._akun, sa = await schAll(d.sekolah), ra = await roomKey(), r = lastRec;
+    const row = { n: String(d.name || '').slice(0, 60), k: String(kelasOf(d)).slice(0, 20), r: roleOf(d), xp: Math.max(0, Math.min(200000, d.xp | 0)), t: a.t || now, u: now, l: a.l || now, z: r ? (r.d || '').length + (r.e || '').length : JSON.stringify(d).length };
+    for (const to of (ra && ra !== sa ? [sa, ra] : [sa])) { try { await req('PUT', 'daftar/' + to + '/' + a.key, row); } catch (e) {} }
   }
+  /* tanda "online": tiap 45 detik, saat aplikasi terbuka, waktu terakhir terlihat (u) diperbarui */
+  let beatInit = false;
+  async function beat() {
+    try {
+      if (!canSync() || !online() || document.hidden) return; const d = S.data, a = d._akun;
+      if (!beatInit) { beatInit = true; await rosterPut(true); return; }
+      const now = Date.now(), sa = await schAll(d.sekolah), ra = await roomKey();
+      for (const to of (ra && ra !== sa ? [sa, ra] : [sa])) { try { await req('PATCH', 'daftar/' + to + '/' + a.key, { u: now }); } catch (e) {} }
+    } catch (e) {}
+  }
+  setInterval(beat, 45000); setTimeout(beat, 6000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(beat, 800); });
   const whoOf = d => ({ name: nameOf(d), kelas: kelasOf(d), role: roleOf(d), school: d.sekolah || '' });
   /* ---------- layar masuk ---------- */
   const css = document.createElement('style');
@@ -330,6 +346,6 @@
   document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#exitYes')) logout(); }, true);
   window.addEventListener('pagehide', () => { flushSync(); clrSess(); purgeLocal(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(pushT); if (canSync()) push(true); } });
-  PP.akun = { find, logout, removeAccount, normName, normSchool, normKelas, key: accKey, req, schAll, schKey, online, url, logEvent };
+  PP.akun = { find, logout, removeAccount, normName, normSchool, normKelas, key: accKey, req, schAll, schKey, roomKey, online, url, logEvent };
   if (online()) setTimeout(() => { flushDel(); flushLogs(); }, 1500);
 })();
