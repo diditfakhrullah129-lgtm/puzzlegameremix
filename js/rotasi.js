@@ -63,6 +63,7 @@
     o.dur = Math.max(5, Math.min(60, +d.dur || 15));
     const st = arr(d.st).map((s, i) => ({ i: String(s.i || 'ABCDE'[i] || i + 1), n: String(s.n || ''), j: JENIS[s.j] ? s.j : 'o', t: String(s.t || ''), r: String(s.r || '') }));
     st.forEach(x => { if (x.r === 'misi_mandiri' && (x.t === 'Kerjakan sendiri: baca materi, tonton video animasi, isi tabel eksplorasi, lalu kuis (target skor 70).' || !x.t) && (x.n === 'Misi Belajar Mandiri' || !x.n)) { x.n = 'Video, Scan AR, Materi'; x.t = 'Tonton video animasi, scan AR puzzle yang sudah disediakan, lalu pelajari materi pembelajaran.'; } });   // teks bawaan lama diganti yang baru; teks buatan guru tidak disentuh
+    st.forEach(x => { if (x.r === 'lkpd') { const c = DEF_ST[2]; x.r = c.r; x.n = c.n; x.j = c.j; x.t = c.t; } });   // LKPD Proyek tidak dipakai lagi: stasiun 3 = LKPD Detektif
     if (st.length) o.st = st;
     while (o.st.length < 3) o.st.push(Object.assign({}, o.st.length < 3 && DEF_ST[o.st.length] ? DEF_ST[o.st.length] : DEF_D));   // pilihan stasiun hanya 3 atau 4
     if (o.st.length > 4) o.st.length = 4;
@@ -552,6 +553,14 @@
     'Isi jawaban di lembar wadah, lalu jelaskan hasilnya kepada anggota kelompok.',
     'Minta satu anggota memeriksa susunanmu. Bila sudah benar, ketuk kotak ceklis namamu di bawah.'
   ];
+  /* penjelasan otomatis setelah siswa mengunggah foto susunan: manfaat dan hubungan dengan Teorema Pythagoras (tiap puzzle berbeda) */
+  const PZ_INFO = [
+    { ic: '🖼️', c: '#ff8a4a', m: 'Melatih menghitung luas dan melihat bahwa bentuk besar bisa disusun dari bagian-bagian kecil.', h: 'Bingkai (a+b)² diisi 4 segitiga siku-siku dan 1 persegi miring. Luas persegi miring = luas bingkai dikurangi 4 segitiga = a² + b². Jadi c² = a² + b².' },
+    { ic: '🔄', c: '#3aa6ff', m: 'Melatih membandingkan dua susunan berbeda yang membuktikan hal yang sama.', h: 'Bingkai yang sama diisi persegi a², persegi b², dan 4 segitiga yang sama. Karena sisanya sama luas, maka c² = a² + b².' },
+    { ic: '🟥', c: '#e8504a', m: 'Melatih membuktikan dengan memindahkan bagian, bukan sekadar menghafal rumus.', h: 'Persegi a² dan potongan persegi b² menutup persegi c² dengan pas. Luas persegi di sisi miring sama dengan jumlah luas persegi di dua sisi lainnya.' },
+    { ic: '📐', c: '#2fbf71', m: 'Melatih mengenali sisi alas, sisi tegak, dan sisi miring agar angka tidak salah masuk rumus.', h: 'Sisi miring berhadapan dengan sudut siku-siku dan paling panjang. Dalam rumus c² = a² + b², huruf c selalu untuk sisi miring.' },
+    { ic: '🧮', c: '#a266ff', m: 'Melatih memilih rumus yang tepat untuk soal nyata: tangga, layang-layang, dan jarak diagonal.', h: 'Mencari sisi miring: c = √(a² + b²), dijumlah. Mencari sisi tegak atau alas: a = √(c² − b²), dikurang.' }
+  ];
   const oo = o => (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
   const pzRec = (d, gid) => { const r = oo(oo(d && d.puz)[gid]); return { n: String(r.n || ''), ex: oo(r.ex), ab: oo(r.ab), as: oo(r.as), ok: oo(r.ok), has: !!(d && d.puz && d.puz[gid]) }; };
   const pzMembers = (d, gid, rec) => {
@@ -818,8 +827,8 @@
         PZ.map((p, i) => '<div style="margin:6px 0"><b>' + esc(p.n) + '</b> · ' + esc(p.t) + '<div class="rt-chips">' + S.mem.filter(m => !m.off).map(m => '<button class="rt-chip" style="' + (S.as[i].indexOf(m.h) >= 0 ? 'background:#7ed36b' : '') + '" data-pz="as|' + i + '|' + m.h + '">' + esc(m.n) + '</button>').join('') + (S.as[i].length ? '' : '<span class="small">Belum ada penyusun</span>') + '</div></div>').join('') +
         '<div class="rt-row" style="margin-top:6px"><button class="btn" data-pz="auto">↺ Bagi ulang otomatis</button></div></div>';
       /* ceklis */
-      h += '<div class="rt-card"><b>✅ Ceklis puzzle dan nama siswa</b><p class="rt-note" style="margin:4px 0 8px">Ketuk kotak setelah susunan puzzle diperiksa anggota lain dan sudah benar. Tanda 📷 berarti puzzle itu harus dipindai dengan kamera: ketuk, foto susunanmu, dan ceklis terisi otomatis jika susunannya benar.</p><div class="rt-scroll"><table class="rt-tb"><thead><tr><th>Nama</th>' + PZ.map((p, i) => '<th title="' + esc(p.t) + '">P' + (i + 1) + '</th>').join('') + '<th>Selesai</th></tr></thead><tbody>' +
-        S.mem.filter(m => !m.off).map(m => { const pr = S.per[m.h] || { n: 0, d: 0 }; return '<tr><th' + (m.h === me ? ' style="background:#ffd34d"' : '') + '>' + esc(m.n) + '</th>' + PZ.map((_, i) => S.as[i].indexOf(m.h) >= 0 ? '<td style="text-align:center"><button class="rt-chip" style="min-width:44px;' + (S.okOf(i, m.h) ? 'background:#7ed36b' : '') + '" data-pz="ok|' + i + '|' + m.h + '" aria-label="' + esc(m.n) + ' ' + esc(PZ[i].n) + '">' + (S.okOf(i, m.h) ? '✓' : (!isGuru() && window.PPPzScan && PPPzScan.has(i) ? '📷' : '○')) + '</button></td>' : '<td style="text-align:center">·</td>').join('') + '<td><b>' + pr.d + '/' + pr.n + '</b>' + (pr.n && pr.d === pr.n ? ' ✅' : '') + '</td></tr>'; }).join('') +
+      h += '<div class="rt-card"><b>✅ Ceklis puzzle dan nama siswa</b><p class="rt-note" style="margin:4px 0 8px">Ketuk kotak setelah susunan puzzle diperiksa anggota lain dan sudah benar. </p><div class="rt-scroll"><table class="rt-tb"><thead><tr><th>Nama</th>' + PZ.map((p, i) => '<th title="' + esc(p.t) + '">P' + (i + 1) + '</th>').join('') + '<th>Selesai</th></tr></thead><tbody>' +
+        S.mem.filter(m => !m.off).map(m => { const pr = S.per[m.h] || { n: 0, d: 0 }; return '<tr><th' + (m.h === me ? ' style="background:#ffd34d"' : '') + '>' + esc(m.n) + '</th>' + PZ.map((_, i) => S.as[i].indexOf(m.h) >= 0 ? '<td style="text-align:center"><button class="rt-chip" style="min-width:44px;' + (S.okOf(i, m.h) ? 'background:#7ed36b' : '') + '" data-pz="ok|' + i + '|' + m.h + '" aria-label="' + esc(m.n) + ' ' + esc(PZ[i].n) + '">' + (S.okOf(i, m.h) ? '✓' : '○') + '</button></td>' : '<td style="text-align:center">·</td>').join('') + '<td><b>' + pr.d + '/' + pr.n + '</b>' + (pr.n && pr.d === pr.n ? ' ✅' : '') + '</td></tr>'; }).join('') +
         '<tr><th>Puzzle tuntas</th>' + PZ.map((_, i) => '<td style="text-align:center">' + (S.done(i) ? '✅' : '') + '</td>').join('') + '<td><b>' + S.nDone + '/' + PZ.length + '</b></td></tr></tbody></table></div>' +
         '<div class="bar" style="margin:8px 0"><i style="width:' + S.score + '%"></i></div><p style="margin:0"><b>Nilai kelompok: ' + S.score + '</b> (' + S.nDone + ' dari ' + PZ.length + ' puzzle tuntas)</p>' +
         (S.nDone === PZ.length ? '<p style="margin:6px 0 0"><b>🎉 Semua puzzle selesai. Hebat!</b></p>' : '') +
@@ -827,6 +836,72 @@
         (isGuru() ? '<div class="rt-row" style="margin-top:8px"><button class="btn" data-pz="clear">Hapus semua ceklis kelompok ini</button></div>' : '') + '</div>';
       return h;
     };
+    /* ---------- tampilan siswa: tombol pilihan, tanpa scroll ---------- */
+    let sv = 'home', si = 0;
+    const FK = 'pp_pzf_';
+    const fKey = i => FK + k + '_' + gid + '_' + i + '_' + hid(nm());
+    const fGet = i => { try { return localStorage.getItem(fKey(i)) || ''; } catch (e) { return ''; } };
+    const fSet = (i, v) => { try { localStorage.setItem(fKey(i), v); } catch (e) { } };
+    const foOf = (i, h) => !!oo(oo(oo(pzRec(d, gid).has && d.puz[gid]).fo)['p' + i])[h];
+    const mascot = (mood) => '<svg class="pzu-mas" viewBox="0 0 120 120" aria-hidden="true"><g class="pzu-bob"><line x1="60" y1="14" x2="60" y2="28" stroke="#6b3fa0" stroke-width="4" stroke-linecap="round"/><circle class="pzu-ant" cx="60" cy="12" r="6" fill="#ffd34d" stroke="#6b3fa0" stroke-width="3"/><rect x="26" y="28" width="68" height="56" rx="22" fill="#8f5cf0" stroke="#4b2a85" stroke-width="4"/><rect x="34" y="38" width="52" height="34" rx="14" fill="#fff"/><g class="pzu-eye"><ellipse cx="49" cy="55" rx="6" ry="8" fill="#2a1a55"/><ellipse cx="71" cy="55" rx="6" ry="8" fill="#2a1a55"/></g>' + (mood === 'happy' ? '<path d="M50 66q10 9 20 0" fill="none" stroke="#e8504a" stroke-width="4" stroke-linecap="round"/>' : '<path d="M52 66q8 5 16 0" fill="none" stroke="#e8504a" stroke-width="4" stroke-linecap="round"/>') + '<circle cx="40" cy="64" r="4" fill="#ff9bb0" opacity=".8"/><circle cx="80" cy="64" r="4" fill="#ff9bb0" opacity=".8"/><rect x="40" y="86" width="40" height="22" rx="10" fill="#6c3fd0" stroke="#4b2a85" stroke-width="4"/><path class="pzu-tri" d="M54 92l12 0 0 10z" fill="#ffd34d"/><g class="pzu-arm"><circle cx="22" cy="74" r="8" fill="#8f5cf0" stroke="#4b2a85" stroke-width="3"/></g><circle cx="98" cy="74" r="8" fill="#8f5cf0" stroke="#4b2a85" stroke-width="3"/></g></svg>';
+    const stuCss = () => {
+      if (document.getElementById('pzuCss')) return; const c = document.createElement('style'); c.id = 'pzuCss';
+      c.textContent = '.pzu{height:100%;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden}.pzu-top{display:flex;align-items:center;gap:8px;flex:none;background:linear-gradient(135deg,#7c4dff,#3aa6ff);border:3px solid #3b2a75;border-radius:18px;padding:4px 10px;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.25)}.pzu-mas{width:52px;height:52px;flex:none}.pzu-top b{display:block;font-size:1.05rem;line-height:1.15;text-shadow:0 2px 0 rgba(0,0,0,.3)}.pzu-top small{display:block;font-weight:800;opacity:.95;font-size:.78rem;line-height:1.2}.pzu-bar{height:12px;border-radius:8px;background:rgba(255,255,255,.35);overflow:hidden;margin-top:5px;border:2px solid #3b2a75}.pzu-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd34d,#7ed36b);transition:width .5s}'
+        + '.pzu-grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:9px}.pzu-b{position:relative;min-height:0;border:4px solid #3b2a75;border-radius:18px;color:#fff;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;box-shadow:0 5px 0 rgba(0,0,0,.28);overflow:hidden;animation:pzuPop .45s both;animation-delay:calc(var(--i)*70ms);background:linear-gradient(var(--c),var(--c2))}.pzu-b:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.28)}.pzu-b i{font-style:normal;font-size:1.9rem;line-height:1;animation:pzuWig 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*250ms)}.pzu-b b{font-size:.98rem;text-shadow:0 2px 0 rgba(0,0,0,.35);line-height:1.1}.pzu-b small{font-size:.7rem;font-weight:800;line-height:1.1;text-align:center;opacity:.97}.pzu-b:nth-child(5){grid-column:1/-1}.pzu-st{position:absolute;top:3px;right:5px;font-size:1.15rem}.pzu-me{position:absolute;top:4px;left:5px;background:#ffd34d;color:#4b2a00;font-size:.62rem;font-weight:900;border-radius:7px;padding:1px 6px}.pzu-b.on{border-color:#1f8a47}.pzu-b.off{filter:saturate(.55)}'
+        + '.pzu-row{display:flex;gap:8px;flex:none}.pzu-row .btn{flex:1;height:38px;padding:0 6px;font-size:.85rem}.pzu-det{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}.pzu-hd{display:flex;align-items:center;gap:8px;flex:none;border:3px solid #3b2a75;border-radius:16px;color:#fff;padding:4px 8px;background:linear-gradient(var(--c),var(--c2))}.pzu-hd i{font-style:normal;font-size:1.8rem}.pzu-hd b{display:block;font-size:1rem;line-height:1.15}.pzu-hd small{font-size:.74rem;font-weight:800}.pzu-bk{flex:none;width:38px;height:38px;border-radius:11px;border:3px solid #3b2314;background:#ffe9a8;font-weight:900;cursor:pointer}'
+        + '.pzu-act{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}.pzu-act .full{grid-column:1/-1}.pzu-a{border:4px solid #3b2a75;border-radius:16px;font:inherit;font-weight:900;color:#fff;min-height:44px;font-size:.85rem;line-height:1.15;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 8px;background:linear-gradient(#4aa8ff,#1d6fd1)}.pzu-a:active{transform:translateY(3px);box-shadow:none}.pzu-a.g{background:linear-gradient(#5fd98a,#1d9a4a)}.pzu-a.y{background:linear-gradient(#ffd34d,#e0a000);color:#4b2a00}.pzu-a.x{background:#e7dfc8;color:#6a5a3a;box-shadow:none;cursor:default}'
+        + '.pzu-res{flex:1;min-height:0;overflow:auto;background:#fff9e6;border:3px solid #e0a23a;border-radius:16px;padding:6px 9px;font-size:.78rem;line-height:1.28;animation:pzuPop .4s both}.pzu-res h4{margin:5px 0 1px;font-size:.82rem;color:#7a4b00}.pzu-res h4:first-child{margin-top:0}.pzu-res p{margin:0}.pzu-ph{display:flex;gap:8px;align-items:center;margin-bottom:3px}.pzu-ph img{width:46px;height:46px;object-fit:cover;border-radius:10px;border:3px solid #3b2a75;flex:none}.pzu-ph span{font-weight:900;color:#1d7a3a}.pzu-hint{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;opacity:.75;padding:8px}'
+        + '@keyframes pzuPop{from{opacity:0;transform:scale(.85) translateY(10px)}to{opacity:1;transform:none}}@keyframes pzuWig{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) scale(1.08)}}@keyframes pzuBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@keyframes pzuBlink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}@keyframes pzuAnt{0%,100%{opacity:1}50%{opacity:.35}}@keyframes pzuWave{0%,100%{transform:rotate(0)}50%{transform:rotate(-24deg)}}.pzu-bob{animation:pzuBob 2s ease-in-out infinite}.pzu-eye{transform-box:fill-box;transform-origin:center;animation:pzuBlink 4s infinite}.pzu-ant{animation:pzuAnt 1.4s infinite}.pzu-arm{transform-box:fill-box;transform-origin:100% 100%;animation:pzuWave 1.8s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.pzu *{animation:none!important}}';
+      document.head.appendChild(c);
+    };
+    const PCOL = ['#ff9a4a|#e8651a', '#4aa8ff|#1d6fd1', '#ff6b5e|#c0281c', '#46d48a|#12904a', '#b389ff|#6b3fd0'];
+    const stuHome = () => {
+      const S = pzStat(d, gid), me = hid(nm()), gname = groupName(gid), mine = S.per[me] ? S.per[me].mine : [];
+      const msg = S.nDone === PZ.length ? 'Hebat! Semua puzzle kelompokmu selesai! 🎉' : (mine.length ? 'Ketuk puzzle milikmu, lalu ceklis dan unggah fotonya.' : 'Pilih puzzle untuk melihat tugas dan penjelasannya.');
+      let h = '<div class="pzu"><div class="pzu-top">' + mascot(S.nDone ? 'happy' : '') + '<div style="flex:1;min-width:0"><b>Halo, ' + esc(nm()) + '!</b><small>' + esc(gname) + ' · ' + S.nDone + ' dari ' + PZ.length + ' puzzle tuntas</small><small>' + esc(msg) + '</small><div class="pzu-bar"><i style="width:' + S.score + '%"></i></div></div></div><div class="pzu-grid">';
+      PZ.forEach((p, i) => {
+        const cc = PCOL[i].split('|'), isMine = mine.indexOf(i) >= 0, ok = S.okOf(i, me), dn = S.done(i), ph = !!fGet(i);
+        h += '<button class="pzu-b' + (dn ? ' on' : '') + (!isMine && mine.length ? ' off' : '') + '" style="--c:' + cc[0] + ';--c2:' + cc[1] + ';--i:' + i + '" data-pz="v|pz|' + i + '">' + (isMine ? '<span class="pzu-me">PUNYAMU</span>' : '') + '<span class="pzu-st">' + (dn ? '✅' : ok ? '☑️' : '') + (ph ? '📷' : '') + '</span><i>' + PZ_INFO[i].ic + '</i><b>' + esc(p.n) + '</b><small>' + esc(p.t) + '</small></button>';
+      });
+      h += '</div><div class="pzu-row"><button class="btn" data-pz="v|pdf">📄 PDF dan petunjuk</button><button class="btn" data-pz="v|set">👥 Atur kelompok</button></div></div>';
+      return h;
+    };
+    const stuPz = () => {
+      const i = si, p = PZ[i], inf = PZ_INFO[i], S = pzStat(d, gid), me = hid(nm()), mine = S.as[i].indexOf(me) >= 0, ok = S.okOf(i, me), cc = PCOL[i].split('|'), img = fGet(i), seen = ok && (img || foOf(i, me));
+      const own = S.mem.filter(m => S.as[i].indexOf(m.h) >= 0).map(m => m.n);
+      let h = '<div class="pzu"><div class="pzu-det"><div class="pzu-hd" style="--c:' + cc[0] + ';--c2:' + cc[1] + '"><button class="pzu-bk" data-pz="v|home" aria-label="Kembali">◀</button><i>' + inf.ic + '</i><div style="flex:1;min-width:0"><b>' + esc(p.n) + ' · ' + esc(p.t) + '</b><small>' + (own.length ? 'Penyusun: ' + esc(own.join(', ')) : 'Belum ada penyusun') + '</small></div></div>';
+      if (mine) {
+        h += '<div class="pzu-act"><button class="pzu-a ' + (ok ? 'g' : 'y') + ' full" data-pz="tk|' + i + '">' + (ok ? '✅ Puzzle sudah selesai kususun' : '☐ Tandai: puzzle sudah selesai kususun') + '</button>';
+        if (ok) h += '<button class="pzu-a" data-pz="fo|cam">📷 Foto sekarang</button><button class="pzu-a" data-pz="fo|gal">🖼️ Pilih dari galeri</button>';
+        h += '</div>';
+        if (!ok) h += '<div class="pzu-hint">Susun puzzle di meja, minta teman memeriksa, lalu ketuk tombol di atas. Setelah itu kamu bisa mengunggah foto susunanmu.</div>';
+        else if (!img && !seen) h += '<div class="pzu-hint">📷 Unggah foto hasil susunan puzzlemu. Setelah itu penjelasan manfaat dan hubungannya dengan Teorema Pythagoras muncul otomatis.</div>';
+        else h += stuRes(i, img);
+      } else {
+        h += '<div class="pzu-hint">Puzzle ini dikerjakan teman kelompokmu. Kamu boleh membaca penjelasannya di bawah ini.</div>' + stuRes(i, '');
+      }
+      h += '</div><input type="file" id="pzuCam" accept="image/*" capture="environment" hidden><input type="file" id="pzuGal" accept="image/*" hidden></div>';
+      return h;
+    };
+    const stuRes = (i, img) => { const inf = PZ_INFO[i]; return '<div class="pzu-res">' + (img ? '<div class="pzu-ph"><img src="' + img + '" alt="Foto susunan puzzle"><span>📷 Foto terunggah. Terima kasih!</span></div>' : '') + '<h4>🎯 Manfaat menyusun ' + esc(PZ[i].n) + '</h4><p>' + esc(inf.m) + '</p><h4>🔗 Hubungan dengan Teorema Pythagoras</h4><p>' + esc(inf.h) + '</p><div class="pzu-row" style="margin-top:5px"><button class="btn sm" data-pz="say|' + i + '">🔊 Dengarkan</button><button class="btn sm" data-pz="mute">⏹ Berhenti</button></div></div>'; };
+    const sayTxt = i => PZ[i].n + '. Manfaat: ' + PZ_INFO[i].m + ' Hubungan dengan teorema Pythagoras: ' + PZ_INFO[i].h.replace(/²/g, ' kuadrat').replace(/√/g, 'akar dari ').replace(/\+/g, ' tambah ').replace(/−/g, ' kurang ').replace(/=/g, ' sama dengan ');
+    const shrink = (file, maxSide) => new Promise((res, rej) => {
+      const u = URL.createObjectURL(file), im = new Image();
+      im.onload = () => { try { const sc = Math.min(1, maxSide / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.max(1, Math.round(im.naturalWidth * sc)), h = Math.max(1, Math.round(im.naturalHeight * sc)), c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', .7)); } catch (e) { rej(e); } };
+      im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('img')); }; im.src = u;
+    });
+    const onFoto = async file => {
+      if (!file || !d || !gid) return; const i = si, h = hid(nm()), g0 = gid;
+      if (!/^image\//.test(file.type || 'image/jpeg')) return PP.ui.toast('Pilih file foto.');
+      let url = ''; try { url = await shrink(file, 480); } catch (e) { return PP.ui.toast('Foto tidak bisa dibaca. Coba foto lain.'); }
+      fSet(i, url);
+      d.puz = d.puz || {}; const r0 = d.puz[g0] = d.puz[g0] || {}; r0.fo = oo(r0.fo); r0.fo['p' + i] = oo(r0.fo['p' + i]); r0.fo['p' + i][h] = Date.now();
+      wr(() => C().put('rotasi/' + k + '/puz/' + g0 + '/fo/p' + i + '/' + h, Date.now()));
+      try { beep(1); } catch (e) { } PP.ui.toast('Foto terunggah. Ini penjelasannya!');
+      sayNow(i); if (root) draw();
+    };
+    const sayNow = i => { try { speak(sayTxt(i)); } catch (e) { } };
+    const stuBar = t => '<div class="pzu-top" style="padding:4px 10px"><button class="pzu-bk" data-pz="v|home" aria-label="Kembali">◀</button><b style="flex:1">' + t + '</b></div>';
     const drawAll = () => {
       let h = '<div class="rt-card"><b>📊 Pantau semua kelompok</b><div class="rt-scroll"><table class="rt-tb"><thead><tr><th>Kelompok</th>' + PZ.map((_, i) => '<th>P' + (i + 1) + '</th>').join('') + '<th>Nilai</th></tr></thead><tbody>' +
         d.g.concat(manualIds().map(m => ({ i: m, n: groupName(m) }))).map(g => { const s = pzStat(d, g.i); return '<tr><th><button class="rt-chip" data-pz="pick|' + esc(g.i) + '">' + esc(groupName(g.i)) + '</button></th>' + PZ.map((_, i) => '<td style="text-align:center">' + (s.done(i) ? '✅' : '') + '</td>').join('') + '<td><b>' + s.score + '</b></td></tr>'; }).join('') + '</tbody></table></div></div>';
@@ -839,16 +914,22 @@
       if (!k) { el.innerHTML = h + classPick() + '<p class="small">Pilih kelas untuk mengisi ceklis.</p>'; return; }
       if (!d) { el.innerHTML = h + classPick() + '<p class="small">Memuat…</p>'; return; }
       gid = resolve();
+      if (!isGuru() && gid && d.g.some(x => x.i === gid || true)) {
+        stuCss();
+        if (sv === 'pz') { el.innerHTML = stuPz(); return; }
+        if (sv === 'pdf') { el.innerHTML = '<div class="pzu" style="overflow:auto">' + stuBar('📄 PDF dan petunjuk') + dlCard() + steps() + '</div>'; return; }
+        if (sv === 'set') { el.innerHTML = '<div class="pzu" style="overflow:auto">' + stuBar('👥 Atur kelompok') + drawGroup() + '</div>'; return; }
+        el.innerHTML = stuHome(); return;
+      }
       h += (isGuru() || !d.g.some(x => x.m.some(n => sameN(n, nm()))) ? classPick() : '');
       h += steps();
       if (!d.g.length && !gid) h += '<p class="small">Guru belum membagi kelompok untuk ' + esc(kLabel(k)) + '. Kamu tetap bisa menulis kelompok sendiri.</p>';
       if (!gid) {
         h += '<div class="rt-card"><b>Pilih kelompokmu</b><label>Kelompok</label><select class="rt-in" id="pzG"><option value="">— pilih kelompok —</option>' + d.g.map(g => '<option value="' + esc(g.i) + '">' + esc(groupName(g.i)) + '</option>').join('') + manualIds().map(m => '<option value="' + esc(m) + '">' + esc(groupName(m)) + '</option>').join('') + '<option value="__baru">Kelompok lain (tulis sendiri)…</option></select></div>';
       } else h += drawGroup();
-      if (isGuru()) h += '<div id="pzRefBox"></div>';
-      if (isGuru()) h += drawAll() + '<div class="row"><button class="btn green" data-go="rotasi">Buka Station Rotation</button></div>';
+            if (isGuru()) h += drawAll() + '<div class="row"><button class="btn green" data-go="rotasi">Buka Station Rotation</button></div>';
       el.innerHTML = h;
-      if (isGuru() && window.PPPzScan) PPPzScan.mountGuru(el.querySelector('#pzRefBox'));
+      
     };
     const setLocalAs = as => { loc().as = as; };
     const curAs = () => { const S = pzStat(d, gid), as = {}; S.as.forEach((a, p) => { if (a.length) { as['p' + p] = {}; a.forEach(h => { as['p' + p][h] = 1; }); } }); return as; };
@@ -858,6 +939,11 @@
     };
     const act2 = async s => {
       const p = s.split('|'), a = p[0];
+      if (a === 'v') { sv = p[1]; if (p[1] === 'pz') si = +p[2] || 0; try { stopSpeak(); } catch (e) { } return draw(); }
+      if (a === 'say') return sayNow(+p[1]);
+      if (a === 'mute') { try { stopSpeak(); } catch (e) { } return; }
+      if (a === 'fo') { const f = $(p[1] === 'cam' ? '#pzuCam' : '#pzuGal'); if (f) f.click(); return; }
+      if (a === 'tk') { if (!d || !gid) return; const i = +p[1], h = hid(nm()), key = 'p' + i, rec0 = loc(); rec0.ok = oo(rec0.ok); rec0.ok[key] = oo(rec0.ok[key]); if (rec0.ok[key][h]) { delete rec0.ok[key][h]; wr(() => C().del(base() + '/ok/' + key + '/' + h)); } else { rec0.ok[key][h] = 1; wr(() => C().put(base() + '/ok/' + key + '/' + h, 1)); try { beep(1); } catch (e) { } } syncScore(); return draw(); }
       if (a === 'dl') return download();
       if (a === 'open') return bukaTab();
       if (a === 'login') return needGuru(draw);
@@ -865,7 +951,7 @@
       if (a === 'pick') { gid = p[1]; setSel(gid); return draw(); }
       if (!gid) return;
       const rec = loc();
-      if (a === 'ok' && !isGuru() && window.PPPzScan && PPPzScan.has(+p[1])) {
+      if (false) {
         /* ada foto acuan: ceklis terisi hanya jika hasil pindai puzzle cocok */
         const i = +p[1], key = 'p' + i, h = p[2], g0 = gid, sudah = !!oo(oo(rec.ok)[key])[h], mm = pzStat(d, g0).mem.filter(m => m.h === h)[0];
         PPPzScan.scan({ i, judul: PZ[i].n + ' · ' + PZ[i].t, nama: mm ? mm.n : '', sudah, onPass: sc => {
@@ -900,7 +986,7 @@
     };
     const watch = () => {
       stop && stop(); stop = null; if (!k) { draw(); return; }
-      if (window.PPPzScan) PPPzScan.load().then(() => { if (root && !typing()) draw(); });
+      
       stop = C().watch('rotasi/' + k, v => { d = norm(v || {}); cache[k] = d; const key = JSON.stringify([d.g, d.st, d.puz, d.skor]); if (key === sigKey) return; if (busy > 0 || typing()) { pend = true; return; } sigKey = key; pend = false; draw(); }, 3000);
     };
     return {
@@ -911,6 +997,7 @@
         listen(bag, r, 'click', e => { const b = e.target.closest('[data-pz]'); if (b) act2(b.dataset.pz); });
         listen(bag, r, 'change', e => {
           const t = e.target;
+          if (t.id === 'pzuCam' || t.id === 'pzuGal') { const f = t.files && t.files[0]; t.value = ''; onFoto(f); return; }
           if (t.id === 'pzK') { k = t.value; if (k) setK(k); d = null; gid = ''; draw(); watch(); }
           else if (t.id === 'pzG') { if (t.value) pick(t.value); }
           else if (t.id === 'pzN' && d && gid && !t.readOnly) { const v = t.value.trim().slice(0, 30); loc().n = v; wr(() => v ? C().put(base() + '/n', v) : C().del(base() + '/n')); }
