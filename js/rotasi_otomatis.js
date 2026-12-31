@@ -93,8 +93,8 @@
      Data: rotasi/{kelas}/akt/{hashNama} = { n, g, rd, cur:{f,s,t}, ev:{ "r{rotasi}_{fitur}": {o:waktuBuka, d:waktuSelesai, p:1 jika sudah selesai sebelum dibuka} }, t }
      Hanya mencatat; tidak mengubah layar atau data lain.
      ========================================================= */
-  const SCR = { scan_ar: 'a', materi_hub: 'b', materi: 'b', eksplorasi: 'e', eksplorasiEdu: 'e', eksplorasiSlider: 'e', kuis: 'q', puzzle_stasiun: 'pz', lkpd_detektif: 'dt', misi_mandiri: 'm' };
-  const FEATS = { misi_mandiri: ['v', 'a', 'b', 'e', 'q'], puzzle_stasiun: ['dl', 'pz'], lkpd_detektif: ['dt'] };
+  const SCR = { scan_ar: 'a', materi_hub: 'b', materi: 'b', video: 'v', ebook: 'k', buku: 'k', eksplorasi: 'd', eksplorasiEdu: 'e', eksplorasiSlider: 'e', kuis: 'q', puzzle_stasiun: 'pz', lkpd_detektif: 'dt', misi_mandiri: 'm' };
+  const FEATS = { misi_mandiri: ['v', 'b', 'e', 'd', 'a', 'k'], puzzle_stasiun: ['dl', 'pz'], lkpd_detektif: ['dt'] };
   let ak = null, akKey = '', akDirty = false, akLast = 0, vidOn = 0;
   const akLoad = () => {
     const n = nm(); if (!k || !n) { ak = null; akKey = ''; return false; }
@@ -117,7 +117,17 @@
   const readMis = (gid, h) => {
     let l = {}; try { l = JSON.parse(localStorage.getItem('pp_mis_' + k + '_' + h) || '{}') || {}; } catch (e) { }
     const c = (doc && doc.mis && doc.mis[gid] && doc.mis[gid][h]) || {}; const q = (() => { try { return +PPStore.data.quiz.attempts || 0; } catch (e) { return 0; } })();
-    return { a: c.a || l.a, b: c.b || l.b, v: c.v || l.v, e: c.e || l.e, q: q > 0 || +c.q > 0 || +l.q > 0 };
+    return { a: c.a || l.a, b: c.b || l.b, v: c.v || l.v, e: c.e || l.e, d: c.d || l.d, k: c.k || l.k, q: q > 0 || +c.q > 0 || +l.q > 0 };
+  };
+  const misSet = (gid, h, f) => {          // simpan tanda "sudah dibuka" Stasiun 1 (dipakai nilai misi dan Rekap Nilai)
+    try {
+      const r0 = readMis(gid, h); if (r0[f]) return;
+      let l = {}; try { l = JSON.parse(localStorage.getItem('pp_mis_' + k + '_' + h) || '{}') || {}; } catch (e) { }
+      const c = (doc && doc.mis && doc.mis[gid] && doc.mis[gid][h]) || {}, r = Object.assign({}, c, l); r[f] = 1; r.t = Date.now();
+      try { localStorage.setItem('pp_mis_' + k + '_' + h, JSON.stringify(r)); } catch (e) { }
+      doc.mis = doc.mis || {}; doc.mis[gid] = doc.mis[gid] || {}; doc.mis[gid][h] = r;
+      C().put('rotasi/' + k + '/mis/' + gid + '/' + h, r);
+    } catch (e) { }
   };
   function akTick() {
     if (isGuru() || !doc || !T.state || !PP.registered || !PP.registered()) return;
@@ -131,11 +141,12 @@
     const cur = { f: f && (f === 'm' || feats.indexOf(f) >= 0 || screen === s.r) ? f : '', s: screen, t: Date.now() };
     if (!ak.cur || ak.cur.f !== cur.f || ak.cur.s !== cur.s) akDirty = true; ak.cur = cur;
     if (cur.f && cur.f !== 'm') akMark(x.rd, cur.f, 'o');
+    if (s.r === 'misi_mandiri' && cur.f && cur.f !== 'm' && feats.indexOf(cur.f) >= 0) { akMark(x.rd, cur.f, 'o'); akMark(x.rd, cur.f, 'd'); misSet(g.i, h, cur.f); }   // Stasiun 1: cukup dibuka
     if (s.r === 'puzzle_stasiun' && screen === 'puzzle_stasiun') akMark(x.rd, 'pz', 'o');
     /* selesai? */
     const ev = f2 => ak.ev['r' + x.rd + '_' + f2] || {}, fin = f2 => { const e = ev(f2); return !!e.o; };
     const done = f2 => akMark(x.rd, f2, 'd', !fin(f2));
-    if (s.r === 'misi_mandiri') { const r = readMis(g.i, h); ['v', 'a', 'b', 'e', 'q'].forEach(f2 => { if (r[f2]) done(f2); }); }
+    if (s.r === 'misi_mandiri') { const r = readMis(g.i, h); ['v', 'b', 'e', 'd', 'a', 'k'].forEach(f2 => { if (r[f2]) done(f2); }); }
     else if (s.r === 'puzzle_stasiun') { const z = T.pzOf(doc, ak.n); if (z && z.t) { const pp = z.t.split('/'); if (+pp[1] > 0 && +pp[0] >= +pp[1]) done('pz'); } }
     else if (s.r === 'lkpd_detektif') { if (T.detOf(doc, ak.n) !== '') done('dt'); }
     akPush();

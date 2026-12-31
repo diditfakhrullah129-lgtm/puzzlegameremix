@@ -66,7 +66,7 @@
   document.head.appendChild(css);
 
   const ST = [
-    { go: 'misi_mandiri', ic: '📖', n: 1, t: 'Misi Mandiri', tag: 'Belajar sendiri, pelan tapi pasti', chips: ['📚 Baca materi', '🎬 Tonton video', '🧪 Eksplorasi', '❓ Kuis'], go2: 'Mulai Stasiun 1' },
+    { go: 'misi_mandiri', ic: '📖', n: 1, t: 'Belajar Mandiri', tag: 'Pilih sendiri fitur yang kamu mau', chips: ['🎬 Video', '📖 Materi', '🧪 Eksplorasi', '🧊 3D', '📷 Scan AR', '📚 E-Book'], go2: 'Mulai Stasiun 1' },
     { go: 'puzzle_stasiun', ic: '🧩', n: 2, t: 'Puzzle Fisik', tag: 'Susun bersama teman satu kelompok', chips: ['📄 Unduh PDF', '✅ Ceklis', '👥 Nama kelompok'], go2: 'Mulai Stasiun 2' },
     { go: 'lkpd_detektif', ic: '🕵️', n: 3, t: 'LKPD Detektif', tag: 'Pecahkan kasus lewat kartu', chips: ['🃏 Kartu detektif', '✍️ Isi LKPD', '⭐ Nilai kelompok'], go2: 'Mulai Stasiun 3' }
   ];
