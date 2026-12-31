@@ -616,13 +616,13 @@
   const misNilai = r => Math.min(100, misN(r) * 25);                                   // tiap fitur dibuka 25 poin, membuka 4 fitur sudah nilai penuh
   const misStat = (d, gid) => {
     const g = d.g.filter(x => x.i === gid)[0], mem = g ? g.m : [];
-    const rows = mem.map(n => { const r = misRec(d, gid, hid(n)); return { n, h: hid(n), b: !!r.b, v: !!r.v, a: !!r.a, e: !!r.e, d: !!r.d, k: !!r.k, q: +r.q || 0, nilai: misNilai(r), done: misN(r) >= 3 }; });
+    const rows = mem.map(n => { const r = misRec(d, gid, hid(n)); return { n, h: hid(n), b: !!r.b, v: !!r.v, a: !!r.a, e: !!r.e, d: !!r.d, k: !!r.k, q: +r.q || 0, nilai: misNilai(r), done: misN(r) > 0 }; });
     return { rows, avg: rows.length ? Math.round(rows.reduce((s, x) => s + x.nilai, 0) / rows.length) : 0, nDone: rows.filter(x => x.done).length };
   };
   const misOf = (doc, nama) => {
     try {
       const g = doc.g.filter(x => x.m.some(n => sameN(n, nama)))[0]; if (!g || !doc.mis || !doc.mis[g.i]) return '';
-      const r = misRec(doc, g.i, hid(nama)); return misN(r) ? misNilai(r) : '';
+      const r = misRec(doc, g.i, hid(nama)); return '';   // Stasiun 1 hanya dicatat (ceklis), tanpa nilai
     } catch (e) { return ''; }
   };
 
@@ -650,7 +650,6 @@
       d.mis = d.mis || {}; d.mis[g.i] = d.mis[g.i] || {}; d.mis[g.i][hid(nm())] = r;
       wr(() => C().put('rotasi/' + k + '/mis/' + g.i + '/' + hid(nm()), r));
       const st = d.st.filter(s => s.r === 'misi_mandiri')[0];
-      if (st) { const sc = misStat(d, g.i).avg; d.skor = d.skor || {}; d.skor[g.i] = d.skor[g.i] || {}; d.skor[g.i][st.i] = sc; wr(() => C().put('rotasi/' + k + '/skor/' + g.i + '/' + st.i, sc)); }
     };
     /* ---- video animasi (diambil dari daftar video yang sama dengan menu Video Animasi) ---- */
     const vids = () => (PP.VIDEOS || []);
@@ -699,7 +698,7 @@
       let a = head, b = '';
       if (isGuru()) {
         hideVid();
-        b += classPick() + '<div class="rt-card"><b>📊 Pantau misi mandiri</b><div class="rt-scroll"><table class="rt-tb"><thead><tr><th>Kelompok</th><th>Anggota tuntas</th><th>Nilai</th></tr></thead><tbody>' + d.g.map(g2 => { const S = misStat(d, g2.i); return '<tr><th>' + esc(g2.n) + '</th><td>' + S.rows.map(x => chip(x.done, esc(x.n) + ' · ' + x.nilai)).join(' ') + '</td><td><b>' + S.avg + '</b></td></tr>'; }).join('') + '</tbody></table></div></div>';
+        b += classPick() + '<div class="rt-card"><b>📊 Pantau misi mandiri</b><div class="rt-scroll"><table class="rt-tb"><thead><tr><th>Kelompok</th><th>Fitur yang sudah dibuka (dari 6)</th></tr></thead><tbody>' + d.g.map(g2 => { const S = misStat(d, g2.i); return '<tr><th>' + esc(g2.n) + '</th><td>' + S.rows.map(x => chip(x.done, esc(x.n) + ' · ' + misN(x) + '/6')).join(' ') + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
         if (!d.st.some(s => s.r === 'misi_mandiri')) b += '<p class="rt-note">Stasiun belum dihubungkan. Di tab Stasiun, pilih tombol langsung ke "Misi Belajar Mandiri".</p>';
       } else {
         V.hidden = true; a = '';
@@ -707,7 +706,7 @@
         if (!g) a += classPick() + '<p class="rt-note">Namamu belum ada di kelompok kelas ini, jadi nilai belum masuk ke kelompok. Tetap pilih fiturnya, lalu beri tahu gurumu.</p>';
         const T = [['v', '🎬', 'Video animasi', 'video', '#ff9a4a|#e8651a'], ['b', '📖', 'Materi pembelajaran', 'materi_hub', '#4aa8ff|#1d6fd1'], ['e', '🧪', 'Eksplorasi Pythagoras', 'eksplorasiSlider', '#46d48a|#12904a'], ['d', '🧊', '3D Assemblr Edu', 'eksplorasi', '#b389ff|#6b3fd0'], ['a', '📷', 'Scan Kamera AR', 'scan_ar', '#ff6b5e|#c0281c'], ['k', '📚', 'E-Book', 'ebook', '#f2c230|#c28a00']];
         const n = misN(r);
-        a += '<div class="msh"><div class="msh-top"><span class="msh-bot" aria-hidden="true">🤖</span><div style="flex:1;min-width:0"><b>Pilih sendiri yang mau kamu buka!</b><small>Tidak harus semuanya. ' + n + ' dari ' + T.length + ' dibuka, tercatat otomatis' + (g ? ' · nilai ' + mine : '') + '.</small><div class="msh-bar"><i style="width:' + Math.round(100 * n / T.length) + '%"></i></div></div></div><div class="msh-grid">' +
+        a += '<div class="msh"><div class="msh-top"><span class="msh-bot" aria-hidden="true">🤖</span><div style="flex:1;min-width:0"><b>Pilih sendiri yang mau kamu buka!</b><small>Tidak harus semuanya. ' + n + ' dari ' + T.length + ' dibuka, tercatat otomatis' + '' + '.</small><div class="msh-bar"><i style="width:' + Math.round(100 * n / T.length) + '%"></i></div></div></div><div class="msh-grid">' +
           T.map((t, i) => { const c = t[4].split('|'); return '<button type="button" class="msh-b' + (r[t[0]] ? ' on' : '') + '" style="--c:' + c[0] + ';--c2:' + c[1] + ';--i:' + i + '" data-ms="go|' + t[3] + '|' + t[0] + '">' + (r[t[0]] ? '<span class="msh-ck">✅</span>' : '') + '<i>' + t[1] + '</i><b>' + t[2] + '</b><small>' + (r[t[0]] ? 'sudah dibuka' : 'ketuk untuk membuka') + '</small></button>'; }).join('') + '</div></div>';
       }
       A.innerHTML = a; B.innerHTML = b;
