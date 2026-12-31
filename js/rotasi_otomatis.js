@@ -14,7 +14,7 @@
   const scr = () => document.body.dataset.screen || '';
   const HIDE = /^(splash|rotasi|rotasi-layar|stasiun|jelajah|profil|profil-guru|login)$/;
   const NONAV = /^(splash|profil|profil-guru|login)$/;
-  const nm = () => String(PP.nm ? PP.nm() : '').trim();
+  const nm = () => (T.me ? T.me() : String(PP.nm ? PP.nm() : '').trim());
   window.PPRotAuto = { ok: false, t: 0 };
 
   const st = document.createElement('style');
@@ -27,7 +27,7 @@
   @media (max-height:480px) and (min-aspect-ratio:1/1){#rtHud{top:calc(var(--hud-h,40px) + 2px);padding:2px 10px;font-size:.62rem}#rtHud .t{font-size:.9rem}#rtGoBn{top:8%;padding:8px 12px}#rtGoBn .ic{font-size:1.6rem}}`;
   document.head.appendChild(st);
 
-  let k = '', doc = null, stopW = null, hud = null, bn = null, tm = 0;
+  let beatK = '', k = '', doc = null, stopW = null, hud = null, bn = null, tm = 0;
   const kelas = () => { try { return T.pickKelas() || ''; } catch (e) { return ''; } };
   const myGi = d => { const n = nm(); return n ? d.g.findIndex(g => g.m.some(x => T.sameN(x, n))) : -1; };
 
@@ -38,13 +38,13 @@
     let ok = false; try { ok = !!(await C().put('rotasi/' + kk + '/hadir/' + T.hid(n), { n, t: Date.now() })) && C().online(); } catch (e) { }
     PPRotAuto.ok = ok; PPRotAuto.t = Date.now();
   }
-  setInterval(beat, 20000); setTimeout(beat, 3000); document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(); });
+  setInterval(beat, 15000); setTimeout(beat, 3000); document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(); });
 
   /* ---- pantau jadwal ---- */
   function watch() {
     const kk = kelas(); if (kk === k && stopW) return; stopW && stopW(); stopW = null; k = kk; doc = null; paint();
     if (!k) return;
-    stopW = C().watch('rotasi/' + k, v => { doc = v ? T.norm(v) : null; paint(); }, 2000);
+    stopW = C().watch('rotasi/' + k, v => { doc = v ? T.norm(v) : null; if (doc && beatK !== k) { beatK = k; beat(); } paint(); }, 2000);
   }
   setInterval(watch, 5000); setTimeout(watch, 1500);
 

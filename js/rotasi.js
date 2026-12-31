@@ -15,6 +15,14 @@
   const isGuru = () => { try { return !!PP.isTeacher(); } catch (e) { return false; } };
   const needGuru = (f, why) => { try { if (window.PPGuru && !PPGuru.isGuru()) return PPGuru.login(ok => ok && f(), why || 'mengatur Station Rotation'); } catch (e) { } f(); };
   const sameN = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+  /* Nama siswa saat login kadang beda tulisan dengan daftar siswa (mis. "Didit" vs "Didit Fakhrullah"). canon() memetakan ke nama di daftar kelompok
+     bila cocok persis (abaikan huruf besar/tanda baca) atau cocok sebagian dan hanya satu nama di daftar yang cocok. */
+  const nk = s => String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9\u00c0-\u024f ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const fz = (a, b) => { a = nk(a); b = nk(b); if (!a || !b) return false; if (a === b) return true; const ta = a.split(' '), tb = b.split(' '), sm = ta.length <= tb.length ? ta : tb, lg = ta.length <= tb.length ? tb : ta; return sm.every(t => lg.indexOf(t) >= 0); };
+  let ROST = [];
+  const rawNm = () => String(window.PP && PP.nm ? PP.nm() : '').trim();
+  const canon = n => { n = String(n == null ? '' : n).trim(); if (!n || !ROST.length) return n; const e = ROST.filter(x => nk(x) === nk(n)); if (e.length) return e[0]; const f = ROST.filter(x => fz(x, n)); return f.length === 1 ? f[0] : n; };
+  const me = () => canon(rawNm());
   const arr = x => Array.isArray(x) ? x.filter(v => v != null) : Object.keys(x || {}).sort((a, b) => a - b).map(k => x[k]);
   const normK = s => {                              // "VIII A", "8a", "8A" -> "8A"
     const raw = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -49,7 +57,7 @@
   const DEF_D = { i: 'D', n: 'Dipimpin Guru', j: 'g', t: 'Bersama guru: diskusi, penguatan konsep, dan tanya jawab tentang Teorema Pythagoras.', r: '' };
   const KS0 = [{ a: 1, b: 5 }, { a: 6, b: 10 }, { a: 11, b: 14 }];     // set kartu LKPD Detektif (nomor kartu 1-14)
   const newDoc = () => ({ v: 1, dur: 15, st: DEF_ST.map(s => Object.assign({}, s)), g: [], run: { on: false, s: 0, a: 0 }, skor: {}, puz: {}, tj: '', tp: 'Teorema Pythagoras' });
-  const norm = d => {                                // Firebase membuang array/objek kosong: pulihkan bentuknya
+  const norm0 = d => {                                // Firebase membuang array/objek kosong: pulihkan bentuknya
     d = d || {};
     const o = newDoc();
     o.dur = Math.max(5, Math.min(60, +d.dur || 15));
@@ -70,6 +78,7 @@
     if (d.evl && typeof d.evl === 'object' && +d.evl.t > 0) o.evl = { t: +d.evl.t, m: Math.max(3, Math.min(30, +d.evl.m || 10)) };   // pemicu Evaluasi Jelajah Dunia
     return o;
   };
+  const norm = d => { const r = norm0(d); try { const all = []; (r.g || []).forEach(g => (g.m || []).forEach(n => all.push(n))); if (all.length) ROST = all; } catch (e) { } return r; };
   const hid = s => { s = String(s).trim().toLowerCase(); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return 'n' + (h >>> 0).toString(36); };
   /* waktu & giliran */
   const durMs = d => d.dur * 60000;
@@ -189,8 +198,15 @@
 
 
   /* ---------- koneksi siswa (hadir di server) & pemeriksaan sebelum mulai ---------- */
-  const PRES_MS = 60000;
-  const presOn = (pres, n) => { const r = pres && pres[hid(n)]; return !!(r && Date.now() - (+r.t || 0) < PRES_MS); };
+  const PRES_MS = 50000;
+  /* cari catatan siswa (hadir/aktivitas) untuk anggota n: kunci nama persis, lalu nama sama, lalu cocok sebagian yang tidak ambigu */
+  const byName = (map, n) => {
+    if (!map || typeof map !== 'object') return null; const r = map[hid(n)]; if (r) return r; const ks = Object.keys(map);
+    for (const k of ks) { const x = map[k]; if (x && x.n && nk(x.n) === nk(n)) return x; }
+    for (const k of ks) { const x = map[k]; if (!x || !x.n || ROST.some(m => nk(m) === nk(x.n))) continue; if (fz(x.n, n) && ROST.filter(m => fz(m, x.n)).length === 1) return x; }
+    return null;
+  };
+  const presOn = (pres, n) => { const r = byName(pres, n); return !!(r && Date.now() - (+r.t || 0) < PRES_MS); };
   const presSum = (d, pres) => { const all = [], off = []; d.g.forEach(g => g.m.forEach(n => { all.push(n); if (!presOn(pres, n)) off.push(n); })); return { all, off, on: all.length - off.length }; };
   /* ---- Pantauan guru: apa yang sedang dan sudah dikerjakan tiap siswa (data dari rotasi_otomatis.js) ---- */
   const FLAB = { v: ['🎬', 'Video animasi'], a: ['📷', 'Scan AR puzzle'], b: ['📖', 'Materi'], e: ['🧊', 'Eksplorasi 3D (bonus)'], q: ['📝', 'Kuis'], dl: ['📄', 'Unduh PDF puzzle'], pz: ['🧩', 'Mengerjakan puzzle'], dt: ['🕵️', 'LKPD Detektif'] };
@@ -214,7 +230,7 @@
     h += '<div class="rt-grid">' + d.g.map((g, gi) => {
       const s = stOf(d, gi, Math.min(x.rd, x.S - 1)), fs = FEATS[s.r] || [];
       return `<div class="rt-g"><b>${esc(g.n)}</b> <span class="small">· 📍 Stasiun ${esc(s.i)}: ${esc(s.n)}</span>` + (g.m.map(n => {
-        const a = akt[hid(n)] || {}, ev = a.ev || {}, on = presOn(pres, n), live = a.cur && Date.now() - (+a.cur.t || 0) < 60000 && on;
+        const a = byName(akt, n) || {}, ev = a.ev || {}, on = presOn(pres, n), live = a.cur && Date.now() - (+a.cur.t || 0) < 60000 && on;
         const nowF = live && a.rd === x.rd ? a.cur.f : '';
         let now = !on ? '⚪ tidak terhubung' : !live ? '🟢 terhubung · belum aktif' : (NOW[nowF] ? '🔴 ' + NOW[nowF] : '🔴 sedang membuka fitur lain (' + esc(a.cur.s || '-') + ')');
         if (live && a.rd !== x.rd) now = '🟢 terhubung · belum pindah ke stasiun rotasi ini';
@@ -359,7 +375,7 @@
       fail = false; d = null; draw(); if (!k) return;
       const v = await C().get('rotasi/' + k);
       if (v === undefined) { fail = true; draw(); return; }
-      d = norm(v); if (!d.g.length) names = []; names = await roster(k); unP && unP(); unP = C().watch('rotasi/' + k + '/hadir', hv => { pres = hv && typeof hv === 'object' ? hv : {}; }, 3000); unA && unA(); unA = C().watch('rotasi/' + k + '/akt', av => { akt = av && typeof av === 'object' ? av : {}; }, 3000); { const x0 = state(d); if (x0.started && !x0.done && tab === 'kel') tab = 'pan'; } draw();
+      d = norm(v); if (!d.g.length) names = []; names = await roster(k); unP && unP(); unP = C().watch('rotasi/' + k + '/hadir', hv => { pres = hv && typeof hv === 'object' ? hv : {}; }, 2000); unA && unA(); unA = C().watch('rotasi/' + k + '/akt', av => { akt = av && typeof av === 'object' ? av : {}; }, 3000); { const x0 = state(d); if (x0.started && !x0.done && tab === 'kel') tab = 'pan'; } draw();
     };
     const auto = n => {
       n = Math.max(2, Math.min(12, +n || 3)); const sh = shuffle(names);
@@ -480,7 +496,7 @@
   PP.screens.stasiun = function () {
     let k = pickKelas(), d = null, stop = null, iv = 0, sig = '', root = null, lastRd = -2; const bag = [];
     const $ = s => root && root.querySelector(s);
-    const nm = () => String(PP.nm ? PP.nm() : '').trim();
+    const nm = () => me();
     const draw = () => {
       const el = $('#stBox'); if (!el) return;
       const head = '<div class="ab-head"><div><h2 class="h-title" style="margin:0">Stasiun Saya</h2><p class="small" style="margin:0">Ke mana kelompokmu sekarang dan apa tugasnya.</p></div></div>';
@@ -599,7 +615,7 @@
   PP.screens.misi_mandiri = function () {
     let k = pickKelas(), d = null, stop = null, root = null, busy = 0, iv = 0, sigKey = '', pend = false, lastQ = -1, vi = 0, vidBuilt = false; const bag = [];
     const $ = s => root && root.querySelector(s);
-    const nm = () => String(PP.nm ? PP.nm() : '').trim();
+    const nm = () => me();
     const quizBest = () => { try { const q = PPStore.data.quiz; return q && q.best ? Math.max(0, Math.min(100, Math.round(+q.best.score || 0))) : 0; } catch (e) { return 0; } };
     const quizTry = () => { try { return +PPStore.data.quiz.attempts || 0; } catch (e) { return 0; } };
     const myGroup = () => d && d.g.filter(x => x.m.some(n => sameN(n, nm())))[0];
@@ -729,7 +745,7 @@
     load: async () => {
       const k = pickKelas(); if (!k) return null;
       const v = await C().get('rotasi/' + k); detD = norm(v || {}); detK = k; cache[k] = detD;
-      const nm = String(PP.nm ? PP.nm() : '').trim(), gi = detD.g.findIndex(g => g.m.some(n => sameN(n, nm)));
+      const nm = me(), gi = detD.g.findIndex(g => g.m.some(n => sameN(n, nm)));
       return { kelas: k, sets: detD.ks.map(x => [x.a, x.b]), groups: detD.g.map((g, i) => ({ n: i + 1, gid: g.i, name: g.n, members: g.m.slice(), set: detSetOf(detD, i) })), mine: gi >= 0 ? gi + 1 : 0 };
     },
     save: async (n, rec) => {
@@ -746,7 +762,7 @@
   PP.screens.puzzle_stasiun = function () {
     let k = pickKelas(), d = null, gid = '', stop = null, root = null, busy = 0, pend = false, iv = 0, miss = false, sigKey = ''; const bag = [];
     const $ = s => root && root.querySelector(s);
-    const nm = () => String(PP.nm ? PP.nm() : '').trim();
+    const nm = () => me();
     const LSG = 'pp_puz_g_';
     const getSel = () => { try { return localStorage.getItem(LSG + k) || ''; } catch (e) { return ''; } };
     const setSel = v => { try { localStorage.setItem(LSG + k, v); } catch (e) { } };
@@ -1108,5 +1124,5 @@
   }
   try { const p = pickKelas(); if (p) ensure(p); } catch (e) { }
 
-  window.PPRotasi = { ready: ensure, _t: { pzOf, detOf, misOf, norm, state, stOf, stnOf, act, normK, fmt, arr, hid, sameN, pickKelas, JENIS, IKON, rLabel, beep, durMs } };
+  window.PPRotasi = { ready: ensure, _t: { me, canon, pzOf, detOf, misOf, norm, state, stOf, stnOf, act, normK, fmt, arr, hid, sameN, pickKelas, JENIS, IKON, rLabel, beep, durMs } };
 })();
