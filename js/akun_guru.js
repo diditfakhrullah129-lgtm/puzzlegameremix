@@ -86,11 +86,17 @@ body[data-screen="menu"] .hub .menu-card[data-go="akunguru"] .mc-plate{backgroun
         async function load(more) {
           if (!A.online()) { st.err = 'Firebase belum aktif. Isi firebase-config.js.'; st.loading = false; draw(); return; }
           try {
-            const [lg, ro] = await Promise.all([A.req('GET', 'log/' + st.sa + '?orderBy=%22%24key%22&limitToLast=' + (more ? st.logs.length + 200 : Math.max(200, st.logs.length))), A.req('GET', 'daftar/' + st.sa)]);
-            st.logs = parseLogs(lg); st.roster = ro || {}; st.err = '';
+            const ra = await A.roomKey(), lim = more ? st.logs.length + 200 : Math.max(200, st.logs.length), ids = ra && ra !== st.sa ? [st.sa, ra] : [st.sa];
+            const got = await Promise.all(ids.map(async (id, i) => { try { return [await A.req('GET', 'log/' + id + '?orderBy=%22%24key%22&limitToLast=' + lim), await A.req('GET', 'daftar/' + id)]; } catch (e) { if (i === 0) throw e; return [null, null]; } }));
+            const lg = {}, ro = {}, seen = {};
+            got.forEach(g => { Object.keys(g[0] || {}).forEach(k => { const x = g[0][k], sg = x.t + '|' + x.n + '|' + x.e; if (!seen[sg]) { seen[sg] = 1; lg[k] = x; } }); Object.keys(g[1] || {}).forEach(k => { const x = g[1][k]; if (!ro[k] || (+x.u || 0) > (+ro[k].u || 0)) ro[k] = x; }); });
+            const sig = JSON.stringify([lg, ro]);
+            if (sig === st.sig && !st.loading && !st.err) return; st.sig = sig;
+            st.logs = parseLogs(lg).sort((a, b) => (a.t || 0) - (b.t || 0)); st.roster = ro; st.err = '';
           } catch (e) { st.err = 'Gagal mengambil data: ' + (e.message || e); }
           st.loading = false; if (alive) draw();
         }
+        const ON_MS = 150000, isOn = x => Date.now() - (+x.u || 0) < ON_MS;
         const list = () => Object.keys(st.roster).map(k => Object.assign({ key: k }, st.roster[k])).sort((a, b) => (b.l || 0) - (a.l || 0));
         const TTL = { home: 'Data Akun', ringkas: 'Ringkasan', riwayat: 'Riwayat Akses', akun: 'Daftar Akun', bersih: 'Pembersihan' };
         function pager(total) {
@@ -110,10 +116,10 @@ body[data-screen="menu"] .hub .menu-card[data-go="akunguru"] .mc-plate{backgroun
           let body = '';
           if (st.loading) body = '<p class="ag-empty">Memuat data dari Firebase…</p>';
           else if (st.v === 'home') {
-            const T = [['ringkas', 'Ringkasan', R.length + ' akun · ' + hari + ' masuk hari ini'], ['riwayat', 'Riwayat Akses', L.length + ' catatan'], ['akun', 'Daftar Akun', R.length + ' akun terdaftar'], ['bersih', 'Pembersihan', 'Hapus data lama']];
+            const T = [['ringkas', 'Ringkasan', R.length + ' akun · ' + R.filter(isOn).length + ' online · ' + hari + ' masuk hari ini'], ['riwayat', 'Riwayat Akses', L.length + ' catatan'], ['akun', 'Daftar Akun', R.length + ' akun terdaftar'], ['bersih', 'Pembersihan', 'Hapus data lama']];
             body = '<div class="ag-tiles">' + T.map((t, i) => `<button type="button" class="ag-t ag-t${i}" data-v="${t[0]}" style="--i:${i}">${IC[t[0]]}<b>${t[1]}</b><small>${t[2]}</small></button>`).join('') + '</div>';
           } else if (st.v === 'ringkas') {
-            const C = [[R.length, 'Akun terdaftar'], [R.filter(x => x.r === 'siswa').length, 'Siswa'], [R.filter(x => x.r === 'guru').length, 'Guru'], [hari, 'Masuk hari ini'], [uniq, 'Pengguna unik'], [L.length, 'Catatan riwayat']];
+            const C = [[R.filter(isOn).length, '🟢 Online sekarang'], [R.length, 'Akun terdaftar'], [R.filter(x => x.r === 'siswa').length, 'Siswa'], [R.filter(x => x.r === 'guru').length, 'Guru'], [hari, 'Masuk hari ini'], [uniq, 'Pengguna unik'], ];
             body = `<div class="ag-cards">${C.map(c => `<div class="ag-c"><b>${c[0]}</b><small>${c[1]}</small></div>`).join('')}</div>
               <p class="ag-note"><b>Penyimpanan Firebase:</b> ${kb < 1024 ? kb.toFixed(1) + ' KB' : (kb / 1024).toFixed(2) + ' MB'} dari 1 GB (paket gratis)</p><div class="ag-bar"><i style="width:${Math.max(1, pct)}%"></i></div>`;
           } else if (st.v === 'riwayat') {
@@ -123,7 +129,7 @@ body[data-screen="menu"] .hub .menu-card[data-go="akunguru"] .mc-plate{backgroun
               <div class="ag-list">${rows.length ? rows.slice(st.pg * st.ps, st.pg * st.ps + st.ps).map(x => `<div class="ag-r"><div class="m"><b>${esc(x.n)}</b><small>${esc(fmt(x.t))} · ${esc(x.k || '-')} · ${esc(x.r)}</small></div><span class="ag-b" style="background:${(EV[x.e] || ['', '#666'])[1]}">${esc((EV[x.e] || [x.e])[0])}</span></div>`).join('') : '<p class="ag-empty">Belum ada riwayat.</p>'}</div>${pager(rows.length)}`;
           } else if (st.v === 'akun') {
             pager(R.length);
-            body = `<div class="ag-list">${R.length ? R.slice(st.pg * st.ps, st.pg * st.ps + st.ps).map(x => `<div class="ag-r"><div class="m"><b>${esc(x.n)}</b><small>${esc(x.k || '-')} · ${esc(x.r)} · XP ${x.xp | 0} · masuk ${x.l ? esc(fmt(x.l)) : '-'}</small></div><button class="ag-del" data-del="${esc(x.key)}" type="button" aria-label="Hapus akun">🗑</button></div>`).join('') : '<p class="ag-empty">Belum ada akun.</p>'}</div>${pager(R.length)}`;
+            body = `<div class="ag-list">${R.length ? R.slice(st.pg * st.ps, st.pg * st.ps + st.ps).map(x => `<div class="ag-r"><div class="m"><b>${isOn(x) ? '🟢' : '⚪'} ${esc(x.n)}</b><small>${isOn(x) ? 'online · ' : ''}${esc(x.k || '-')} · ${esc(x.r)} · XP ${x.xp | 0} · masuk ${x.l ? esc(fmt(x.l)) : '-'}</small></div><button class="ag-del" data-del="${esc(x.key)}" type="button" aria-label="Hapus akun">🗑</button></div>`).join('') : '<p class="ag-empty">Belum ada akun.</p>'}</div>${pager(R.length)}`;
           } else body = `<div class="ag-warn">⚠ Semua penghapusan langsung ke Firebase dan tidak bisa dibatalkan.</div>
             <div class="ag-opts"><button class="ag-o blue" id="agHr" type="button"><i>🕘</i>Hapus riwayat akses<small>7 hari / 30 hari / semua</small></button><button class="ag-o" data-ac="30" type="button"><i>💤</i>Akun tidak aktif<small>lebih dari 30 hari</small></button><button class="ag-o" data-ac="90" type="button"><i>🗂</i>Akun tidak aktif<small>lebih dari 90 hari</small></button><button class="ag-o red" id="agAllSis" type="button"><i>⚠</i>Hapus SEMUA siswa<small>zona bahaya</small></button></div>`;
           const home = st.v === 'home';

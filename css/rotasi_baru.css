@@ -112,3 +112,5 @@
 #rtHub>.ab-head p{color:#4a2a1d!important}
 .rt-pool{cursor:default}
 #rtBody [data-mx]{background:#fff}#rtBody [data-mx]:hover{background:#ffd9d9}
+/* hp-fix46: daftar siswa terhubung tidak berkedip */
+#rtPres .rt-g{animation:none!important}
