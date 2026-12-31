@@ -897,11 +897,31 @@
       fSet(i, url);
       d.puz = d.puz || {}; const r0 = d.puz[g0] = d.puz[g0] || {}; r0.fo = oo(r0.fo); r0.fo['p' + i] = oo(r0.fo['p' + i]); r0.fo['p' + i][h] = Date.now();
       wr(() => C().put('rotasi/' + k + '/puz/' + g0 + '/fo/p' + i + '/' + h, Date.now()));
+      wr(() => C().put('rotasi_foto/' + k + '/' + g0 + '/p' + i + '/' + h, { s: url, t: Date.now(), n: String(nm()).slice(0, 60) }));   // foto untuk guru, di luar dokumen rotasi agar tidak ikut ditarik tiap 3 detik
       try { beep(1); } catch (e) { } PP.ui.toast('Foto terunggah. Ini penjelasannya!');
       sayNow(i); if (root) draw();
     };
     const sayNow = i => { try { speak(sayTxt(i)); } catch (e) { } };
     const stuBar = t => '<div class="pzu-top" style="padding:4px 10px"><button class="pzu-bk" data-pz="v|home" aria-label="Kembali">◀</button><b style="flex:1">' + t + '</b></div>';
+    let fotos = null, fotoT = 0;
+    const fotoRows = () => {
+      const out = [], o = oo(fotos);
+      Object.keys(o).forEach(g => Object.keys(oo(o[g])).forEach(pk => Object.keys(oo(o[g][pk])).forEach(h => { const r = o[g][pk][h]; if (r && r.s) out.push({ g, i: +String(pk).slice(1), h, s: r.s, t: +r.t || 0, n: r.n || '' }); })));
+      return out.sort((a, b) => a.i - b.i || b.t - a.t);
+    };
+    const drawFoto = () => {
+      const el = $('#pzFoto'); if (!el) return; const rows = fotoRows();
+      el.innerHTML = '<div class="rt-row" style="justify-content:space-between"><b>📷 Foto susunan puzzle siswa (' + rows.length + ')</b><button class="btn sm" data-pz="fref">⟳ Segarkan</button></div>' + (fotos === null ? '<p class="small">Memuat…</p>' : rows.length ? '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px">' + rows.map((r, j) => '<button class="rt-chip" style="padding:3px;height:auto;display:block;text-align:center" data-pz="fz|' + j + '"><img src="' + r.s + '" alt="" style="width:100%;height:80px;object-fit:cover;border-radius:8px;display:block"><small style="display:block;font-weight:800;line-height:1.15">' + esc(PZ[r.i] ? PZ[r.i].n : 'Puzzle') + '<br>' + esc(r.n || groupName(r.g)) + '</small></button>').join('') + '</div>' : '<p class="small">Belum ada foto yang diunggah siswa.</p>');
+    };
+    const loadFoto = async force => {
+      if (!isGuru() || !k) return; if (!force && Date.now() - fotoT < 12000) return; fotoT = Date.now();
+      try { const v = await C().get('rotasi_foto/' + k); if (v !== undefined) fotos = v || {}; } catch (e) { }
+      if (root && !typing()) drawFoto();
+    };
+    const fotoBig = j => {
+      const r = fotoRows()[j]; if (!r) return;
+      PP.ui.modal('<h3 class="h-title">' + esc(PZ[r.i] ? PZ[r.i].n + ' · ' + PZ[r.i].t : 'Puzzle') + '</h3><p class="small" style="margin:0 0 6px">' + esc(r.n || '') + ' · ' + esc(groupName(r.g)) + '</p><img src="' + r.s + '" alt="Foto susunan puzzle" style="width:100%;max-height:60vh;object-fit:contain;border-radius:12px;border:3px solid #3b2a75"><div class="row end" style="margin-top:8px"><a class="btn" href="' + r.s + '" download="puzzle' + (r.i + 1) + '-' + esc((r.n || 'siswa').replace(/[^A-Za-z0-9]+/g, '-')) + '.jpg">⬇ Unduh</a><button class="btn" data-close>Tutup</button></div>');
+    };
     const drawAll = () => {
       let h = '<div class="rt-card"><b>📊 Pantau semua kelompok</b><div class="rt-scroll"><table class="rt-tb"><thead><tr><th>Kelompok</th>' + PZ.map((_, i) => '<th>P' + (i + 1) + '</th>').join('') + '<th>Nilai</th></tr></thead><tbody>' +
         d.g.concat(manualIds().map(m => ({ i: m, n: groupName(m) }))).map(g => { const s = pzStat(d, g.i); return '<tr><th><button class="rt-chip" data-pz="pick|' + esc(g.i) + '">' + esc(groupName(g.i)) + '</button></th>' + PZ.map((_, i) => '<td style="text-align:center">' + (s.done(i) ? '✅' : '') + '</td>').join('') + '<td><b>' + s.score + '</b></td></tr>'; }).join('') + '</tbody></table></div></div>';
@@ -927,9 +947,9 @@
       if (!gid) {
         h += '<div class="rt-card"><b>Pilih kelompokmu</b><label>Kelompok</label><select class="rt-in" id="pzG"><option value="">— pilih kelompok —</option>' + d.g.map(g => '<option value="' + esc(g.i) + '">' + esc(groupName(g.i)) + '</option>').join('') + manualIds().map(m => '<option value="' + esc(m) + '">' + esc(groupName(m)) + '</option>').join('') + '<option value="__baru">Kelompok lain (tulis sendiri)…</option></select></div>';
       } else h += drawGroup();
+      if (isGuru()) h += '<div class="rt-card" id="pzFoto"><b>📷 Foto susunan puzzle siswa</b><p class="small">Memuat…</p></div>';
             if (isGuru()) h += drawAll() + '<div class="row"><button class="btn green" data-go="rotasi">Buka Station Rotation</button></div>';
-      el.innerHTML = h;
-      
+      el.innerHTML = h; if (isGuru()) { drawFoto(); loadFoto(); }
     };
     const setLocalAs = as => { loc().as = as; };
     const curAs = () => { const S = pzStat(d, gid), as = {}; S.as.forEach((a, p) => { if (a.length) { as['p' + p] = {}; a.forEach(h => { as['p' + p][h] = 1; }); } }); return as; };
@@ -940,6 +960,8 @@
     const act2 = async s => {
       const p = s.split('|'), a = p[0];
       if (a === 'v') { sv = p[1]; if (p[1] === 'pz') si = +p[2] || 0; try { stopSpeak(); } catch (e) { } return draw(); }
+      if (a === 'fref') { loadFoto(true); return; }
+      if (a === 'fz') return fotoBig(+p[1]);
       if (a === 'say') return sayNow(+p[1]);
       if (a === 'mute') { try { stopSpeak(); } catch (e) { } return; }
       if (a === 'fo') { const f = $(p[1] === 'cam' ? '#pzuCam' : '#pzuGal'); if (f) f.click(); return; }
