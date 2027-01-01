@@ -219,8 +219,8 @@ const NPCS=[
   dialog:["Halo, {nama}! Aku penjaga Game dan Tantangan.","Empat permainan seru. Mau ke sana sekarang?"],pages:[]},
  {id:"pak_amat",nama:"Desa Teman-Temanku",fase:"inti",bagian:"Temui sepuluh teman di desa.",x:20,y:57,head:false,route:"desa",guru:false,
   dialog:["Halo, {nama}! Aku penjaga Desa Teman-Temanku.","Temui sepuluh teman di desa. Mau ke sana sekarang?"],pages:[]},
- {id:"mas_karya",nama:"Petualangan Bab 3",fase:"inti",bagian:"Temui 25 tokoh dan buka lembaran buku.",x:25,y:57,head:false,route:"petualangan",guru:false,
-  dialog:["Halo, {nama}! Aku penjaga Petualangan Bab 3.","Temui 25 tokoh dan buka lembaran buku. Mau ke sana sekarang?"],pages:[]},
+ {id:"mas_karya",nama:"Kartu Jawab Pythagoras",fase:"inti",bagian:"Jawab kartu soal Pythagoras dan kumpulkan nilai.",x:25,y:57,head:false,route:"petualangan",guru:false,
+  dialog:["Halo, {nama}! Aku penjaga Kartu Jawab Pythagoras.","Jawab kartu soal Pythagoras dan kumpulkan nilai. Mau main sekarang?"],pages:[]},
  {id:"pasti_pasang",nama:"Kuis Interaktif",fase:"inti",bagian:"Lima belas soal dengan pembahasan.",x:6,y:51,head:false,route:"kuis",guru:false,
   dialog:["Halo, {nama}! Aku penjaga Kuis Interaktif.","Lima belas soal dengan pembahasan. Mau ke sana sekarang?"],pages:[]},
  {id:"kak_nada",nama:"Station Rotation",fase:"inti",bagian:"Belajar berputar dari stasiun ke stasiun.",x:12,y:51,head:false,route:"stasiun_hub",guru:false,
@@ -597,11 +597,11 @@ const TV_SRC=['../assets/video/tv_belajar.mp4'];
       { ic: 'hobi_sepeda', j: 'Berjalan di desa', d: 'Gerakkan karakter dengan tombol panah atau joystick. Dekati teman lalu bicara dengannya.' },
       { ic: 'hobi_kelereng', j: 'Selesaikan misi', d: 'Setiap teman memberi satu misi. Jawab dengan benar untuk mengumpulkan koin.' },
       { ic: 'hobi_piala', j: 'Progres tersimpan', d: 'Kemajuanmu tersimpan otomatis dan bisa dilihat guru.' }] },
-    petualangan: { tag: 'Temui 25 tokoh dan buka lembaran buku', langkah: [
-      { ic: 'ikon_mas_karya', j: 'Petualangan Bab Tiga', d: 'Jelajahi tiga zona dan temui dua puluh lima tokoh yang menjelaskan materi.' },
-      { ic: 'hobi_sepeda', j: 'Dekati dan bicara', d: 'Berjalan ke dekat tokoh, lalu tekan tombol F atau tombol bicara di layar.' },
-      { ic: 'hobi_buku', j: 'Buka materi', d: 'Tekan Buka Materi untuk membaca lembaran buku. Tekan Selesai untuk kembali berjalan.' },
-      { ic: 'hobi_piala', j: 'Kumpulkan bintang', d: 'Setiap tokoh yang ditemui menambah bintangmu.' }] },
+    petualangan: { tag: 'Jawab kartu soal Pythagoras', langkah: [
+      { ic: 'ikon_mas_karya', j: 'Kartu Jawab Pythagoras', d: 'Pilih tema soal, lalu jawab kartu satu per satu.' },
+      { ic: 'hobi_buku', j: 'Baca soal dengan teliti', d: 'Tentukan sisi miring, alas, dan tegak sebelum menghitung.' },
+      { ic: 'hobi_sepeda', j: 'Lihat pembahasan', d: 'Setelah menjawab, baca pembahasan agar paham caranya.' },
+      { ic: 'hobi_piala', j: 'Nilai tersimpan', d: 'Nilai terbaikmu tampil di rekap guru.' }] },
     kuis: { tag: 'Soal-soal dengan pembahasan', langkah: [
       { ic: 'ikon_pasti_pasang', j: 'Kuis interaktif', d: 'Ada lima belas soal untuk menguji pemahamanmu tentang Bab Tiga.' },
       { ic: 'hobi_kanvas_lukis', j: 'Pilih jawaban', d: 'Baca soal dengan teliti, lalu ketuk satu jawaban yang menurutmu benar.' },
