@@ -105,7 +105,7 @@
   const x3F = {}, x3S = {};       // id -> pembungkus iframe ; id -> 0 belum, 1 memuat, 2 selesai
   const x3State = id => x3S[id] || 0;
   const x3Wrap = id => x3F[id] && x3F[id].w;
-  function x3Make(it) {
+  function x3Make(it, pre) {
     if (x3F[it.id]) return;
     /* batasi jumlah 3D yang hidup sekaligus: terlalu banyak WebGL membuat HP lag atau tab dimatikan peramban */
     try { const lim = x3Low() ? 1 : 2, ks = Object.keys(x3F); if (ks.length >= lim) { const v = ks.filter(k => !x3F[k].w.classList.contains('show')); if (v.length) x3Destroy(v[0]); else if (ks.length >= 3) return; } } catch (e) { }
@@ -116,7 +116,7 @@
     x3S[it.id] = 1; f.addEventListener('load', () => { setTimeout(() => { x3S[it.id] = 2; }, 1200); });
     f.src = it.e; w.appendChild(f);
     const wt = document.createElement('div'); wt.className = 'x3-wait'; wt.innerHTML = '<div class="x3-spin" aria-hidden="true"></div><b>Mohon tunggu…</b><span>Objek 3D sedang dimuat. Bisa 10–30 detik tergantung sinyal. Tulisan ini hilang sendiri saat 3D sudah muncul.</span>'; w.appendChild(wt);
-    document.body.appendChild(w); x3F[it.id] = { w: w, f: f };
+    document.body.appendChild(w); x3F[it.id] = { w: w, f: f, it: it, pre: !!pre };
   }
   const x3Known = {}; let x3Timer = 0, x3Q = [];
   const x3Low = () => { try { return (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4); } catch (e) { return false; } };
@@ -125,7 +125,7 @@
     try { const c = navigator.connection; if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return; } catch (e) { }
     items.forEach((it, k) => { x3Known[it.id] = it; if (x3Low() && k > 0) return; if (!x3F[it.id] && !x3Q.some(q => q.id === it.id)) x3Q.push(it); });
     if (x3Timer) return;
-    const step = () => { const it = x3Q.shift(); if (it && !x3F[it.id]) x3Make(it); if (!x3Q.length) { clearInterval(x3Timer); x3Timer = 0; } };
+    const step = () => { const it = x3Q.shift(); if (it && !x3F[it.id]) x3Make(it, true); if (!x3Q.length) { clearInterval(x3Timer); x3Timer = 0; } };
     step(); if (x3Q.length) x3Timer = setInterval(step, 9000);
   }
   let x3Sleep = false, x3Wake = 0;
@@ -138,9 +138,12 @@
   function x3Destroy(id) { const o = x3F[id]; if (!o) return; try { o.f.src = 'about:blank'; o.w.remove(); } catch (e) { } delete x3F[id]; delete x3S[id]; }
   function x3Hide() { Object.keys(x3F).forEach(k => { const w = x3F[k].w; w.classList.remove('show'); w.style.cssText = ''; }); }
   function x3Place(id, host) {
-    const o = x3F[id]; if (!o || !host.isConnected) return; const r = host.getBoundingClientRect();
+    let o = x3F[id]; if (!o || !host.isConnected) return; const r = host.getBoundingClientRect();
     Object.keys(x3F).forEach(k => { if (k !== id) { x3F[k].w.classList.remove('show'); x3F[k].w.style.cssText = ''; } });
     if (r.bottom < 70 || r.top > innerHeight - 40) { o.w.classList.remove('show'); o.w.style.cssText = ''; return; }
+    /* Di laptop/PC, 3D yang dimuat diam-diam saat tersembunyi sering tampil hitam (WebGL ditahan peramban).
+       Jadi saat pertama kali ditampilkan, muat ulang sekali dalam keadaan terlihat. HP/tablet tetap memakai hasil muat awal. */
+    if (o.pre) { o.pre = false; let kasar = false; try { kasar = matchMedia('(pointer: coarse)').matches; } catch (e) { } if (!kasar) { const it = o.it; x3Destroy(id); x3Make(it); o = x3F[id]; if (!o) return; } }
     o.w.classList.add('show'); o.w.classList.toggle('loading', x3State(id) !== 2); o.w.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
   }
   function x3Show(id, host) { if (!x3F[id] && x3Known[id]) x3Make(x3Known[id]); x3Place(id, host); }
