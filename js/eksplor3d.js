@@ -105,25 +105,26 @@
   const x3F = {}, x3S = {};       // id -> pembungkus iframe ; id -> 0 belum, 1 memuat, 2 selesai
   const x3State = id => x3S[id] || 0;
   const x3Wrap = id => x3F[id] && x3F[id].w;
-  function x3Make(it, pre) {
+  const kasar = () => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
+  function x3Make(it, pre, inHost) {
     if (x3F[it.id]) return;
     /* batasi jumlah 3D yang hidup sekaligus: terlalu banyak WebGL membuat HP lag atau tab dimatikan peramban */
     try { const lim = x3Low() ? 1 : 2, ks = Object.keys(x3F); if (ks.length >= lim) { const v = ks.filter(k => !x3F[k].w.classList.contains('show')); if (v.length) x3Destroy(v[0]); else if (ks.length >= 3) return; } } catch (e) { }
-    const w = document.createElement('div'); w.className = 'x3-fw'; w.dataset.id = it.id;
+    const w = document.createElement('div'); w.className = inHost ? 'x3-fw x3-inl show' : 'x3-fw'; w.dataset.id = it.id;
     const f = document.createElement('iframe'); f.title = it.t; f.setAttribute('allowfullscreen', '');
     f.setAttribute('allow', 'camera; microphone; gyroscope; accelerometer; magnetometer; xr-spatial-tracking; fullscreen; autoplay');
-    f.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+    if (!inHost) f.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
     x3S[it.id] = 1; f.addEventListener('load', () => { setTimeout(() => { x3S[it.id] = 2; }, 1200); });
     f.src = it.e; w.appendChild(f);
     const wt = document.createElement('div'); wt.className = 'x3-wait'; wt.innerHTML = '<div class="x3-spin" aria-hidden="true"></div><b>Mohon tunggu…</b><span>Objek 3D sedang dimuat. Bisa 10–30 detik tergantung sinyal. Tulisan ini hilang sendiri saat 3D sudah muncul.</span>'; w.appendChild(wt);
-    document.body.appendChild(w); x3F[it.id] = { w: w, f: f, it: it, pre: !!pre };
+    (inHost || document.body).appendChild(w); x3F[it.id] = { w: w, f: f, it: it, pre: !!pre, inl: !!inHost };
   }
   const x3Known = {}; let x3Timer = 0, x3Q = [];
   const x3Low = () => { try { return (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4); } catch (e) { return false; } };
   function x3Preload(items) {          // muat semua 3D diam-diam, satu per satu, selama aplikasi dibuka
-    if (x3Sleep) return;
+    if (x3Sleep) { return; }
     try { const c = navigator.connection; if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return; } catch (e) { }
-    items.forEach((it, k) => { x3Known[it.id] = it; if (x3Low() && k > 0) return; if (!x3F[it.id] && !x3Q.some(q => q.id === it.id)) x3Q.push(it); });
+    items.forEach((it, k) => { x3Known[it.id] = it; if (!kasar()) return; if (x3Low() && k > 0) return; if (!x3F[it.id] && !x3Q.some(q => q.id === it.id)) x3Q.push(it); });
     if (x3Timer) return;
     const step = () => { const it = x3Q.shift(); if (it && !x3F[it.id]) x3Make(it, true); if (!x3Q.length) { clearInterval(x3Timer); x3Timer = 0; } };
     step(); if (x3Q.length) x3Timer = setInterval(step, 9000);
@@ -136,17 +137,23 @@
   ['play', 'playing'].forEach(ev => document.addEventListener(ev, e => { if (e.target && e.target.tagName === 'VIDEO' && e.target.offsetParent) x3Nap(true); }, true));
   ['pause', 'ended'].forEach(ev => document.addEventListener(ev, e => { if (e.target && e.target.tagName === 'VIDEO') x3Nap(false); }, true));
   function x3Destroy(id) { const o = x3F[id]; if (!o) return; try { o.f.src = 'about:blank'; o.w.remove(); } catch (e) { } delete x3F[id]; delete x3S[id]; }
-  function x3Hide() { Object.keys(x3F).forEach(k => { const w = x3F[k].w; w.classList.remove('show'); w.style.cssText = ''; }); }
+  function x3Hide() { Object.keys(x3F).forEach(k => { if (x3F[k].inl) { x3Destroy(k); return; } const w = x3F[k].w; w.classList.remove('show'); w.style.cssText = ''; }); }
   function x3Place(id, host) {
+    /* Laptop/PC: iframe 3D ditaruh LANGSUNG di dalam kotak tampilan (bukan lapisan melayang),
+       sama seperti embed biasa, karena lapisan melayang/tersembunyi bisa membuat WebGL Assemblr hitam di Chrome desktop. */
+    if (!kasar() && host.isConnected) {
+      let q = x3F[id];
+      if (q && q.inl && host.contains(q.w)) { q.w.classList.toggle('loading', x3State(id) !== 2); return; }
+      const it = (q && q.it) || x3Known[id]; if (!it) return;
+      if (q) x3Destroy(id);
+      host.textContent = ''; x3Make(it, false, host); q = x3F[id]; if (q) q.w.classList.toggle('loading', true); return;
+    }
     let o = x3F[id]; if (!o || !host.isConnected) return; const r = host.getBoundingClientRect();
     Object.keys(x3F).forEach(k => { if (k !== id) { x3F[k].w.classList.remove('show'); x3F[k].w.style.cssText = ''; } });
     if (r.bottom < 70 || r.top > innerHeight - 40) { o.w.classList.remove('show'); o.w.style.cssText = ''; return; }
-    /* Di laptop/PC, 3D yang dimuat diam-diam saat tersembunyi sering tampil hitam (WebGL ditahan peramban).
-       Jadi saat pertama kali ditampilkan, muat ulang sekali dalam keadaan terlihat. HP/tablet tetap memakai hasil muat awal. */
-    if (o.pre) { o.pre = false; let kasar = false; try { kasar = matchMedia('(pointer: coarse)').matches; } catch (e) { } if (!kasar) { const it = o.it; x3Destroy(id); x3Make(it); o = x3F[id]; if (!o) return; } }
     o.w.classList.add('show'); o.w.classList.toggle('loading', x3State(id) !== 2); o.w.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
   }
-  function x3Show(id, host) { if (!x3F[id] && x3Known[id]) x3Make(x3Known[id]); x3Place(id, host); }
+  function x3Show(id, host) { if (!x3F[id] && x3Known[id] && kasar()) x3Make(x3Known[id]); x3Place(id, host); }
   /* mulai memuat di latar setelah pengguna melewati layar pembuka */
   (function () { let n = 0; const iv = setInterval(() => { n++; const sc = document.body && document.body.dataset.screen; if (sc && !/^(splash|masuk|petunjuk|profil|profil-guru)$/.test(sc) && !document.getElementById('ppLoad')) { clearInterval(iv); setTimeout(() => x3Preload(X3_ITEMS), 4000); } else if (n > 600) clearInterval(iv); }, 1000); })();
   /* ---------- Cara Pakai Kode QR AR (dipercantik + animasi) ---------- */
