@@ -157,6 +157,12 @@
         </div>
 
         <div class="mh-sec">
+          <h3><em>🧩</em>Puzzle Pythagoras Seru</h3>
+          <p>Susun puzzle digital, pasangkan sisi, dan buktikan teorema dengan cara yang menyenangkan.</p>
+          <div class="mh-row"><button class="btn gold" data-mh="__puzzle">🎮 Main Puzzle Pythagoras</button></div>
+        </div>
+
+        <div class="mh-sec">
           <h3><em>👥</em>Panduan Per Kelompok</h3>
           <p>Pilih panduan sesuai level kelompokmu.</p>
           <div class="mh-grid k">${KELOMPOK.map((k, i) => card({ route: k.route, color: k.color, icon: k.icon, label: k.label, title: k.title, desc: k.desc, btn: 'Buka', lessons: [] }, i, true)).join('')}</div>
@@ -179,6 +185,7 @@
         root.querySelectorAll('[data-mh]').forEach(btn => {
           btn.addEventListener('click', () => {
             const r = btn.dataset.mh;
+            if (r === '__puzzle') { if (window.PPPuzzle) PPPuzzle.buka(); else PP.ui.toast('Puzzle belum siap. Muat ulang aplikasi.'); return; }
             if (r.startsWith('materi/')) {
               PP.go('materi-' + r.split('/')[1]);
             } else {

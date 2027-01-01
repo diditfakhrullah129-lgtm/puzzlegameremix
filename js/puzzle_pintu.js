@@ -26,7 +26,7 @@
     layar = document.createElement('div');
     layar.id = 'ppzLayar';
     layar.style.cssText = 'position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;background:#1b1426;animation:ppzIn .35s ease-out';
-    const t = document.createElement('button'); t.type = 'button'; t.textContent = '⬅ Kembali ke Stasiun 2';
+    const t = document.createElement('button'); t.type = 'button'; t.textContent = '⬅ Kembali';
     t.style.cssText = 'align-self:flex-start;margin:4px 8px;border:0;border-radius:99px;padding:6px 14px;background:#ffd43b;font-weight:900;cursor:pointer;color:#3b2314';
     t.onclick = tutup;
     bingkai = document.createElement('iframe'); bingkai.title = 'Puzzle Pythagoras'; bingkai.setAttribute('allow', 'fullscreen'); bingkai.style.cssText = 'flex:1;min-height:0;width:100%;border:0';
