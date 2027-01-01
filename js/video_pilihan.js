@@ -39,6 +39,7 @@
     if (m.type === 'keluar' || m.type === 'pilih') return tutup();
     if (m.type === 'go') {
       const r = String(m.route || '');
+      if (r === 'petualangan') { if (window.PPKartu) PPKartu.buka(); else PP.ui.toast('Kartu Jawab belum siap. Muat ulang aplikasi.'); return; }
       if (r === 'menu_klasik') { tutup(); return PP.go('menu'); }
       if (DESA_GO[r] && PP.screens[r]) { tutup(); return PP.go(r); }
       try { PP.ui.toast('Fitur ini belum tersedia di sini.'); } catch (er) { }
