@@ -918,7 +918,7 @@
         const cc = PCOL[i].split('|'), isMine = mine.indexOf(i) >= 0, ok = S.okOf(i, me), dn = S.done(i), ph = !!fGet(i);
         h += '<button class="pzu-b' + (dn ? ' on' : '') + (!isMine && mine.length ? ' off' : '') + '" style="--c:' + cc[0] + ';--c2:' + cc[1] + ';--i:' + i + '" data-pz="v|pz|' + i + '">' + (isMine ? '<span class="pzu-me">PUNYAMU</span>' : '') + '<span class="pzu-st">' + (dn ? '✅' : ok ? '☑️' : '') + (ph ? '📷' : '') + '</span><i>' + PZ_INFO[i].ic + '</i><b>' + esc(p.n) + '</b><small>' + esc(p.t) + '</small></button>';
       });
-      h += '</div><div class="pzu-row"><button class="btn" data-pz="v|pdf">📄 PDF dan petunjuk</button><button class="btn" data-pz="v|set">👥 Atur kelompok</button></div></div>';
+      h += '</div><div class="pzu-row"><button class="btn" data-pz="v|pdf">📄 PDF dan petunjuk</button><button class="btn" data-pz="v|set">👥 Atur kelompok</button><button class="btn green" data-pz="dig">🎮 Puzzle digital</button></div></div>';
       return h;
     };
     const stuPz = () => {
@@ -938,7 +938,7 @@
       h += '</div><input type="file" id="pzuCam" accept="image/*" capture="environment" hidden><input type="file" id="pzuGal" accept="image/*" hidden></div>';
       return h;
     };
-    const stuRes = (i, img) => { const inf = PZ_INFO[i]; return '<div class="pzu-res">' + (img ? '<div class="pzu-ph"><img src="' + img + '" alt="Foto susunan puzzle"><span>📷 Foto terunggah. Terima kasih!</span></div>' : '') + '<h4>🎯 Manfaat menyusun ' + esc(PZ[i].n) + '</h4><p>' + esc(inf.m) + '</p><h4>🔗 Hubungan dengan Teorema Pythagoras</h4><p>' + esc(inf.h) + '</p><div class="pzu-row" style="margin-top:5px"><button class="btn sm" data-pz="say|' + i + '">🔊 Dengarkan</button><button class="btn sm" data-pz="mute">⏹ Berhenti</button></div></div>'; };
+    const stuRes = (i, img) => { const inf = PZ_INFO[i]; return '<div class="pzu-res">' + (img ? '<div class="pzu-ph"><img src="' + img + '" alt="Foto susunan puzzle"><span>📷 Foto terunggah. Terima kasih!</span></div>' : '') + '<button class="btn green pzu-dig" data-pz="dig" style="width:100%;margin:2px 0 4px">🎮 Main Puzzle Digital</button><h4>🎯 Manfaat menyusun ' + esc(PZ[i].n) + '</h4><p>' + esc(inf.m) + '</p><h4>🔗 Hubungan dengan Teorema Pythagoras</h4><p>' + esc(inf.h) + '</p><div class="pzu-row" style="margin-top:5px"><button class="btn sm" data-pz="say|' + i + '">🔊 Dengarkan</button><button class="btn sm" data-pz="mute">⏹ Berhenti</button></div></div>'; };
     const sayTxt = i => PZ[i].n + '. Manfaat: ' + PZ_INFO[i].m + ' Hubungan dengan teorema Pythagoras: ' + PZ_INFO[i].h.replace(/²/g, ' kuadrat').replace(/√/g, 'akar dari ').replace(/\+/g, ' tambah ').replace(/−/g, ' kurang ').replace(/=/g, ' sama dengan ');
     const shrink = (file, maxSide) => new Promise((res, rej) => {
       const u = URL.createObjectURL(file), im = new Image();
@@ -1032,6 +1032,7 @@
       if (a === 'fref') { loadFoto(true); return; }
       if (a === 'fz') return fotoBig(+p[1]);
       if (a === 'say') return sayNow(+p[1]);
+      if (a === 'dig') { try { stopSpeak(); } catch (e) { } if (window.PPPuzzle) PPPuzzle.buka(); else PP.ui.toast('Puzzle digital belum siap. Muat ulang aplikasi.'); return; }
       if (a === 'mute') { try { stopSpeak(); } catch (e) { } return; }
       if (a === 'fo') { const f = $(p[1] === 'cam' ? '#pzuCam' : '#pzuGal'); if (f) f.click(); return; }
       if (a === 'tk') { if (!d || !gid) return; const i = +p[1], h = hid(nm()), key = 'p' + i, rec0 = loc(); rec0.ok = oo(rec0.ok); rec0.ok[key] = oo(rec0.ok[key]); if (rec0.ok[key][h]) { delete rec0.ok[key][h]; wr(() => C().del(base() + '/ok/' + key + '/' + h)); } else { rec0.ok[key][h] = 1; wr(() => C().put(base() + '/ok/' + key + '/' + h, 1)); try { beep(1); } catch (e) { } } syncScore(); return draw(); }
