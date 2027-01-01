@@ -9,6 +9,16 @@
   let layar = null, bingkai = null;
   const tutup = () => { if (layar) layar.remove(); layar = bingkai = null; };
   const DESA_GO = { pendahuluan: 1, tujuan: 1, absen: 1, pengaturan: 1, planning: 1, papan: 1, materi_hub: 1, peta: 1, jelajah: 1, games: 1, kuis: 1, stasiun_hub: 1, stasiun: 1, scan_ar: 1, presentasi: 1, offline: 1, nilai: 1, refleksi: 1, lomba: 1 };
+  const abs = n => { try { return new URL(PP.imgSrc(n), location.href).href; } catch (e) { return ''; } };
+  function kirimId() {
+    if (!bingkai || !bingkai.contentWindow) return;
+    try {
+      const k = PPStore.data.avatar, r = (PP.AV && PP.AV[k]) || (PP.AV_GURU && PP.AV_GURU[k]) || null;
+      const m = { src: 'pp', type: 'identity', nama: PPStore.data.name || '', guru: !!(PP.isTeacher && PP.isTeacher()) };
+      if (r) m.av = { idle: abs(r.idle), walk: (r.walk || []).map(abs) };
+      bingkai.contentWindow.postMessage(m, location.origin);
+    } catch (e) { }
+  }
   function bukaDesa() {
     if (layar) return;
     layar = document.createElement('div'); layar.id = 'vpcDesa';
@@ -18,12 +28,14 @@
     t.onclick = tutup;
     bingkai = document.createElement('iframe'); bingkai.title = 'Desa Pythagoras Bersuara'; bingkai.setAttribute('allow', 'fullscreen; autoplay');
     bingkai.style.cssText = 'flex:1;min-height:0;width:100%;border:0;background:#1b1426';
+    bingkai.onload = () => setTimeout(kirimId, 50);
     bingkai.src = 'desa/index.html';
     layar.append(t, bingkai); document.body.appendChild(layar);
   }
   addEventListener('message', e => {
     const m = e.data;
     if (!bingkai || e.source !== bingkai.contentWindow || e.origin !== location.origin || !m || m.src !== 'dunia' && m.src !== 'desa' && !m.type) return;
+    if (m.type === 'ready') return kirimId();
     if (m.type === 'keluar' || m.type === 'pilih') return tutup();
     if (m.type === 'go') {
       const r = String(m.route || '');
@@ -60,6 +72,17 @@
   @keyframes vpcPulse{50%{transform:rotate(38deg) scale(1.08)}}
   @keyframes vpcIn{from{opacity:0;transform:scale(.94)}}
   @media (min-aspect-ratio:4/3){.vpc-t{flex-direction:column;justify-content:center;text-align:center;padding:12px 8px}.vpc-tx{align-items:center}.vpc-tg{align-self:center}}
+
+  @property --vpa{syntax:'<angle>';initial-value:0deg;inherits:false}
+  #vpRoot.vpc-play .vwrap>.vstage{margin:14px 0;border:5px solid transparent;border-radius:16px;width:min(calc(100cqw - 28px),calc((100cqh - 90px)*16/9));max-height:calc(100cqh - 90px);
+    background:linear-gradient(#0b0616,#0b0616) padding-box,conic-gradient(from var(--vpa),#ffd43b,#ff5a5a,#a64bff,#3fb0ff,#56d36e,#ffd43b) border-box;
+    box-shadow:0 0 18px #ffd43b88,0 0 44px #a64bff66,0 8px 0 #0006;outline:5px dotted #ffe58a;outline-offset:5px;animation:vpcSpin 5s linear infinite,vpcBulb 1.1s steps(1) infinite}
+  #vpRoot.vpc-play .vstage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 38%,#fff3 50%,transparent 62%);transform:translateX(-120%);animation:vpcGlass 5.5s ease-in-out infinite;z-index:3}
+  #vpRoot.vpc-play .vstage.ph{background:linear-gradient(#0b0616,#0b0616) padding-box,conic-gradient(from var(--vpa),#ffd43b,#ff5a5a,#a64bff,#3fb0ff,#56d36e,#ffd43b) border-box}
+  @keyframes vpcSpin{to{--vpa:360deg}}
+  @keyframes vpcBulb{0%{outline-color:#ffe58a}50%{outline-color:#ff8a3c}}
+  @keyframes vpcGlass{0%,45%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+  @media (prefers-reduced-motion:reduce){#vpRoot.vpc-play .vwrap>.vstage,#vpRoot.vpc-play .vstage::after{animation:none!important}}
   @media (prefers-reduced-motion:reduce){.vpc-t,.vpc-t::after,.vpc-ic,.vpc-new{animation:none!important}}`;
 
   const SVG = {
@@ -78,6 +101,7 @@
     const css = () => { if (!document.getElementById('vpcCss')) { const s = document.createElement('style'); s.id = 'vpcCss'; s.textContent = CSS; document.head.appendChild(s); } };
     const menu = () => {
       if (cur && cur.unmount) { try { cur.unmount(); } catch (e) { } } cur = null;
+      host.style.display = ''; host.classList.remove('vpc-play');
       host.innerHTML = '<div class="vpc"><div class="vpc-h"><b>🎬 Pilih Video Belajar</b><small>Ketuk salah satu tombol di bawah</small></div><div class="vpc-g">' +
         TILES.map((x, i) => '<button type="button" class="vpc-t" data-vp="' + x.k + '" style="--a:' + x.a + ';--b:' + x.b + ';--i:' + i + '">' + (x.n ? '<i class="vpc-new">BARU</i>' : '') + '<span class="vpc-ic">' + x.ic + '</span><span class="vpc-tx"><b>' + x.t + '</b><span>' + x.d + '</span><em class="vpc-tg" style="font-style:normal">' + x.g + '</em></span></button>').join('') + '</div></div>';
       host.querySelectorAll('[data-vp]').forEach(b => b.onclick = () => {
@@ -87,7 +111,7 @@
       });
     };
     const play = i => {
-      cur = orig(); host.innerHTML = cur.html; cur.mount(host);
+      cur = orig(); host.style.display = 'contents'; host.classList.add('vpc-play'); host.innerHTML = cur.html; cur.mount(host);
       const hd = host.querySelector('.vhead');
       if (hd) { const bk = document.createElement('button'); bk.type = 'button'; bk.className = 'vpc-bk'; bk.textContent = '⬅ Pilihan'; bk.onclick = menu; hd.insertBefore(bk, hd.firstChild); }
       const tabs = host.querySelector('#vTabs'); if (tabs) tabs.style.display = 'none';

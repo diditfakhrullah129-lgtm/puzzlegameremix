@@ -1123,6 +1123,13 @@ const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(SAVE))}catch(e){}
 const IDENT={got:false,guru:false,res:null};
 window.addEventListener('message',e=>{const d=e.data;if(d&&d.src==='pp'&&d.type==='key'&&(location.origin==='null'||e.origin===location.origin)){window.dispatchEvent(new KeyboardEvent(d.down?'keydown':'keyup',{key:String(d.key||'')}));return}if(!d||d.src!=='pp'||d.type!=='identity')return;if(location.origin!=='null'&&e.origin!==location.origin)return;
  try{if(d.nama)SAVE.name=String(d.nama).slice(0,14);if(d.char&&CHARS.some(c=>c[0]===d.char))SAVE.char=d.char;if(d.key){IDENT.key=String(d.key);if(window.__setKey)__setKey(IDENT.key)}IDENT.guru=!!d.guru;IDENT.got=true;if(IDENT.res)IDENT.res()}catch(x){}});
+/* Karakter pemain = karakter yang dipilih di aplikasi (dikirim induk lewat pesan identity.av) */
+const ZAV={ok:false,idle:null,walk:[]};
+window.addEventListener('message',e=>{const d=e.data;if(!d||d.src!=='pp'||d.type!=='identity'||!d.av)return;if(location.origin!=='null'&&e.origin!==location.origin)return;
+ try{const ld=u=>{const i=new Image();i.src=String(u);return i};const idle=ld(d.av.idle);const walk=(d.av.walk||[]).map(ld);const okf=()=>{ZAV.idle=idle;ZAV.walk=walk.length?walk:[idle];ZAV.ok=true};if(idle.complete&&idle.naturalWidth)okf();else idle.onload=okf}catch(x){}});
+function drawZAV(c,x,y){const im=(player.moving&&ZAV.walk.length)?ZAV.walk[Math.floor(player.anim*1.2)%ZAV.walk.length]:ZAV.idle;if(!im||!im.naturalWidth)return false;const h=40,w=Math.round(im.naturalWidth*h/im.naturalHeight);
+ c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.ellipse(x,y+1,9,3,0,0,7);c.fill();
+ c.save();c.imageSmoothingEnabled=false;if(player.dir==='left'){c.translate(x,0);c.scale(-1,1);c.drawImage(im,-w/2,y-h+3,w,h)}else c.drawImage(im,x-w/2,y-h+3,w,h);c.restore();return true}
 function toHost(m){try{if(window.parent!==window){m.src='dunia';parent.postMessage(m,location.origin==='null'?'*':location.origin);return true}}catch(e){}return false}
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const fmt=s=>String(s).replace(/\{nama\}/g,SAVE.name||'Teman');
@@ -1650,6 +1657,7 @@ function drawNpc(c,n){
 }
 function drawPlayer(c){
  const x=Math.round(player.x),y=Math.round(player.y);
+ if(ZAV.ok&&drawZAV(c,x,y))return;
  if(chibi(c,x,y,PL_OPTS,player.dir,player.moving,false,0))return;
  const row={down:0,left:1,right:2,up:3}[player.dir],f=player.moving?Math.floor(player.anim)%4:0;
  if(IMG['pc_'+SAVE.char])c.drawImage(IMG['pc_'+SAVE.char],f*32,row*32,32,32,x-16,y-29,32,32);
