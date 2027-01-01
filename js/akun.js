@@ -249,7 +249,7 @@
           const pin = $('#akPin').value.trim(), res = await adopt(r, key, sk, pin);
           if (res === true) { pasangAv(); PP.ui.toast('Selamat datang kembali, ' + PP.nm() + '!'); S.data._akun.l = Date.now(); pakaiRuang(); logEvent('masuk', whoOf(S.data)); rosterPut(true); next(); }
           else if (res === 'pin') {          // PIN kosong & akun berPIN khusus: tetap boleh masuk (data lokal, tidak menimpa server)
-            PP.ctx.akunStage = { role, name: who.name, school: who.school, kelas: who.kelas || '', pin: '' }; pakaiRuang(); PP.go(guru ? 'profil-guru' : 'profil'); setTimeout(() => { const r0 = document.querySelector('input[name=av][value="' + av + '"]'); if (r0) r0.click(); }, 150);
+            PP.ctx.akunStage = { role, name: who.name, school: who.school, kelas: who.kelas || '', pin: '', av }; pakaiRuang(); PP.go(guru ? 'profil-guru' : 'profil'); setTimeout(() => { const r0 = document.querySelector('input[name=av][value="' + av + '"]'); if (r0) r0.click(); }, 150);
           }
           else if (res === 'salah') { logEvent('pin_salah', who || {}); err('PIN salah, atau data akun dipalsukan. Coba lagi.'); $('#akPin').select(); }
           else err('Data akun rusak. Daftar baru saja.');
@@ -262,7 +262,7 @@
           let res; try { res = await find(role, nm, sk0, kl); } catch (x) { res = null; }
           go.disabled = false; go.textContent = 'Masuk'; if (!res) { err('Gagal memeriksa akun. Coba lagi.'); return; }
           const pin0 = $('#akPin').value.trim();
-          const register = () => { if (pin0 && !validPin(pin0)) { err('PIN harus 4 sampai 8 angka.'); $('#akPin').focus(); return; } PP.ctx.akunStage = { role, name: nm, school: sk0, kelas: kl, pin: pin0 }; pakaiRuang(); PP.go(guru ? 'profil-guru' : 'profil'); setTimeout(() => { const r0 = document.querySelector('input[name=av][value="' + av + '"]'); if (r0) r0.click(); }, 150); };
+          const register = () => { if (pin0 && !validPin(pin0)) { err('PIN harus 4 sampai 8 angka.'); $('#akPin').focus(); return; } PP.ctx.akunStage = { role, name: nm, school: sk0, kelas: kl, pin: pin0, av }; pakaiRuang(); PP.go(guru ? 'profil-guru' : 'profil'); setTimeout(() => { const r0 = document.querySelector('input[name=av][value="' + av + '"]'); if (r0) r0.click(); }, 150); };
           if (res.exact) {
             if (MODE() === 'tolak' && !res.rec.e && !res.local) {        // akun sudah ada & bukan dari perangkat ini → pendaftaran ganda ditolak
               logEvent('ditolak', { name: nm, kelas: kl, role, school: sk0 }); err('Akun dengan nama' + (guru ? '' : ' dan kelas') + ' ini sudah ada, jadi pendaftaran ganda ditolak. Kalau itu akunmu, masuk dari perangkat yang dulu dipakai, atau minta guru menghapus akun lama.'); return;
@@ -287,7 +287,22 @@
         if (!st || st.role !== role) return loginScreen(role);
         S.data.name = st.name; S.data.sekolah = st.school; if (role === 'guru') S.data.guruNama = st.name; else if (st.kelas) S.data.kelas = st.kelas;       // isi otomatis di formulir pendaftaran
       }
-      return o.apply(this, arguments);
+      const r = o.apply(this, arguments), st2 = PP.ctx.akunStage;
+      /* Nama, sekolah, (kelas) dan karakter sudah diisi di layar Masuk: jangan diminta lagi. Formulir profil terisi dan dikirim otomatis. */
+      if (!PP.registered() && st2 && st2.role === role && st2.av && st2.name && st2.school && (role === 'guru' || st2.kelas) && r && typeof r.mount === 'function') {
+        const m0 = r.mount;
+        r.mount = function (root) {
+          m0.apply(this, arguments);
+          try {
+            const rad = root.querySelector('input[name=' + (role === 'guru' ? 'avG' : 'av') + '][value="' + st2.av + '"]'), f = root.querySelector(role === 'guru' ? '#pfGForm' : '#pfForm');
+            if (!rad || !f) return; rad.checked = true; rad.dispatchEvent(new Event('change', { bubbles: true }));
+            f.style.visibility = 'hidden'; const scr = document.body.dataset.screen;
+            setTimeout(() => { try { f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); } catch (e) { } }, 40);
+            let n = 0; const iv = setInterval(() => { const e = root.querySelector('#pfGErr,#pfErr'); if (document.body.dataset.screen !== scr || ++n > 40) return clearInterval(iv); if (e && !e.hidden) { f.style.visibility = ''; clearInterval(iv); } }, 200);   // kalau ada pesan galat, tampilkan formulirnya
+          } catch (e) { }
+        };
+      }
+      return r;
     };
   }
   wrapProfile('profil', 'siswa'); wrapProfile('profil-guru', 'guru');

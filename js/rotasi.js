@@ -116,6 +116,28 @@
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
 
   /* stasiun kembar (nama atau tujuan sama) membuat rotasi tampak mengulang di tempat yang sama */
+  /* ---------- tampilan guru: banner + tombol tab (tanpa scroll halaman) ---------- */
+  const tvCss = () => {
+    if (document.getElementById('tvCss')) return; const c = document.createElement('style'); c.id = 'tvCss';
+    c.textContent = '.tv-ban{flex:none;position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;border:3px solid #3b2314;color:#fff;background:linear-gradient(120deg,var(--a),var(--b));box-shadow:0 4px 0 #0003}' +
+      '.tv-ban::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(100deg,transparent,#fff5,transparent);transform:skewX(-20deg);animation:tvShine 4.5s ease-in-out infinite}' +
+      '.tv-ic{font-size:2rem;line-height:1;animation:tvBob 2.6s ease-in-out infinite;filter:drop-shadow(0 3px 0 #0004)}.tv-ban b{display:block;font-size:1.02rem;line-height:1.15;text-shadow:0 2px 0 #0004}.tv-ban small{display:block;font-size:.78rem;opacity:.95;line-height:1.2}' +
+      '.tv-k{flex:none;margin-left:auto;width:136px}.tv-k select{width:100%!important;max-width:136px;margin:0!important;padding:2px 4px!important;font-size:.72rem!important;min-height:0!important;height:auto!important}.tv-ban b{font-size:.9rem!important}@media (max-width:520px){.tv-ban small{display:none}}' +
+      '.tv-tabs{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}' +
+      '.tv-t{border:3px solid #3b2314;border-radius:13px;padding:5px 2px 4px;background:#fff8e0;color:#3b2314;font:800 .72rem/1.15 Nunito,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;box-shadow:0 3px 0 #0003;transition:transform .15s}' +
+      '.tv-t i{font-style:normal;font-size:1.25rem;line-height:1.1}.tv-t:active{transform:translateY(2px)}.tv-t.on{background:linear-gradient(160deg,var(--a),var(--b));color:#fff;transform:translateY(-1px);animation:tvPop .35s}' +
+      '.tv-body{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;padding:2px}' +
+      '@keyframes tvShine{0%,55%{left:-80px}100%{left:120%}}@keyframes tvBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-4px) rotate(4deg)}}@keyframes tvPop{0%{transform:scale(.9)}70%{transform:scale(1.05)}100%{transform:scale(1)}}' +
+      '@media (max-height:600px){.tv-ic{font-size:1.5rem}.tv-ban{padding:5px 10px}.tv-ban small{display:none}.tv-t{padding:3px 2px}.tv-t i{font-size:1.05rem}}' +
+      '@media (prefers-reduced-motion:reduce){.tv-ban::after,.tv-ic,.tv-t.on{animation:none}}';
+    document.head.appendChild(c);
+  };
+  const tvShell = (o) => {
+    tvCss();
+    return '<div class="tv-ban" style="--a:' + o.a + ';--b:' + o.b + '"><span class="tv-ic">' + o.ic + '</span><div style="min-width:0"><b>' + o.t + '</b><small>' + o.s + '</small></div>' + (o.k ? '<div class="tv-k">' + o.k + '</div>' : '') + '</div>' +
+      '<div class="tv-tabs" style="--a:' + o.a + ';--b:' + o.b + '">' + o.tabs.map(t => '<button type="button" class="tv-t' + (t[0] === o.on ? ' on' : '') + '" data-' + o.at + '="tv|' + t[0] + '"><i>' + t[1] + '</i>' + t[2] + '</button>').join('') + '</div>' +
+      '<div class="tv-body">' + o.body + '</div>';
+  };
   const dupSt = d => { const o = []; d.st.forEach((a, i) => d.st.forEach((b, j) => { if (j > i && ((a.n || '').trim().toLowerCase() === (b.n || '').trim().toLowerCase() || (a.r && a.r === b.r && /puzzle_stasiun|misi_mandiri|lkpd_detektif/.test(a.r)))) o.push(a.i + ' dan ' + b.i); })); return o; };
   const dupNote = d => { const x = dupSt(d); return x.length ? `<p class="err" style="margin:6px 0">⚠ Stasiun ${x.join(', ')} memakai nama/tujuan yang sama, jadi di jadwal tampak mengulang tempat yang sama. Ubah nama atau tujuan salah satunya, lalu tekan Simpan.</p>` : ''; };
   /* peringatan sisa 2 menit: bunyi bel + suara, sekali per rotasi */
@@ -711,8 +733,17 @@
       let a = head, b = '';
       if (isGuru()) {
         hideVid(); { const bx0 = $('#msBox'); if (bx0) { bx0.style.overflow = ''; bx0.style.display = ''; } A.style.flex = ''; }
-        b += classPick() + '<div class="rt-card"><b>📊 Pantau misi mandiri</b><div class="rt-scroll"><table class="rt-tb"><thead><tr><th>Kelompok</th><th>Fitur yang sudah dibuka (dari 6)</th></tr></thead><tbody>' + d.g.map(g2 => { const S = misStat(d, g2.i); return '<tr><th>' + esc(g2.n) + '</th><td>' + S.rows.map(x => chip(x.done, esc(x.n) + ' · ' + misN(x) + '/6')).join(' ') + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
-        if (!d.st.some(s => s.r === 'misi_mandiri')) b += '<p class="rt-note">Stasiun belum dihubungkan. Di tab Stasiun, pilih tombol langsung ke "Misi Belajar Mandiri".</p>';
+        const all = d.g.reduce((q, g2) => q.concat(misStat(d, g2.i).rows), []);
+        const FT = [['v', '🎬', 'Video'], ['b', '📖', 'Materi'], ['e', '🧪', 'Eksplorasi'], ['d', '🧊', '3D Assemblr'], ['a', '📷', 'Scan AR'], ['k', '📚', 'E-Book']];
+        const kSel = '<select class="rt-in" id="msK"><option value="">Kelas</option>' + PPAbsen.KELAS.map(c => '<option value="' + c + '" ' + (c === k ? 'selected' : '') + '>' + esc(kLabel(c)) + '</option>').join('') + '</select>';
+        let body;
+        if (tvm === 'kel') body = '<div class="rt-card"><b>👥 Per kelompok</b><div class="rt-scroll"><table class="rt-tb"><thead><tr><th>Kelompok</th><th>Fitur yang sudah dibuka (dari 6)</th></tr></thead><tbody>' + d.g.map(g2 => { const S = misStat(d, g2.i); return '<tr><th>' + esc(g2.n) + '</th><td>' + S.rows.map(x => chip(x.done, esc(x.n) + ' · ' + misN(x) + '/6')).join(' ') + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+        else if (tvm === 'pet') body = '<div class="rt-card"><b>ℹ️ Cara kerja</b><p class="small" style="margin:6px 0">Siswa bebas memilih fitur yang mau dibuka. Begitu fitur dibuka, otomatis tercatat di sini (tanpa nilai, hanya ceklis).</p>' + (!d.st.some(s2 => s2.r === 'misi_mandiri') ? '<p class="rt-note">Stasiun belum dihubungkan. Di tab Stasiun, pilih tombol langsung ke "Misi Belajar Mandiri".</p>' : '<p class="rt-note">Stasiun sudah terhubung. ✅</p>') + '</div>';
+        else body = '<div class="rt-card"><b>📊 Siswa yang membuka tiap fitur</b><p class="small" style="margin:2px 0 8px">Dari ' + all.length + ' siswa di ' + esc(kLabel(k)) + '.</p>' + FT.map(f => { const n = all.filter(x => x[f[0]]).length, pc = all.length ? Math.round(n * 100 / all.length) : 0; return '<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-weight:800"><span>' + f[1] + ' ' + f[2] + '</span><span>' + n + '/' + all.length + '</span></div><div class="bar" style="margin:3px 0"><i style="width:' + pc + '%"></i></div></div>'; }).join('') + '</div>';
+        A.innerHTML = ''; A.style.flex = '0'; const bx1 = $('#msBox'); if (bx1) { bx1.style.overflow = 'hidden'; bx1.style.display = 'flex'; bx1.style.flexDirection = 'column'; bx1.style.gap = '8px'; }
+        B.style.flex = '1'; B.style.minHeight = '0'; B.style.display = 'flex'; B.style.flexDirection = 'column'; B.style.gap = '8px';
+        B.innerHTML = tvShell({ a: '#3fb0ff', b: '#6a3fe0', ic: '🚀', t: 'Stasiun 1: Misi Mandiri (Guru)', s: 'Fitur apa saja yang sudah dibuka siswa.', k: kSel, at: 'ms', on: tvm, tabs: [['ring', '📊', 'Ringkasan'], ['kel', '👥', 'Per kelompok'], ['pet', 'ℹ️', 'Info']], body });
+        return;
       } else {
         V.hidden = true; a = '';
         if (!nm()) a += '<p class="err">Namamu belum terbaca. Masuk dulu dari beranda.</p>';
@@ -726,9 +757,11 @@
       }
       A.innerHTML = a; B.innerHTML = b;
     };
+    let tvm = 'ring';
     const act = a => {
       if (!d) return;
       const p = a.split('|'); a = p[0];
+      if (a === 'tv') { tvm = p[1]; return draw(); }
       if (a === 'go') { const f = p[2]; if (MIS_F.indexOf(f) >= 0 && !rec()[f]) save({ [f]: 1 }); try { PP.go(p[1]); } catch (e) { } return; }
       if (a === 'b') { save({ b: rec().b ? 0 : 1 }); return draw(); }
       if (a === 'a') { save({ a: rec().a ? 0 : 1 }); return draw(); }
@@ -859,7 +892,7 @@
       return h;
     };
     /* ---------- tampilan siswa: tombol pilihan, tanpa scroll ---------- */
-    let sv = 'home', si = 0;
+    let sv = 'home', si = 0, tv = 'pdf';
     const FK = 'pp_pzf_';
     const fKey = i => FK + k + '_' + gid + '_' + i + '_' + hid(nm());
     const fGet = i => { try { return localStorage.getItem(fKey(i)) || ''; } catch (e) { return ''; } };
@@ -963,15 +996,28 @@
         if (sv === 'set') { el.innerHTML = '<div class="pzu" style="overflow:auto">' + stuBar('👥 Atur kelompok') + drawGroup() + '</div>'; return; }
         el.innerHTML = stuHome(); return;
       }
-      h += (isGuru() || !d.g.some(x => x.m.some(n => sameN(n, nm()))) ? classPick() : '');
-      h += steps();
-      if (!d.g.length && !gid) h += '<p class="small">Guru belum membagi kelompok untuk ' + esc(kLabel(k)) + '. Kamu tetap bisa menulis kelompok sendiri.</p>';
-      if (!gid) {
-        h += '<div class="rt-card"><b>Pilih kelompokmu</b><label>Kelompok</label><select class="rt-in" id="pzG"><option value="">— pilih kelompok —</option>' + d.g.map(g => '<option value="' + esc(g.i) + '">' + esc(groupName(g.i)) + '</option>').join('') + manualIds().map(m => '<option value="' + esc(m) + '">' + esc(groupName(m)) + '</option>').join('') + '<option value="__baru">Kelompok lain (tulis sendiri)…</option></select></div>';
-      } else h += drawGroup();
-      if (isGuru()) h += '<div class="rt-card" id="pzFoto"><b>📷 Foto susunan puzzle siswa</b><p class="small">Memuat…</p></div>';
-            if (isGuru()) h += drawAll() + '<div class="row"><button class="btn green" data-go="rotasi">Buka Station Rotation</button></div>';
-      el.innerHTML = h; if (isGuru()) { drawFoto(); loadFoto(); }
+      const pickCard = () => '<div class="rt-card"><b>Pilih kelompokmu</b><label>Kelompok</label><select class="rt-in" id="pzG"><option value="">— pilih kelompok —</option>' + d.g.map(g => '<option value="' + esc(g.i) + '">' + esc(groupName(g.i)) + '</option>').join('') + manualIds().map(m => '<option value="' + esc(m) + '">' + esc(groupName(m)) + '</option>').join('') + '<option value="__baru">Kelompok lain (tulis sendiri)…</option></select></div>';
+      const kSel = '<select class="rt-in" id="pzK">' + '<option value="">Kelas</option>' + PPAbsen.KELAS.map(c => '<option value="' + c + '" ' + (c === k ? 'selected' : '') + '>' + esc(kLabel(c)) + '</option>').join('') + '</select>';
+      const bx = $('#pzBox'); if (bx) { bx.style.overflow = 'hidden'; bx.style.display = 'flex'; bx.style.flexDirection = 'column'; bx.style.gap = '8px'; }
+      if (!isGuru()) {
+        /* siswa yang belum masuk kelompok: tampilan ringkas */
+        const nog = !d.g.length && !gid ? '<p class="small">Guru belum membagi kelompok untuk ' + esc(kLabel(k)) + '. Kamu tetap bisa menulis kelompok sendiri.</p>' : '';
+        el.innerHTML = tvShell({ a: '#ff9a4a', b: '#e8451a', ic: '🧩', t: 'Stasiun 2: Puzzle Pythagoras', s: 'Pilih kelompok dulu, lalu mulai menyusun.', k: kSel, at: 'pz', on: 'pdf', tabs: [['pdf', '📄', 'PDF dan petunjuk']], body: dlCard() + steps() + nog + (gid ? drawGroup() : pickCard()) });
+        return;
+      }
+      const sp = drawGroup ? (gid ? drawGroup().split(/(?=<div class="rt-card"><b>)/) : []) : [];
+      const pane = {
+        pdf: dlCard() + steps(),
+        kel: gid ? (sp[0] || '') : pickCard(),
+        tgs: gid ? (sp[1] || '') : pickCard(),
+        cek: gid ? (sp[2] || '') : pickCard(),
+        foto: '<div class="rt-card" id="pzFoto"><b>📷 Foto susunan puzzle siswa</b><p class="small">Memuat…</p></div>',
+        pan: drawAll() + '<div class="row"><button class="btn green" data-go="rotasi">Buka Station Rotation</button></div>'
+      };
+      if (!pane[tv]) tv = 'pdf';
+      const pre = (tv === 'kel' || tv === 'tgs' || tv === 'cek') && gid ? '' : '';
+      el.innerHTML = tvShell({ a: '#ff9a4a', b: '#e8451a', ic: '🧩', t: 'Stasiun 2: Puzzle (Guru)', s: 'Pantau kelompok, ceklis, dan foto susunan.', k: kSel, at: 'pz', on: tv, tabs: [['pdf', '📄', 'PDF dan petunjuk'], ['kel', '👥', 'Kelompok'], ['tgs', '🧩', 'Tugas'], ['cek', '✅', 'Ceklis'], ['foto', '📷', 'Foto siswa'], ['pan', '📊', 'Pantau']], body: pre + pane[tv] });
+      if (tv === 'foto') { drawFoto(); loadFoto(); }
     };
     const setLocalAs = as => { loc().as = as; };
     const curAs = () => { const S = pzStat(d, gid), as = {}; S.as.forEach((a, p) => { if (a.length) { as['p' + p] = {}; a.forEach(h => { as['p' + p][h] = 1; }); } }); return as; };
@@ -982,6 +1028,7 @@
     const act2 = async s => {
       const p = s.split('|'), a = p[0];
       if (a === 'v') { sv = p[1]; if (p[1] === 'pz') si = +p[2] || 0; try { stopSpeak(); } catch (e) { } return draw(); }
+      if (a === 'tv') { tv = p[1]; return draw(); }
       if (a === 'fref') { loadFoto(true); return; }
       if (a === 'fz') return fotoBig(+p[1]);
       if (a === 'say') return sayNow(+p[1]);
