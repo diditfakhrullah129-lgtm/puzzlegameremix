@@ -3,7 +3,7 @@
   'use strict';
   if (!window.PPStore || !window.PPRapor) return;
   const R = PPRapor;
-  const kolom = [['pza', 'Puzzle digital: fitur diakses'], ['pzs', 'Puzzle digital: fitur selesai'], ['pzn', 'Puzzle digital: nilai'], ['pzb', 'Puzzle digital: benar'], ['pzw', 'Puzzle digital: salah'], ['pzf', 'Puzzle digital: ceklis fitur']];
+  const kolom = [['pza', 'Puzzle digital: fitur diakses'], ['pzs', 'Puzzle digital: fitur selesai'], ['pdn', 'Puzzle digital: nilai'], ['pzb', 'Puzzle digital: benar'], ['pzw', 'Puzzle digital: salah'], ['pzf', 'Puzzle digital: ceklis fitur']];
   if (Array.isArray(R.HEAD) && !R.HEAD.some(h => h[0] === 'pza')) {
     const i = R.HEAD.findIndex(h => h[0] === 'fn');
     R.HEAD.splice(i < 0 ? R.HEAD.length : i, 0, ...kolom);
@@ -13,7 +13,7 @@
     const asli = R.mine;
     R.mine = function () {
       const o = asli.apply(this, arguments), p = PPStore.data.puzzle;
-      if (p && typeof p === 'object') Object.assign(o, { pza: (p.akses | 0) + '/' + (p.total | 0), pzs: p.selesai | 0, pzn: p.nilai < 0 ? '' : (p.nilai | 0), pzb: p.benar | 0, pzw: p.salah | 0, pzf: String(p.daftar || '').slice(0, 400) });
+      if (p && typeof p === 'object') Object.assign(o, { pza: (p.akses | 0) + '/' + (p.total | 0), pzs: p.selesai | 0, pdn: p.nilai < 0 ? '' : (p.nilai | 0), pzb: p.benar | 0, pzw: p.salah | 0, pzf: String(p.daftar || '').slice(0, 400) });
       return o;
     };
   }

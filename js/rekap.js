@@ -46,7 +46,7 @@
   const save = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); };
   const csvText = rows => '﻿' + rows.map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
   const tsv = rows => rows.map(r => r.map(v => String(v == null ? '' : v).replace(/[\t\r\n]+/g, ' ')).join('\t')).join('\n');
-  const tableHtml = (rows, id) => `<table${id ? ' id="' + id + '"' : ''} class="rk-tbl"><thead><tr>${rows[0].map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const tableHtml = (rows, id) => `<table${id ? ' id="' + id + '"' : ''} class="rk-tbl"><thead><tr>${rows[0].map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(r => `<tr>${r.map((v, i) => `<td${i && vw !== 'semua' && /^fx_/.test(VC[i - 1][0]) ? ' class="rk-vc"' : ''}>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   const tgl = () => new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
   const docHtml = (title, sub, rows) => `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:29.7cm 21cm;mso-page-orientation:landscape;margin:1.2cm}body{font-family:Arial,sans-serif}h2{margin:0}table{border-collapse:collapse}th,td{border:1px solid #555;padding:3px 5px;font-size:8pt}th{background:#8b5a2b;color:#fff}</style></head><body><h2>${esc(title)}</h2><p>${esc(sub)}</p>${tableHtml(rows)}</body></html>`;
   function printRows(title, sub, rows) {                 // PDF: lewat dialog cetak (Simpan sebagai PDF)
@@ -59,9 +59,28 @@
     setTimeout(() => { try { window.print(); } catch (e) { PP.ui.toast('Cetak tidak tersedia di sini.'); done(); } setTimeout(done, 60000); }, 120);
   }
 
+  { const st = document.createElement('style'); st.textContent = '.rk-views{display:flex;flex-wrap:wrap;gap:6px}.rk-vb{border:3px solid #3b2314;border-radius:12px;background:#fff7e0;color:#3b2314;font:800 .8rem Nunito,system-ui,sans-serif;padding:5px 10px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2);transition:transform .12s}.rk-vb:active{transform:translateY(2px);box-shadow:none}.rk-vb.on{background:linear-gradient(#ffd23f,#ff9a2e);box-shadow:0 3px 0 #a85a00,0 0 0 3px rgba(255,255,255,.6) inset}.rk-swipe{font-weight:800;font-size:.78rem;color:#7a3b00;background:#fff0b3;border:2px dashed #d9a300;border-radius:10px;padding:3px 10px;animation:rkSw 1.4s ease-in-out infinite}@keyframes rkSw{50%{transform:translateX(6px)}}.rk-fit th{white-space:normal;line-height:1.05;font-size:.68rem;padding:3px 4px;min-width:0;vertical-align:bottom}.rk-fit td{padding:3px 5px}.rk-fit th.rk-vt{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;height:130px;width:24px;min-width:24px;padding:4px 2px;vertical-align:middle;text-align:left}.rk-fit td.rk-vc{text-align:center;padding:3px 2px;min-width:24px;font-weight:900;color:#1d7a2e}'; document.head.appendChild(st); }
   PP.screens.rekap = function () {
     let tab = 'kelas', sel = new Set(), rows = [], ab = {}, kf = '', sortK = 'k', sortD = 1, q = '', loading = false, unG = null, stop = null;
     const COL = PPRapor.HEAD;
+    /* tampilan per pilihan tombol (ekspor tetap memuat SEMUA kolom) */
+    const KEYS = { ring: ['n', 'k', 'fn', 'pr', 'fxa', 'xp', 'lv'], kg: ['n', 'k', 'q', 'qa', 'ga', 'gb', 'gc', 'gd'], mg: ['n', 'k', 'gr', 'gp', 'gt', 'tc', 'tw', 'hn'], st: ['n', 'k', 'stn', 'pzt', 'pzn', 'dkt', 'mis'], pz: ['n', 'k', 'pza', 'pzs', 'pdn', 'pzb', 'pzw', 'kjs', 'kjb', 'kjw', 'kjm'], bel: null, gm: null, lain: null };
+    const FX = id => 'fx_' + id;
+    const G_BEL = ['pend', 'tuj', 'peta', 'materi', 'buku', 'ebook', 'vanim', 'vyt', 'desa', 'e3d', 'eslid', 'eedu', 'scan'];
+    const G_GM = ['pos', 'jel', 'gA', 'gB', 'gC', 'gD', 'gp', 'gt', 'kuis', 'kartu', 'pzd'];
+    const VIEWS = [['ring', '⭐ Ringkasan'], ['kg', '📝 Kuis & Game'], ['mg', '🕹️ Mini Game'], ['pz', '🧩 Puzzle & Kartu'], ['st', '🔄 Stasiun'], ['bel', '📖 Ceklis Belajar'], ['gm', '🎮 Ceklis Nilai Fitur'], ['lain', '✅ Ceklis Lainnya'], ['semua', '📋 Semua kolom']];
+    let vw = 'ring';
+    const colsOf = v => {
+      if (v === 'semua') return COL;
+      const has = k => COL.some(c => c[0] === k), pick = ks => ks.filter(has).map(k => COL.find(c => c[0] === k));
+      const base = pick(['n', 'k']);
+      if (KEYS[v]) return pick(KEYS[v]);
+      if (v === 'bel') return base.concat(pick(G_BEL.map(FX)));
+      if (v === 'gm') return base.concat(pick(G_GM.map(FX)));
+      if (v === 'lain') { const used = new Set(G_BEL.concat(G_GM).map(FX)); return base.concat(COL.filter(c => /^fx_/.test(c[0]) && !used.has(c[0]))); }
+      return COL;
+    };
+    const lab = (c, v) => (v === 'semua' || !/^fx_/.test(c[0])) ? c[1] : c[1].replace(/^Fitur: /, '').replace(/ \((ceklis|nilai)\)$/, '');
     return {
       html: `<div class="wrap"><div class="panel fill pad rk"><div class="rk-head"><span class="rk-ic"><img src="assets/lomba/ikon/ikon_rapor.png" alt="" class="px"></span><div><h2 class="h-title" style="margin:0">Rekap Nilai</h2><p class="small" style="margin:0">Semua kategori nilai dalam game, siap dicetak atau diunduh.</p></div></div>
         <div class="gr-bar" id="rkGr"></div>
@@ -90,13 +109,17 @@
         const draw = () => {
           PP.$$('[data-rk]', root).forEach(b => b.classList.toggle('on', b.dataset.rk === tab));
           if (tab === 'kelas' && !PPGuru.isGuru()) { body.innerHTML = `<div class="rk-lock"><img class="px" src="assets/lomba/ikon/ikon_pin_guru.png" alt=""><h3>Khusus Guru</h3><p class="small">Rekap seluruh kelas memuat data semua siswa, jadi hanya bisa dibuka dengan akun guru.</p><button class="btn green" data-rkin>Masuk Guru</button></div>`; PP.$('[data-rkin]', body).onclick = () => PPGuru.login(ok => ok && load()); return; }
-          const src = view(), tbl = mkRows(src);
+          const src = view(), tbl = mkRows(src), VC = colsOf(vw), vrows = src.map((r, i) => [i + 1].concat(VC.map(c => PPRapor.cell(r, c[0]))));
           body.innerHTML = `${tab === 'kelas' ? `<div class="ab-bar"><label class="ab-f">Kelas<select id="rkK"><option value="">Semua kelas</option>${PPAbsen.KELAS.map(k => `<option value="${k}" ${k === kf ? 'selected' : ''}>${PPAbsen.kelasLabel(k)}</option>`).join('')}</select></label><label class="ab-f">Cari nama<input id="rkQ" value="${esc(q)}" placeholder="nama siswa"></label><button class="btn sm" id="rkRef">${loading ? 'Memuat…' : 'Muat ulang'}</button></div>` : '<p class="small" style="margin:0">Ini data milikmu di perangkat ini. Kirim ke guru atau cetak untuk laporan.</p>'}
             <div class="rk-sum small">${src.length} siswa${tab === 'kelas' && !PPCloud.online() ? ' · mode lokal (Firebase belum diisi: hanya data di perangkat ini)' : ''}</div>
-            <div class="rk-scroll"><table class="rk-tbl" id="rkT"><thead><tr>${tab === 'kelas' ? '<th class="rk-ck"><input type="checkbox" id="rkAll" aria-label="Pilih semua yang tampil"></th>' : ''}<th>No</th>${COL.map(c => `<th data-s="${c[0]}" class="${c[0] === sortK ? 'on' : ''}" title="Urutkan">${esc(c[1])}${c[0] === sortK ? (sortD > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead><tbody>${tbl.slice(1).map((r, ri) => `<tr${tab === 'kelas' && sel.has(src[ri].id) ? ' class="rk-on"' : ''}>${tab === 'kelas' ? `<td class="rk-ck"><input type="checkbox" data-ck="${esc(src[ri].id)}" ${sel.has(src[ri].id) ? 'checked' : ''} aria-label="Pilih ${esc(src[ri].n)}"></td>` : ''}${r.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${COL.length + 1}" class="small">Belum ada data siswa di ruangan ini.</td></tr>`}</tbody></table></div>
+            <div class="rk-views no-print" role="tablist" aria-label="Pilih isi tabel">${VIEWS.map(v => `<button type="button" class="rk-vb ${v[0] === vw ? 'on' : ''}" data-rkv="${v[0]}">${v[1]}</button>`).join('')}</div>
+            <div class="rk-swipe" id="rkSw" hidden>↔ Tabel lebar: geser ke samping untuk melihat kolom lain</div>
+            <div class="rk-scroll"><table class="rk-tbl ${vw === 'semua' ? '' : 'rk-fit'}" id="rkT"><thead><tr>${tab === 'kelas' ? '<th class="rk-ck"><input type="checkbox" id="rkAll" aria-label="Pilih semua yang tampil"></th>' : ''}<th>No</th>${VC.map(c => `<th data-s="${c[0]}" class="${c[0] === sortK ? 'on' : ''}${vw !== 'semua' && /^fx_/.test(c[0]) ? ' rk-vt' : ''}" title="Urutkan">${esc(lab(c, vw))}${c[0] === sortK ? (sortD > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead><tbody>${vrows.map((r, ri) => `<tr${tab === 'kelas' && sel.has(src[ri].id) ? ' class="rk-on"' : ''}>${tab === 'kelas' ? `<td class="rk-ck"><input type="checkbox" data-ck="${esc(src[ri].id)}" ${sel.has(src[ri].id) ? 'checked' : ''} aria-label="Pilih ${esc(src[ri].n)}"></td>` : ''}${r.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${VC.length + 1}" class="small">Belum ada data siswa di ruangan ini.</td></tr>`}</tbody></table></div>
             <div class="rk-act no-print"><button class="btn sm green" data-x="xlsx">Excel (.xlsx)</button><button class="btn sm blue" data-x="doc">Word (.doc)</button><button class="btn sm gold" data-x="pdf">PDF / Cetak</button><button class="btn sm" data-x="csv">CSV</button><button class="btn sm" data-x="copy">Salin tabel</button></div>
             ${tab === 'kelas' ? `<div class="rk-mng no-print"><span class="small" id="rkSel">${sel.size ? sel.size + ' siswa dipilih' : 'Centang siswa untuk direset atau dihapus'}</span><button class="btn sm" data-rkact="reset" ${sel.size ? '' : 'disabled'}>↺ Reset nilai</button><button class="btn sm red" data-rkact="hapus" ${sel.size ? '' : 'disabled'}>🗑 Hapus siswa</button></div>` : ''}
             ${IN_VIEWER ? '<p class="small ab-note">Pratinjau di dalam artefak tidak bisa mengunduh berkas; gunakan Salin tabel lalu tempel ke Excel/Docs. Unduhan bekerja di versi yang dibuka langsung.</p>' : ''}`;
+          PP.$$('[data-rkv]', body).forEach(b => b.onclick = () => { vw = b.dataset.rkv; draw(); });
+          { const sc = PP.$('.rk-scroll', body), sw = PP.$('#rkSw', body); if (sc && sw) { const chk = () => { sw.hidden = !(sc.scrollWidth > sc.clientWidth + 4); }; chk(); setTimeout(chk, 250); } }
           const k = PP.$('#rkK', body); if (k) k.onchange = e => { kf = e.target.value; draw(); };
           const qq = PP.$('#rkQ', body); if (qq) qq.oninput = e => { q = e.target.value.trim().toLowerCase(); const p = e.target.selectionStart; draw(); const n = PP.$('#rkQ', body); n.focus(); try { n.setSelectionRange(p, p); } catch (x) { } };
           const rf = PP.$('#rkRef', body); if (rf) rf.onclick = load;
@@ -150,6 +173,22 @@
         PP.$$('[data-rk]', root).forEach(b => b.onclick = () => { tab = b.dataset.rk; tab === 'kelas' ? load() : draw(); });
         const off = PPGuru.onChange(() => load()); const prev = unG; unG = () => { prev && prev(); off(); };
         PPRapor.push(true); load();
+        /* segarkan otomatis tiap 5 detik (diam-diam; tidak mengganggu saat mengetik) */
+        const sig = () => JSON.stringify(tab === 'saya' ? [myRow()] : rows, (k, v) => (k === 'lv' || k === 'ts') ? undefined : v);
+        let lastSig = '';
+        const auto = setInterval(async () => {
+          try {
+            if (document.hidden || loading || !root.isConnected) return;
+            if (tab === 'kelas') {
+              if (!PPGuru.isGuru()) return;
+              const r = await PPRapor.all(); const before = sig(); rows = r.rows; ab = r.ab; if (sig() === before && lastSig) return; lastSig = sig();
+            } else { const s = sig(); if (s === lastSig) return; lastSig = s; }
+            const a = document.activeElement; if (a && body.contains(a) && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return;
+            const sc = root.querySelector('.rk-scroll'), x = sc ? sc.scrollLeft : 0, y = sc ? sc.scrollTop : 0;
+            draw(); const n = root.querySelector('.rk-scroll'); if (n) { n.scrollLeft = x; n.scrollTop = y; }
+          } catch (e) { }
+        }, 5000);
+        const p2 = unG; unG = () => { p2 && p2(); clearInterval(auto); };
       }
     };
   };
