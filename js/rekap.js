@@ -67,11 +67,11 @@
     let tab = 'kelas', sel = new Set(), rows = [], ab = {}, kf = '', sortK = 'k', sortD = 1, q = '', loading = false, unG = null, stop = null;
     const COL = PPRapor.HEAD;
     /* tampilan per pilihan tombol (ekspor tetap memuat SEMUA kolom) */
-    const KEYS = { ring: ['n', 'k', 'fn', 'pr', 'fxa', 'xp', 'lv'], kg: ['n', 'k', 'q', 'qa', 'ga', 'gb', 'gc', 'gd'], mg: ['n', 'k', 'gr', 'gp', 'gt', 'tc', 'tw', 'hn'], st: ['n', 'k', 'stn', 'pzt', 'pzn', 'dkt', 'mis'], pz: ['n', 'k', 'pza', 'pzs', 'pdn', 'pzb', 'pzw', 'kjs', 'kjb', 'kjw', 'kjm'], bel: null, gm: null, lain: null };
+    const KEYS = { ring: ['n', 'k', 'fn', 'pr', 'fxa', 'xp', 'lv'], kg: ['n', 'k', 'q', 'qa', 'ga', 'gb', 'gc', 'gd'], mg: ['n', 'k', 'gr', 'gp', 'gt', 'tc', 'tw', 'hn'], st: ['n', 'k', 'stn', 'pzt', 'pzn', 'dkt', 'mis'], pz: ['n', 'k', 'pza', 'pzs', 'pdn', 'pzb', 'pzw', 'kjs', 'kjb', 'kjw', 'kjm', 'cps', 'cpc'], bel: null, gm: null, lain: null };
     const FX = id => 'fx_' + id;
     const G_BEL = ['pend', 'tuj', 'peta', 'materi', 'buku', 'ebook', 'vanim', 'vyt', 'desa', 'e3d', 'eslid', 'eedu', 'scan'];
-    const G_GM = ['pos', 'jel', 'gA', 'gB', 'gC', 'gD', 'gp', 'gt', 'kuis', 'kartu', 'pzd'];
-    const VIEWS = [['ring', '⭐ Ringkasan'], ['kg', '📝 Kuis & Game'], ['mg', '🕹️ Mini Game'], ['pz', '🧩 Puzzle & Kartu'], ['st', '🔄 Stasiun'], ['bel', '📖 Ceklis Belajar'], ['gm', '🎮 Ceklis Nilai Fitur'], ['lain', '✅ Ceklis Lainnya'], ['semua', '📋 Semua kolom']];
+    const G_GM = ['pos', 'jel', 'gA', 'gB', 'gC', 'gD', 'gp', 'gt', 'kuis', 'kartu', 'pzd', 'cerita'];
+    const VIEWS = [['ring', '⭐ Ringkasan'], ['kg', '📝 Kuis & Game'], ['mg', '🕹️ Mini Game'], ['pz', '🧩 Puzzle, Kartu, Cerita'], ['st', '🔄 Stasiun'], ['bel', '📖 Ceklis Belajar'], ['gm', '🎮 Ceklis Nilai Fitur'], ['lain', '✅ Ceklis Lainnya'], ['semua', '📋 Semua kolom']];
     let vw = 'ring';
     const colsOf = v => {
       if (v === 'semua') return COL;
