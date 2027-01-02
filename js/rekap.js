@@ -150,6 +150,22 @@
         PP.$$('[data-rk]', root).forEach(b => b.onclick = () => { tab = b.dataset.rk; tab === 'kelas' ? load() : draw(); });
         const off = PPGuru.onChange(() => load()); const prev = unG; unG = () => { prev && prev(); off(); };
         PPRapor.push(true); load();
+        /* segarkan otomatis tiap 5 detik (diam-diam; tidak mengganggu saat mengetik) */
+        const sig = () => JSON.stringify(tab === 'saya' ? [myRow()] : rows, (k, v) => (k === 'lv' || k === 'ts') ? undefined : v);
+        let lastSig = '';
+        const auto = setInterval(async () => {
+          try {
+            if (document.hidden || loading || !root.isConnected) return;
+            if (tab === 'kelas') {
+              if (!PPGuru.isGuru()) return;
+              const r = await PPRapor.all(); const before = sig(); rows = r.rows; ab = r.ab; if (sig() === before && lastSig) return; lastSig = sig();
+            } else { const s = sig(); if (s === lastSig) return; lastSig = s; }
+            const a = document.activeElement; if (a && body.contains(a) && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return;
+            const sc = root.querySelector('.rk-scroll'), x = sc ? sc.scrollLeft : 0, y = sc ? sc.scrollTop : 0;
+            draw(); const n = root.querySelector('.rk-scroll'); if (n) { n.scrollLeft = x; n.scrollTop = y; }
+          } catch (e) { }
+        }, 5000);
+        const p2 = unG; unG = () => { p2 && p2(); clearInterval(auto); };
       }
     };
   };
