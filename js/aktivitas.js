@@ -24,7 +24,7 @@
     ['scan', 'Scan Kamera AR', '📷', 'a'], ['jel', 'Jelajah Dunia (soal dijawab)', '🌍', 'n'],
     ['gA', 'Game A Susun Segitiga', '🎮', 'n'], ['gB', 'Game B Temukan Sisi', '🎮', 'n'], ['gC', 'Game C Misi Jembatan', '🎮', 'n'], ['gD', 'Game D Tantangan', '🎮', 'n'],
     ['gp', 'Pesawat Pemburu', '✈️', 'n'], ['gt', 'Tetris Pythagoras', '🧱', 'n'],
-    ['kuis', 'Kuis Interaktif', '📝', 'n'], ['kartu', 'Kartu Jawab Pythagoras', '🃏', 'n'], ['pzd', 'Puzzle Pythagoras Digital', '🧩', 'n'],
+    ['kuis', 'Kuis Interaktif', '📝', 'n'], ['kartu', 'Kartu Jawab Pythagoras', '🃏', 'n'], ['pzd', 'Puzzle Pythagoras Digital', '🧩', 'n'], ['cerita', 'Cerita Pilihan Pythagoras', '📖', 'n'],
     ['refl', 'Refleksi', '💭', 'a'], ['nilai', 'Program Penilaian', '📊', 'a'], ['lomba', 'Rekap dan Upload', '🏆', 'a'],
     ['pres', 'Presentasi Kelas', '🎤', 'a'], ['lkpd', 'LKPD Proyek', '📑', 'a'],
     ['rot', 'Station Rotation', '🔄', 'a'], ['st1', 'Stasiun 1 Misi Mandiri', '1️⃣', 'a'], ['st2', 'Stasiun 2 Puzzle', '2️⃣', 'a'], ['st3', 'Stasiun 3 LKPD Detektif', '3️⃣', 'a'],
@@ -55,6 +55,7 @@
         case 'gp': return mg.pesawat && mg.pesawat.best != null ? n0(mg.pesawat.best) : -1;
         case 'gt': return mg.tetris && mg.tetris.best != null ? n0(mg.tetris.best) : -1;
         case 'kuis': return d.quiz && d.quiz.best ? n0(d.quiz.best.score) : -1;
+        case 'cerita': return d.cerita && d.cerita.total > 0 ? n0(d.cerita.total) : -1;
         case 'kartu': return d.kartu && d.kartu.main ? n0(d.kartu.terbaik) : -1;
         case 'pzd': return d.puzzle && +d.puzzle.nilai >= 0 ? n0(d.puzzle.nilai) : -1;
       }
@@ -73,6 +74,7 @@
     if ($('#ppzLayar')) return 'pzd';
     if ($('#kjLayar')) return 'kartu';
     if ($('#vpcDesa')) return 'desa';
+    if ($('#cpLayar')) return 'cerita';
     const sc = document.body && document.body.dataset.screen || '';
     if (sc === 'game') { const m = /^#game-([A-D])/i.exec(location.hash || ''); return m ? 'g' + m[1].toUpperCase() : ''; }
     if (sc === 'video') { if ($('#ytCard')) return 'vyt'; if ($('#vid')) return 'vanim'; return ''; }

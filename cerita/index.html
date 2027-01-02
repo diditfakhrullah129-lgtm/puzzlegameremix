@@ -1,0 +1,10 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Cerita Pilihan Pythagoras</title>
+<link rel="stylesheet" href="cerita-pilihan.css"><link rel="stylesheet" href="tambahan.css"></head><body style="margin:0">
+<script src="orang.js"></script><script src="data-cerita.js"></script><script src="latar-pythagoras.js"></script><script src="suara/daftar.js"></script><script src="suara-tokoh.js"></script><script src="cerita-pilihan.js"></script>
+<script>
+var RUTE={beranda:'menu',buku:'materi_hub',game:'games',kartu:'kartu_adegan'};
+CeritaPilihan.mulai({cerita:window.DATA_CERITA,tokoh:window.DATA_TOKOH,judul:'Cerita Pilihan',subjudul:'Teorema Pythagoras di Kehidupan Nyata',kunciPenyimpanan:'cp_bintang_pythagoras',
+ hub:[['beranda','🏠','Beranda'],['buku','📖','Materi'],['game','🎮','Game'],['kartu','🃏','Kartu']],
+ navigasi:function(k){parent.postMessage({src:'ekstra',type:'go',route:RUTE[k]||'menu'},'*')},
+ saatSelesai:function(id,b){parent.postMessage({src:'ekstra',type:'selesai',id:id,bintang:b},'*')}});
+</script></body></html>
